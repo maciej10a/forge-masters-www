@@ -1,0 +1,1480 @@
+﻿<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forge Masters · DeathKing [DKG]</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #2f3445;
+  --panel: #3c4257;
+  --card: #f3efe6;
+  --ink: #24262e;
+  --muted: #626675;
+  --line: #1e2130;
+  --blue: #1f9bf0;
+  --gold: #f5b82e;
+  --green: #47c46a;
+  --green-dark: #21883f;
+  --red: #e2474b;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+}
+header {
+  background: var(--panel);
+  color: #fff;
+  padding: 12px 14px 10px;
+  border-bottom: 3px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.head-inner {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+.mode {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #272c3c;
+  color: #f5d87e;
+  border: 1px solid #6b728e;
+  white-space: nowrap;
+}
+.mode:empty { display: none; }
+header .sub {
+  font-size: 13px;
+  color: #d0d3df;
+  margin-top: 2px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.tabs button {
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 6px;
+  font: 700 14px/1.15 inherit;
+  background: #535a73;
+  color: #fff;
+  cursor: pointer;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.tabs button:disabled, select:disabled, button:disabled {
+  opacity: .58;
+  cursor: default;
+}
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 14px 12px 128px;
+}
+main.clan-mode {
+  padding-bottom: 36px;
+}
+.box {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+}
+label.big {
+  display: block;
+  font-weight: 800;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+select, input { font: inherit; }
+#nick {
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.meta:empty { display: none; }
+.meta b.ok { color: var(--green-dark); }
+.meta b.old { color: var(--red); }
+.hint {
+  color: #d5d8e4;
+  font-size: 13px;
+  margin: 4px 2px 12px;
+}
+.empty {
+  padding: 20px 14px;
+  background: var(--card);
+  border: 2px dashed #6b728e;
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 600;
+}
+.sec {
+  border: 2px solid var(--line);
+  border-left: 10px solid var(--c);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  background: var(--t);
+}
+.sec h2 {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 16px;
+  font-weight: 800;
+  border-bottom: 2px solid var(--line);
+  background: var(--c);
+  color: #1b1d24;
+  letter-spacing: .2px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 11px;
+  background: var(--t);
+}
+@media (min-width: 540px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+.f {
+  background: var(--ft);
+  border-radius: 12px;
+  padding: 8px 9px 9px;
+  border: 1.5px solid var(--fc);
+}
+.f label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #24262e;
+}
+.f .f-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.f .tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  background: var(--fc);
+  color: var(--ftc, #1b1d24);
+  border: 1px solid rgba(0, 0, 0, .22);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.f .cur {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #464a57;
+}
+.f input {
+  width: 100%;
+  min-height: 46px;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 9px 11px;
+  border: 2px solid var(--fc);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.f input::placeholder {
+  color: #7c8090;
+  font-weight: 450;
+}
+.f input:focus {
+  outline: none;
+  border-color: var(--line);
+  box-shadow: 0 0 0 3px var(--fc);
+}
+.f input.changed {
+  border-color: var(--gold);
+  background: #fff8e3;
+}
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px 14px;
+  background: #e9f6ec;
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--green);
+  border-radius: 13px;
+  cursor: pointer;
+}
+.confirm input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--green-dark);
+}
+.confirm strong {
+  display: block;
+  font-size: 15px;
+}
+.confirm .c-hint {
+  display: block;
+  font-size: 12.5px;
+  color: #3f4b44;
+  margin-top: 2px;
+}
+.confirm[hidden], .bar[hidden], section[hidden], .box[hidden], main[hidden], nav[hidden], .pin-wrap[hidden], .logout-btn[hidden] {
+  display: none !important;
+}
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logout-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1.5px solid #6b728e;
+  border-radius: 9px;
+  background: #272c3c;
+  color: #e4e7f2;
+  font: 700 12px/1.1 inherit;
+  cursor: pointer;
+}
+.logout-btn:hover {
+  background: #32384c;
+}
+.pin-wrap {
+  max-width: 460px;
+  margin: 26px auto;
+  padding: 0 12px;
+}
+.pin-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-left: 10px solid var(--blue);
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+}
+.pin-card h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.pin-card .pin-hint {
+  margin: 0 0 13px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.pin-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pin-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.pin-toggle {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.pin-err {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #a61c20;
+  overflow-wrap: anywhere;
+}
+.pin-err:empty { display: none; }
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--panel);
+  border-top: 3px solid var(--line);
+  padding: 9px 12px max(9px, env(safe-area-inset-bottom));
+  z-index: 12;
+}
+.bar-in {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.save {
+  width: 100%;
+  min-height: 50px;
+  font: 800 18px/1.2 inherit;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--green);
+  color: #102415;
+  cursor: pointer;
+}
+.save:disabled {
+  background: #7b8094;
+  color: #e5e7ef;
+  cursor: default;
+}
+.result {
+  margin: 7px 2px 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #d8dbe8;
+  overflow-wrap: anywhere;
+}
+.result:empty { display: none; }
+.result[data-kind="error"] { color: #ff9c9f; }
+.result[data-kind="ok"] { color: #95f2ab; }
+
+/* Cały klan */
+.clan-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  color: #d5d8e4;
+  font-size: 13px;
+}
+.btn-sec {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: #535a73;
+  color: #fff;
+  font: 700 13px/1.1 inherit;
+  cursor: pointer;
+}
+.clan-loading {
+  padding: 28px 14px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+}
+.clan-error {
+  background: #fde8e8;
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--red);
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.clan-error strong {
+  display: block;
+  color: #8f1d20;
+  margin-bottom: 4px;
+}
+.clan-error p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #4a2022;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.stat {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.stat .n {
+  font-size: 20px;
+  font-weight: 800;
+}
+.stat .l {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.sumy {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 11px;
+  margin-bottom: 10px;
+}
+.sumy h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sumy-note {
+  margin: 0 0 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.sm {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.sm .n {
+  font-size: 18px;
+  font-weight: 800;
+}
+.sm .l {
+  font-size: 11.5px;
+  color: #3a3d48;
+  font-weight: 650;
+}
+.sumy[hidden] {
+  display: none !important;
+}
+.pgrid-leader {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 420px) {
+  .pgrid-leader { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) {
+  .pgrid-leader { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pm {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+.pm .cat {
+  font-size: 12px;
+  font-weight: 800;
+  color: #24262e;
+}
+.pm .pts {
+  font-size: 18px;
+  font-weight: 850;
+  margin: 2px 0 3px;
+}
+.pm .sub {
+  font-size: 11.5px;
+  color: #3a3d48;
+  line-height: 1.3;
+}
+.leader-foot {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.search {
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.tw {
+  overflow: auto;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  max-height: 68vh;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+  width: 100%;
+}
+th, td {
+  padding: 7px 9px;
+  border-bottom: 1px solid #e3e3ea;
+  text-align: right;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #e9e7f2;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  z-index: 2;
+}
+tr.r2 th {
+  top: 29px;
+}
+th.grp {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1b1d24;
+  text-align: center;
+  border-left: 2px solid var(--line);
+  cursor: default;
+}
+th.first, td.first {
+  border-left: 2px solid var(--line);
+}
+td:first-child, th:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  text-align: left;
+  font-weight: 700;
+  z-index: 1;
+}
+th:first-child {
+  z-index: 3;
+  background: #e9e7f2;
+}
+tbody tr:hover td {
+  filter: brightness(.97);
+}
+td.old { color: var(--red); font-weight: 700; }
+td.ok { color: var(--green-dark); font-weight: 700; }
+td.none { color: #9c9ea9; font-style: italic; }
+td.empty-row {
+  text-align: center;
+  color: var(--muted);
+  padding: 18px 12px;
+  font-weight: 600;
+}
+@media (max-width: 440px) {
+  .tabs button { font-size: 12.5px; padding: 8px 4px; }
+  .stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="head-top">
+      <h1>⚒ DeathKing · DKG</h1>
+      <div class="head-actions">
+        <span id="mode" class="mode"></span>
+        <button type="button" id="logout" class="logout-btn" hidden>Wyloguj</button>
+      </div>
+    </div>
+    <div class="sub">Aktualizacja zasobów i podgląd klanu</div>
+    <nav class="tabs" id="tabs" aria-label="Widoki aplikacji" hidden>
+      <button type="button" id="resources" aria-pressed="true">Zasoby</button>
+      <button type="button" id="parameters" aria-pressed="false">Poziomy i bonusy</button>
+      <button type="button" id="clan" aria-pressed="false">Cały klan</button>
+    </nav>
+  </div>
+</header>
+
+<div id="pin-gate" class="pin-wrap" hidden>
+  <form id="pin-form" class="pin-card" novalidate>
+    <h2>🔒 Dostęp dla klanu</h2>
+    <p class="pin-hint">Wpisz PIN klanu, aby otworzyć formularz i podgląd zasobów. Na tym urządzeniu wystarczy wpisać go raz.</p>
+    <label class="big" for="pin-input">PIN klanu</label>
+    <div class="pin-row">
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Wpisz PIN">
+      <button type="button" id="pin-toggle" class="pin-toggle" aria-label="Pokaż lub ukryj PIN">👁</button>
+    </div>
+    <button type="submit" id="pin-submit" class="save">🔓 Wejdź</button>
+    <p id="pin-error" class="pin-err" role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<main id="main" hidden>
+  <div class="box" id="player-box">
+    <label class="big" for="nick">Twój nick</label>
+    <select id="nick"><option value="">— wybierz swój nick —</option></select>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <form id="update" novalidate>
+    <p class="hint" id="instructions">Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył.</p>
+    <div id="fields"></div>
+    <label class="confirm" id="confirm-wrap" hidden>
+      <input type="checkbox" id="confirm">
+      <span>
+        <strong>Potwierdzam cały stan zasobów</strong>
+        <span class="c-hint">Zaznacz po sprawdzeniu wszystkich zasobów w grze, również tych bez zmian.</span>
+      </span>
+    </label>
+  </form>
+
+  <section id="clan-view" hidden>
+    <div class="clan-toolbar">
+      <span id="clan-updated">Dane z zakładki Zasoby graczy</span>
+      <button type="button" class="btn-sec" id="clan-refresh">↻ Odśwież</button>
+    </div>
+    <div id="clan-loading" class="clan-loading" hidden>Ładowanie danych całego klanu…</div>
+    <div id="clan-error" class="clan-error" hidden>
+      <strong>Nie udało się wczytać widoku klanu</strong>
+      <p id="clan-error-msg"></p>
+      <button type="button" class="btn-sec" id="clan-retry">Spróbuj ponownie</button>
+    </div>
+    <div id="clan-content" hidden>
+      <div class="stats" id="clan-stats"></div>
+      <div class="sumy" id="clan-leader" hidden></div>
+      <div class="sumy" id="clan-sums"></div>
+      <input class="search" id="clan-search" type="search" autocomplete="off" placeholder="🔍 Szukaj nicku…">
+      <div class="tw"><table id="clan-table"></table></div>
+      <p class="hint">Kliknij nagłówek kolumny, aby posortować. Czerwona data = ostatnie pełne potwierdzenie starsze niż 7 dni.</p>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <button type="submit" form="update" class="save" id="submit" disabled>💾 Zapisz zasoby</button>
+    <p class="result" id="result" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+const SECTION_HSL = {
+  'Kuźnia': [212, 78],
+  'Zwierzaki': [28, 92],
+  'Umiejętności': [128, 52],
+  'Wierzchowce': [48, 95],
+  'Darowizny': [168, 48],
+  'Technologie': [268, 62]
+};
+const SECTION_ICON = {
+  'Kuźnia': '🔨',
+  'Zwierzaki': '🐾',
+  'Umiejętności': '📘',
+  'Wierzchowce': '🐎',
+  'Darowizny': '🧪',
+  'Technologie': '⚙️'
+};
+const SECTION_SHORT = {
+  'Kuźnia': 'Kuźnia',
+  'Zwierzaki': 'Zwierzaki',
+  'Umiejętności': 'Umiej.',
+  'Wierzchowce': 'Wierzch.',
+  'Darowizny': 'Darowizny',
+  'Technologie': 'Tech'
+};
+const groups = {
+  resources: [
+    ['Kuźnia', [[3, 'Młotki']]],
+    ['Zwierzaki', [[7, 'Skorupki'], [9, 'Zwierzaki i jaja do połączenia']]],
+    ['Umiejętności', [[13, 'Kupony umiejętności']]],
+    ['Wierzchowce', [[18, 'Klucze do wierzchowców'], [21, 'Wierzchowce do połączenia']]],
+    ['Darowizny', [[24, 'Fiolki'], [25, 'Kryształy']]]
+  ],
+  parameters: [
+    ['Kuźnia', [[2, 'Poziom kuźni'], [4, 'Darmowe wykucie (%)']]],
+    ['Zwierzaki', [[6, 'Poziom zwierzaków'], [8, 'Bonus szansy (%)']]],
+    ['Umiejętności', [[12, 'Poziom umiejętności'], [14, 'Redukcja kosztu (%)']]],
+    ['Wierzchowce', [[17, 'Poziom wierzchowców'], [19, 'Redukcja kosztu (%)'], [20, 'Bonus szansy (%)']]],
+    ['Technologie', [[27, 'Tech Kuźnia (%)'], [28, 'Tech Moc (%)'], [29, 'Tech Tech (%)']]]
+  ]
+};
+const clanColumns = [
+  { key: 2, label: 'Poziom', section: 'Kuźnia' },
+  { key: 3, label: 'Młotki', section: 'Kuźnia', isResource: true },
+  { key: 4, label: 'Darm. wyk. %', section: 'Kuźnia' },
+  { key: 6, label: 'Poziom', section: 'Zwierzaki' },
+  { key: 7, label: 'Skorupki', section: 'Zwierzaki', isResource: true },
+  { key: 8, label: 'Szansa %', section: 'Zwierzaki' },
+  { key: 9, label: 'Do połączenia', section: 'Zwierzaki', isResource: true },
+  { key: 12, label: 'Poziom', section: 'Umiejętności' },
+  { key: 13, label: 'Kupony', section: 'Umiejętności', isResource: true },
+  { key: 14, label: 'Red. kosztu %', section: 'Umiejętności' },
+  { key: 17, label: 'Poziom', section: 'Wierzchowce' },
+  { key: 18, label: 'Klucze', section: 'Wierzchowce', isResource: true },
+  { key: 19, label: 'Red. kosztu %', section: 'Wierzchowce' },
+  { key: 20, label: 'Szansa %', section: 'Wierzchowce' },
+  { key: 21, label: 'Do połączenia', section: 'Wierzchowce', isResource: true },
+  { key: 24, label: 'Fiolki', section: 'Darowizny', isResource: true },
+  { key: 25, label: 'Kryształy', section: 'Darowizny', isResource: true },
+  { key: 27, label: 'Tech Kuźnia %', section: 'Technologie' },
+  { key: 28, label: 'Tech Moc %', section: 'Technologie' },
+  { key: 29, label: 'Tech Tech %', section: 'Technologie' }
+];
+const resourceSums = [
+  [3, 'Młotki', 'Kuźnia'],
+  [7, 'Skorupki', 'Zwierzaki'],
+  [9, 'Zwierzaki do połączenia', 'Zwierzaki'],
+  [13, 'Kupony umiejętności', 'Umiejętności'],
+  [18, 'Klucze do wierzchowców', 'Wierzchowce'],
+  [21, 'Wierzchowce do połączenia', 'Wierzchowce'],
+  [24, 'Fiolki', 'Darowizny'],
+  [25, 'Kryształy', 'Darowizny']
+];
+const allFields = Object.fromEntries(Object.entries(groups).map(([name, cards]) =>
+  [name, cards.flatMap(([, fields]) => fields)]));
+
+const hsl = (section, l) => {
+  const [h, s] = SECTION_HSL[section] || [0, 0];
+  return 'hsl(' + h + ',' + s + '%,' + l + '%)';
+};
+function fieldShade(section, index, total) {
+  const k = total > 1 ? index / (total - 1) : 0.45;
+  return {
+    c: hsl(section, Math.round(78 - k * 38)),
+    t: hsl(section, Math.round(97 - k * 12)),
+    tc: k > 0.58 ? '#fff' : '#1b1d24'
+  };
+}
+function clanColShade(colKey) {
+  const col = clanColumns.find(c => c.key === colKey);
+  if (!col) return { c: '#ddd', t: '#fff', tc: '#1b1d24' };
+  const inSec = clanColumns.filter(c => c.section === col.section);
+  return fieldShade(col.section, inSec.indexOf(col), inSec.length);
+}
+
+const $ = id => document.getElementById(id);
+const remote = typeof google !== 'undefined' && Boolean(google.script?.run);
+let tab = 'resources';
+let state = null;
+let busy = false;
+let sequence = 0;
+let clanData = null;
+let clanLoading = false;
+let clanError = '';
+let clanDirty = true;
+let clanSeq = 0;
+let sortKey = 'nick';
+let sortDir = 1;
+const drafts = { resources: {}, parameters: {} };
+
+const currentDemo = {
+  2: 31, 3: 9300, 4: 15, 6: 70, 7: 420, 8: 12.5, 9: 42,
+  12: 50.5, 13: 8050, 14: 10, 17: 35, 18: 64, 19: 12, 20: 15, 21: 6,
+  24: 240, 25: 18, 27: 8, 28: 12, 29: 10
+};
+function demoRead() {
+  try { return JSON.parse(localStorage.getItem('forge-dkg-demo') || 'null') || { ...currentDemo }; }
+  catch { return { ...currentDemo }; }
+}
+function parseValue(key, raw, section, label) {
+  const value = raw.trim();
+  if (!value) return null;
+  const percent = label.includes('(%)');
+  const plain = percent ? value.replace(/\s*%$/, '') : value;
+  const number = Number(plain.replace(',', '.'));
+  const valid = section === 'resources'
+    ? /^\d+$/.test(plain) && Number.isSafeInteger(number)
+    : /^\d+(?:[,.]\d+)?$/.test(plain) && Number.isFinite(number) && number <= Number.MAX_SAFE_INTEGER;
+  if (!valid) throw Error(label + ' — odrzucono „' + value.slice(0, 40) + '”. Wpisz np. ' + (percent ? '12,5' : '31') + '.');
+  if (key === 2 && (!Number.isInteger(number) || number < 1 || number > 50)) throw Error(label + ' — wpisz cały poziom od 1 do 50.');
+  if ([4, 14, 19].includes(key) && number >= 100) throw Error(label + ' — wpisz wartość poniżej 100%.');
+  if ([27, 28, 29].includes(key) && number > 100) throw Error(label + ' — wpisz wartość od 0 do 100%.');
+  return number;
+}
+const TOKEN_KEY = 'forge-dkg-token';
+function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setToken(value) {
+  try {
+    if (value) localStorage.setItem(TOKEN_KEY, value);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+}
+function isAuthError(error) {
+  if (!error) return false;
+  if (error.authRequired) return true;
+  return String(error.message || error).includes('Wymagany aktualny PIN klanu');
+}
+async function request(name, payload) {
+  const token = getToken();
+  if (remote) {
+    return new Promise((resolve, reject) => {
+      const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      if (name === 'forgeWWWLoguj') runner.forgeWWWLoguj(payload);
+      if (name === 'forgeWWWStart') runner.forgeWWWStart(token);
+      if (name === 'forgeWWWStan') runner.forgeWWWStan(payload, token);
+      if (name === 'forgeWWWZapis') runner.forgeWWWZapis({ ...payload, token });
+      if (name === 'forgeWWWKlan') runner.forgeWWWKlan(token);
+    });
+  }
+  if (name === 'forgeWWWLoguj') {
+    if (String(payload || '').trim() !== '1234') return { error: 'Nieprawidłowy PIN klanu.' };
+    return { ok: true, token: 'demo-token' };
+  }
+  if (token !== 'demo-token') {
+    if (name === 'forgeWWWZapis') return { error: 'Wymagany aktualny PIN klanu.', authRequired: true };
+    throw Error('Wymagany aktualny PIN klanu.');
+  }
+  if (name === 'forgeWWWStart') return ['DEMO Parametry'];
+  if (name === 'forgeWWWStan') return { current: demoRead(), confirmedAt: '2026-12-07' };
+  if (name === 'forgeWWWKlan') {
+    const d = demoRead();
+    return {
+      updatedAt: '2026-12-07 17:20',
+      leaderSummary: {
+        confirmedWeekText: 'Potwierdzono w tygodniu: 1/3',
+        categories: [
+          { section: 'Kuźnia', points: 3072694, items: [{ label: 'Młotki', value: 574543 }] },
+          { section: 'Umiejętności', points: 5859844, items: [{ label: 'Kupony', value: 832400 }] },
+          { section: 'Wierzchowce', points: 36344160, items: [{ label: 'Klucze', value: 311800 }, { label: 'Do połączenia', value: 526 }] },
+          { section: 'Zwierzaki', points: 27200250, items: [{ label: 'Skorupki', value: 120262 }, { label: 'Do połączenia', value: 12089 }] },
+          { section: 'Darowizny', points: 51680, items: [{ label: 'Fiolki', value: 42050 }, { label: 'Kryształy', value: 4815 }] }
+        ]
+      },
+      players: [
+        { nick: 'DEMO Parametry', confirmedAt: '2026-12-07', values: d },
+        { nick: 'GraczZero', confirmedAt: '2026-11-20', values: { 2: 20, 3: 0, 4: '', 6: 50, 7: 0, 8: '', 9: '', 12: 40, 13: 100, 14: 0, 17: '', 18: 0, 19: '', 20: '', 21: '', 24: 0, 25: '', 27: '', 28: '', 29: '' } },
+        { nick: 'NowyGracz', confirmedAt: '', values: { 2: '', 3: '', 4: '', 6: '', 7: '', 8: '', 9: '', 12: '', 13: '', 14: '', 17: '', 18: '', 19: '', 20: '', 21: '', 24: '', 25: '', 27: '', 28: '', 29: '' } }
+      ]
+    };
+  }
+  const current = demoRead();
+  const updates = allFields[payload.section].flatMap(([key, label]) => {
+    const number = parseValue(key, payload.fields[key] || '', payload.section, label);
+    return number === null ? [] : [[key, number]];
+  });
+  if (!updates.length && !payload.confirm) throw Error('Wpisz przynajmniej jedną wartość lub potwierdź cały stan.');
+  updates.forEach(([key, value]) => current[key] = value);
+  localStorage.setItem('forge-dkg-demo', JSON.stringify(current));
+  return {
+    current,
+    confirmedAt: payload.confirm ? '2026-12-07' : '2026-12-07',
+    message: payload.confirm ? 'Zapis testowy. Cały stan potwierdzony.' : 'Zapis testowy. Zaktualizowano podane pola.'
+  };
+}
+
+function message(text, kind = '') {
+  $('result').textContent = text;
+  $('result').dataset.kind = kind;
+}
+function formatNumber(value) {
+  if (typeof value === 'number') {
+    return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 8 }).format(value);
+  }
+  return 'brak';
+}
+function daysSince(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const dt = new Date(iso + 'T12:00:00');
+  if (Number.isNaN(dt.getTime())) return null;
+  return Math.floor((Date.now() - dt.getTime()) / 864e5);
+}
+function renderMeta() {
+  const m = $('meta');
+  m.textContent = '';
+  if (!state) return;
+  m.append('Ostatnie pełne potwierdzenie: ');
+  const b = document.createElement('b');
+  if (state.confirmedAt) {
+    const d = daysSince(state.confirmedAt);
+    const suffix = d === null ? '' : d === 0 ? ' (dziś)' : d === 1 ? ' (wczoraj)' : d > 1 ? ' (' + d + ' dni temu)' : '';
+    b.textContent = state.confirmedAt + suffix;
+    b.className = d !== null && d > 7 ? 'old' : 'ok';
+  } else {
+    b.textContent = 'brak';
+  }
+  m.append(b);
+}
+function sync() {
+  $('nick').disabled = busy;
+  $('submit').disabled = busy || !state;
+  $('resources').disabled = busy;
+  $('parameters').disabled = busy;
+  $('clan').disabled = busy;
+  $('confirm').disabled = busy;
+  $('fields').querySelectorAll('input').forEach(input => input.disabled = busy);
+}
+
+function renderEdit() {
+  const resource = tab === 'resources';
+  $('confirm-wrap').hidden = !resource || !state;
+  $('submit').textContent = resource ? '💾 Zapisz zasoby' : '💾 Zapisz poziomy i bonusy';
+  $('instructions').textContent = resource
+    ? 'Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył.'
+    : 'Puste pole zachowuje wartość. Procent wpisz np. jako 12,5.';
+  renderMeta();
+  $('fields').replaceChildren();
+  if (!state) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = 'Wybierz nick powyżej, aby zobaczyć swój obecny stan.';
+    $('fields').append(empty);
+  } else {
+    for (const [heading, fields] of groups[tab]) {
+      const sec = document.createElement('section');
+      sec.className = 'sec';
+      sec.style.setProperty('--c', hsl(heading, 70));
+      sec.style.setProperty('--t', hsl(heading, 95));
+
+      const title = document.createElement('h2');
+      title.textContent = (SECTION_ICON[heading] || '') + ' ' + heading.toUpperCase();
+      sec.append(title);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      fields.forEach(([key, label], idx) => {
+        const shade = fieldShade(heading, idx, fields.length);
+        const field = document.createElement('div');
+        field.className = 'f';
+        field.style.setProperty('--fc', shade.c);
+        field.style.setProperty('--ft', shade.t);
+        field.style.setProperty('--ftc', shade.tc);
+
+        const lbl = document.createElement('label');
+        lbl.htmlFor = 'field-' + key;
+
+        const head = document.createElement('span');
+        head.className = 'f-head';
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = SECTION_SHORT[heading] || heading;
+        head.append(tag, document.createTextNode(label));
+
+        const cur = document.createElement('span');
+        cur.className = 'cur';
+        cur.textContent = 'Obecnie: ' + formatNumber(state.current[key]);
+
+        lbl.append(head, cur);
+
+        const input = document.createElement('input');
+        input.id = lbl.htmlFor;
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.inputMode = resource ? 'numeric' : 'decimal';
+        input.placeholder = 'Wpisz nową wartość';
+        input.value = drafts[tab][key] || '';
+        input.classList.toggle('changed', input.value.trim() !== '');
+        input.addEventListener('input', () => {
+          drafts[tab][key] = input.value;
+          input.classList.toggle('changed', input.value.trim() !== '');
+        });
+
+        field.append(lbl, input);
+        grid.append(field);
+      });
+
+      sec.append(grid);
+      $('fields').append(sec);
+    }
+  }
+}
+
+function renderClanTable() {
+  if (!clanData) return;
+  const players = clanData.players || [];
+  const q = $('clan-search').value.trim().toLowerCase();
+  const filtered = players.filter(p => !q || p.nick.toLowerCase().includes(q));
+
+  const getVal = (p, k) => {
+    if (k === 'nick') return p.nick.toLowerCase();
+    if (k === 'confirmedAt') return p.confirmedAt || '';
+    const v = p.values ? p.values[k] : '';
+    return typeof v === 'number' ? v : null;
+  };
+  filtered.sort((a, b) => {
+    const x = getVal(a, sortKey);
+    const y = getVal(b, sortKey);
+    if (x === null || x === '') return (y === null || y === '') ? 0 : 1;
+    if (y === null || y === '') return -1;
+    if (typeof x === 'string' && typeof y === 'string') {
+      return x.localeCompare(y, 'pl', { sensitivity: 'base' }) * sortDir;
+    }
+    return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
+  });
+
+  // Stats
+  const total = players.length;
+  const fresh = players.filter(p => {
+    const d = daysSince(p.confirmedAt);
+    return d !== null && d <= 7;
+  }).length;
+  const missingConf = players.filter(p => !p.confirmedAt).length;
+  const st = $('clan-stats');
+  st.replaceChildren();
+  [
+    [total, 'graczy w bazie'],
+    [fresh, 'pełne potw. (≤7 dni)'],
+    [missingConf, 'bez pełnego potw.']
+  ].forEach(([n, l]) => {
+    const card = document.createElement('div');
+    card.className = 'stat';
+    const num = document.createElement('div');
+    num.className = 'n';
+    num.textContent = String(n);
+    const lbl = document.createElement('div');
+    lbl.className = 'l';
+    lbl.textContent = l;
+    card.append(num, lbl);
+    st.append(card);
+  });
+
+  // Leader panel point potential (confirmed weekly potential)
+  const leaderBox = $('clan-leader');
+  leaderBox.replaceChildren();
+  const leader = clanData.leaderSummary;
+  if (leader && Array.isArray(leader.categories) && leader.categories.length) {
+    leaderBox.hidden = false;
+    const lh3 = document.createElement('h3');
+    lh3.textContent = '🏆 Potencjał punktowy (Panel lidera · bieżący tydzień)';
+    const lnote = document.createElement('p');
+    lnote.className = 'sumy-note';
+    lnote.textContent = (leader.confirmedWeekText ? leader.confirmedWeekText + ' · ' : '') + 'tylko zasoby z pełnym potwierdzeniem';
+    const lgrid = document.createElement('div');
+    lgrid.className = 'pgrid-leader';
+    leader.categories.forEach(cat => {
+      const tile = document.createElement('div');
+      tile.className = 'pm';
+      tile.style.setProperty('--fc', hsl(cat.section, 65));
+      tile.style.setProperty('--ft', hsl(cat.section, 95));
+      const cTitle = document.createElement('div');
+      cTitle.className = 'cat';
+      cTitle.textContent = (SECTION_ICON[cat.section] || '') + ' ' + cat.section;
+      const pts = document.createElement('div');
+      pts.className = 'pts';
+      pts.textContent = typeof cat.points === 'number'
+        ? new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(Math.round(cat.points)) + ' pkt'
+        : 'brak';
+      const sub = document.createElement('div');
+      sub.className = 'sub';
+      sub.textContent = (cat.items || [])
+        .map(it => it.label + ': ' + (typeof it.value === 'number' ? formatNumber(it.value) : 'brak'))
+        .join(' · ');
+      tile.append(cTitle, pts, sub);
+      lgrid.append(tile);
+    });
+    const lfoot = document.createElement('p');
+    lfoot.className = 'leader-foot';
+    lfoot.textContent = 'Punkty za zwierzaki obejmują łączenie. Darowizny uwzględniają bonus technologii.';
+    leaderBox.append(lh3, lnote, lgrid, lfoot);
+  } else {
+    leaderBox.hidden = true;
+  }
+
+  // Resource sums (last saved values)
+  const sumBox = $('clan-sums');
+  sumBox.replaceChildren();
+  const h3 = document.createElement('h3');
+  h3.textContent = '📦 Ostatnie zapisane stany (suma zasobów)';
+  const note = document.createElement('p');
+  note.className = 'sumy-note';
+  note.textContent = 'Surowe ostatnie zapisane stany z bazy — nie są potwierdzonym potencjałem na wojnę.';
+  const sgrid = document.createElement('div');
+  sgrid.className = 'sgrid';
+  resourceSums.forEach(([key, label, section]) => {
+    const sum = players.reduce((acc, p) => acc + (typeof p.values?.[key] === 'number' ? p.values[key] : 0), 0);
+    const shade = clanColShade(key);
+    const tile = document.createElement('div');
+    tile.className = 'sm';
+    tile.style.setProperty('--fc', shade.c);
+    tile.style.setProperty('--ft', shade.t);
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = formatNumber(sum);
+    const l = document.createElement('div');
+    l.className = 'l';
+    l.textContent = (SECTION_ICON[section] || '') + ' ' + label;
+    tile.append(n, l);
+    sgrid.append(tile);
+  });
+  sumBox.append(h3, note, sgrid);
+
+  // Table
+  const table = $('clan-table');
+  table.replaceChildren();
+  const thead = document.createElement('thead');
+
+  const trGroup = document.createElement('tr');
+  const gNick = document.createElement('th');
+  gNick.className = 'grp';
+  gNick.style.borderLeft = '0';
+  const gConf = document.createElement('th');
+  gConf.className = 'grp';
+  gConf.style.borderLeft = '0';
+  trGroup.append(gNick, gConf);
+
+  let prevSec = null;
+  const firstInSec = new Set();
+  clanColumns.forEach(col => {
+    if (col.section !== prevSec) {
+      firstInSec.add(col.key);
+      const th = document.createElement('th');
+      th.className = 'grp';
+      th.textContent = (SECTION_ICON[col.section] || '') + ' ' + col.section;
+      th.style.background = hsl(col.section, 70);
+      th.colSpan = clanColumns.filter(c => c.section === col.section).length;
+      trGroup.append(th);
+      prevSec = col.section;
+    }
+  });
+  thead.append(trGroup);
+
+  const allCols = [
+    { key: 'nick', label: 'Nick' },
+    { key: 'confirmedAt', label: 'Ostatnie pełne potwierdzenie' },
+    ...clanColumns
+  ];
+  const trHead = document.createElement('tr');
+  trHead.className = 'r2';
+  allCols.forEach(col => {
+    const th = document.createElement('th');
+    if (firstInSec.has(col.key)) th.classList.add('first');
+    const arrow = sortKey === col.key ? (sortDir > 0 ? ' ▲' : ' ▼') : '';
+    th.textContent = col.label + arrow;
+    if (col.section) {
+      const shade = clanColShade(col.key);
+      th.style.background = shade.c;
+      th.style.color = shade.tc;
+      th.title = col.section;
+    }
+    th.onclick = () => {
+      if (sortKey === col.key) sortDir *= -1;
+      else { sortKey = col.key; sortDir = col.key === 'nick' ? 1 : -1; }
+      renderClanTable();
+    };
+    trHead.append(th);
+  });
+  thead.append(trHead);
+  table.append(thead);
+
+  const tbody = document.createElement('tbody');
+  if (!filtered.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = allCols.length;
+    td.className = 'empty-row';
+    td.textContent = 'Brak graczy pasujących do wyszukiwania.';
+    tr.append(td);
+    tbody.append(tr);
+  } else {
+    filtered.forEach(p => {
+      const tr = document.createElement('tr');
+      allCols.forEach(col => {
+        const td = document.createElement('td');
+        if (col.key === 'nick') {
+          td.textContent = p.nick;
+        } else if (col.key === 'confirmedAt') {
+          if (p.confirmedAt) {
+            const d = daysSince(p.confirmedAt);
+            td.textContent = p.confirmedAt;
+            td.className = d !== null && d > 7 ? 'old' : 'ok';
+          } else {
+            td.textContent = 'brak';
+            td.className = 'none';
+          }
+        } else {
+          const val = p.values ? p.values[col.key] : '';
+          const shade = clanColShade(col.key);
+          td.style.background = shade.t;
+          if (firstInSec.has(col.key)) td.classList.add('first');
+          if (typeof val === 'number') {
+            td.textContent = formatNumber(val);
+          } else {
+            td.textContent = 'brak';
+            td.classList.add('none');
+          }
+        }
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+  }
+  table.append(tbody);
+}
+
+function renderClanView() {
+  $('clan-updated').textContent = clanData && clanData.updatedAt
+    ? 'Odczyt z Zasobów graczy: ' + clanData.updatedAt
+    : 'Dane z zakładki Zasoby graczy';
+  $('clan-refresh').disabled = clanLoading;
+  $('clan-loading').hidden = !clanLoading;
+  $('clan-error').hidden = !clanError || clanLoading;
+  $('clan-error-msg').textContent = clanError;
+  $('clan-content').hidden = clanLoading || Boolean(clanError) || !clanData;
+  if (!clanLoading && !clanError && clanData) {
+    renderClanTable();
+  }
+}
+
+async function loadClan(force = false) {
+  if (clanLoading) return;
+  if (!force && !clanDirty && clanData) {
+    renderClanView();
+    return;
+  }
+  const reqId = ++clanSeq;
+  clanLoading = true;
+  clanError = '';
+  renderClanView();
+  try {
+    const response = await request('forgeWWWKlan');
+    if (reqId !== clanSeq) return;
+    if (!response || response.error) throw Error(response?.error || 'Nieprawidłowa odpowiedź serwera.');
+    clanData = response;
+    clanDirty = false;
+  } catch (error) {
+    if (reqId !== clanSeq) return;
+    if (isAuthError(error)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    clanError = (error && error.message) ? error.message : 'Nie udało się odczytać danych klanu.';
+  } finally {
+    if (reqId === clanSeq) {
+      clanLoading = false;
+      renderClanView();
+    }
+  }
+}
+
+function render() {
+  if (!unlocked) return;
+  const isClan = tab === 'clan';
+  $('resources').setAttribute('aria-pressed', String(tab === 'resources'));
+  $('parameters').setAttribute('aria-pressed', String(tab === 'parameters'));
+  $('clan').setAttribute('aria-pressed', String(isClan));
+  $('main').classList.toggle('clan-mode', isClan);
+  $('player-box').hidden = isClan;
+  $('update').hidden = isClan;
+  $('bar').hidden = isClan;
+  $('clan-view').hidden = !isClan;
+  if (isClan) {
+    renderClanView();
+  } else {
+    renderEdit();
+  }
+  sync();
+}
+
+for (const section of ['resources', 'parameters', 'clan']) {
+  $(section).onclick = () => {
+    tab = section;
+    if (section !== 'clan') message('');
+    render();
+    if (section === 'clan') loadClan(false);
+  };
+}
+$('clan-refresh').onclick = () => loadClan(true);
+$('clan-retry').onclick = () => loadClan(true);
+$('clan-search').addEventListener('input', renderClanTable);
+
+$('nick').onchange = async () => {
+  const requestId = ++sequence;
+  drafts.resources = {};
+  drafts.parameters = {};
+  $('confirm').checked = false;
+  state = null;
+  render();
+  const nick = $('nick').value;
+  if (!nick) { message(''); return; }
+  message('Wczytuję obecny stan…');
+  try {
+    const response = await request('forgeWWWStan', nick);
+    if (requestId !== sequence) return;
+    if (isAuthError(response)) { lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.'); return; }
+    if (response.error) throw Error(response.error);
+    state = response;
+    message('');
+    render();
+  } catch (error) {
+    if (requestId !== sequence) return;
+    if (isAuthError(error)) { lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.'); return; }
+    message(error.message, 'error');
+  }
+};
+
+$('update').onsubmit = async event => {
+  event.preventDefault();
+  if (!state || busy || tab === 'clan') return;
+  busy = true;
+  sync();
+  message('Zapisuję…');
+  try {
+    const fields = Object.fromEntries(Object.entries(drafts[tab]).filter(([, v]) => v.trim() !== ''));
+    const response = await request('forgeWWWZapis', {
+      nick: $('nick').value,
+      section: tab,
+      fields,
+      baseline: state.current,
+      confirm: tab === 'resources' && $('confirm').checked
+    });
+    if (isAuthError(response)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    if (response.error) throw Error(response.error);
+    state = response;
+    drafts[tab] = {};
+    $('confirm').checked = false;
+    clanDirty = true;
+    message(response.message, 'ok');
+  } catch (error) {
+    if (isAuthError(error)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    message(error.message || 'Nie udało się potwierdzić zapisu. Sprawdź historię.', 'error');
+  } finally {
+    busy = false;
+    render();
+  }
+};
+
+let unlocked = false;
+function lockApp(errMsg = '') {
+  unlocked = false;
+  setToken('');
+  state = null;
+  clanData = null;
+  clanDirty = true;
+  drafts.resources = {};
+  drafts.parameters = {};
+  $('confirm').checked = false;
+  $('nick').length = 1;
+  $('nick').value = '';
+  $('tabs').hidden = true;
+  $('main').hidden = true;
+  $('bar').hidden = true;
+  $('logout').hidden = true;
+  $('pin-gate').hidden = false;
+  $('pin-error').textContent = errMsg;
+  $('pin-input').value = '';
+  $('pin-input').disabled = false;
+  $('pin-submit').disabled = false;
+  $('pin-submit').textContent = '🔓 Wejdź';
+}
+function unlockApp(nicks) {
+  unlocked = true;
+  $('pin-gate').hidden = true;
+  $('pin-error').textContent = '';
+  $('tabs').hidden = false;
+  $('main').hidden = false;
+  $('logout').hidden = !getToken();
+  $('nick').length = 1;
+  for (const nick of nicks) $('nick').add(new Option(nick, nick));
+  tab = 'resources';
+  message('');
+  render();
+}
+async function bootstrap() {
+  const hadToken = Boolean(getToken());
+  try {
+    const nicks = await request('forgeWWWStart');
+    unlockApp(nicks);
+  } catch (error) {
+    if (isAuthError(error)) {
+      lockApp(hadToken ? 'Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.' : '');
+    } else {
+      lockApp('Nie udało się połączyć z arkuszem: ' + ((error && error.message) || error));
+    }
+  }
+}
+
+$('pin-toggle').onclick = () => {
+  const inp = $('pin-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+};
+$('logout').onclick = () => lockApp('');
+$('pin-form').onsubmit = async event => {
+  event.preventDefault();
+  const pin = $('pin-input').value.trim();
+  if (!pin) {
+    $('pin-error').textContent = 'Wpisz PIN klanu.';
+    $('pin-input').focus();
+    return;
+  }
+  $('pin-input').disabled = true;
+  $('pin-submit').disabled = true;
+  $('pin-submit').textContent = 'Sprawdzam…';
+  $('pin-error').textContent = '';
+  try {
+    const res = await request('forgeWWWLoguj', pin);
+    if (!res || res.error || !res.token) {
+      throw Error((res && res.error) || 'Nieprawidłowy PIN klanu.');
+    }
+    setToken(res.token);
+    const nicks = await request('forgeWWWStart');
+    unlockApp(nicks);
+  } catch (error) {
+    setToken('');
+    $('pin-error').textContent = (error && error.message) || 'Błąd logowania.';
+    $('pin-input').disabled = false;
+    $('pin-submit').disabled = false;
+    $('pin-submit').textContent = '🔓 Wejdź';
+    $('pin-input').focus();
+    $('pin-input').select();
+  }
+};
+
+$('mode').textContent = remote ? '' : 'Draft · demo';
+bootstrap();
+</script>
+</body>
+</html>
+
