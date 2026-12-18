@@ -1,58 +1,75 @@
-﻿# Starter dla zespołu · Forge Masters / DeathKing WWW
+﻿# Forge Masters · DeathKing WWW (PRD Wersja 22)
 
-Paczka startowa do dalszego rozwoju formularza WWW na **własnych kopiach** arkusza i własnych gałęziach (np. z pomocą AI). Wszystkie prywatne ID, linki oraz dane konta zostały zastąpione placeholderami.
+Formularz WWW oraz panel statystyk dla klanu **DeathKing · DKG** oparty na Google Sheets i Google Apps Script. Kod w repozytorium jest zanonimizowany pod kątem publicznego GitHuba (wszystkie prywatne ID arkuszy, linki wdrożeń, e-maile, webhooki i PIN-y zostały zastąpione placeholderami).
+
+> **Kontynuacja pracy z AI:** przeczytaj [`AGENTS.md`](AGENTS.md) oraz [`docs/CONVERSATION_HANDOVER.md`](docs/CONVERSATION_HANDOVER.md). Historia zmian znajduje się w [`docs/PROJECT_HISTORY.md`](docs/PROJECT_HISTORY.md).
+
+---
+
+## Główne funkcje (stan PRD Wersja 22)
+
+- **Bramka PIN** (`FORGE_WWW_PIN` w `ScriptProperties`) z tokenem `SHA-256` z solą, limitem 10 błędnych prób / 60 s (`CacheService`) oraz zapamiętywaniem sesji w `localStorage`.
+- **Popup „Co nowego w DeathKing?”** odczytywany dynamicznie z `Konfiguracja formularza!A15` (do 500 znaków, bezpieczne pogrubienia prefiksów przed ` — ` bez `innerHTML`).
+- **Zasoby i Poziomy/bonusy**:
+  - Zapamiętywanie ostatnio użytego nicku w `localStorage`.
+  - Puste pole = bez zmian, `0` = wyzerowanie, `8/8` zasobów = automatyczne pełne potwierdzenie, `1–7/8` = wybór w modalu.
+  - Ochrona komórek z formułami oraz wykrywanie konfliktów `baseline` pod `LockService`.
+- **Cały klan**:
+  - **Stany i tabela**: podgląd gotowości, skarbca i potencjału z `Panel lidera`, wyszukiwarka i sortowanie tabeli.
+  - **Trendy klanu**: wykres i tabela tydzień po tygodniu (potencjał pkt, zmiana pkt, liczba zasobu i zmiana zasobu), przekrój Tech, **Top 5 przyrostów** oraz **Top 5 spadków** z ostatnich 7 dni.
+- **Rankingi**:
+  - **Rankingi tygodnia**: potencjał łączny, 5 kategorii oraz najpilniejsi z `Panel lidera`.
+  - **Hall of Fame**: podium Top 3 i zestawienie wszech czasów z zakładki `Hall of Fame`.
+- **Profil gracza (`👤`)**: pozycje we wszystkich kategoriach z dokładną różnicą punktową do miejsca wyżej i niżej, historia zmian z 6 tygodni, seria tygodniowa, **⚡ Seria dzienna** oraz **24 osiągnięcia** (rangi `Epik > Złoto > Srebro > Brąz`).
 
 ---
 
 ## Szybki start na własnej kopii
 
-1. **Zrób własną kopię arkusza** w Google Drive (`Plik -> Utwórz kopię`).
-   - Z adresu URL swojej kopii `https://docs.google.com/spreadsheets/d/<TWOJE_ID_ARKUSZA>/edit` skopiuj `<TWOJE_ID_ARKUSZA>`.
+1. **Zrób własną kopię arkusza** w Google Drive (`Plik -> Utwórz kopię`) i skopiuj `<TWOJE_ID_ARKUSZA>` z URL arkusza.
 2. **Podmień ID arkusza w kodzie**:
-   - W pliku `outputs/forge-www/ForgeWWW.gs` w linii 1 ustaw:
+   - W pliku [`outputs/forge-www/ForgeWWW.gs`](outputs/forge-www/ForgeWWW.gs) w linii 1 ustaw:
      ```javascript
      const FORGE_WWW_ID = "<TWOJE_ID_ARKUSZA>";
      ```
 3. **Wgraj do Apps Script swojej kopii**:
-   - W swoim arkuszu otwórz `Rozszerzenia -> Apps Script`.
-   - Dodaj plik `ForgeWWW.gs` i wklej zawartość `outputs/forge-www/ForgeWWW.gs` (nie zmieniaj `Kod.gs`, `Parametry.gs` ani `ArchiwumTygodniowe.gs`).
+   - Otwórz `Rozszerzenia -> Apps Script`, dodaj/zaktualizuj plik `ForgeWWW.gs` (nie nadpisuj `Kod.gs`, `Parametry.gs` ani `ArchiwumTygodniowe.gs`).
 4. **Ustaw własny PIN testowy (opcjonalnie)**:
-   - W Apps Script wejdź w `Ustawienia projektu -> Właściwości skryptu`.
-   - Dodaj właściwość `FORGE_WWW_PIN` i wpisz swój PIN (np. `1234`). Puste pole wyłącza bramkę PIN.
+   - `Ustawienia projektu -> Właściwości skryptu` -> `FORGE_WWW_PIN`. Puste pole wyłącza bramkę PIN.
 5. **Wdróż jako Aplikacja internetowa**:
-   - `Wdróż -> Nowe wdrożenie -> Aplikacja internetowa`.
-   - `Wykonaj jako`: `Ja (twoj-email@gmail.com)` *(wpisz/wybierz własny adres Google)*.
-   - `Kto ma dostęp`: do własnych testów ustaw `Tylko ja` (a po akceptacji dla szerszego grona `Każdy`).
+   - `Wdróż -> Nowe wdrożenie -> Aplikacja internetowa`, `Wykonaj jako: Ja`, `Kto ma dostęp: Tylko ja` (do testów) lub `Każdy` (z bramką PIN).
 
 ---
 
-## Architektura projektu
+## Struktura repozytorium
 
-- `outputs/forge-www/DeathKing.html` — źródło interfejsu (ciemny motyw, 3 widoki: **Zasoby**, **Poziomy i bonusy**, **Cały klan** z odczytem `Panel lidera` oraz bramka PIN).
-- `outputs/forge-www/ForgeWWW.gs` — backend Google Apps Script + osadzony HTML w `forgeWWWHtml_()`:
-  - `doGet()` — zwraca interfejs HTML.
-  - `forgeWWWLoguj(pin)` — weryfikuje PIN względem `ScriptProperties` (`FORGE_WWW_PIN`), pilnuje limitu 10 błędnych prób / 60 s (`CacheService`) i zwraca token `SHA-256`.
-  - `forgeWWWStart(token)` — zwraca posortowaną listę nicków z `Zasoby graczy` (`A3:A52`).
-  - `forgeWWWStan(nick, token)` — pobiera aktualne wartości gracza i datę ostatniego pełnego potwierdzenia (`AE`).
-  - `forgeWWWKlan(token)` — pobiera tabelę całego klanu (`A3:AE52`) oraz potencjał punktowy z `Panel lidera!D5:G15`.
-  - `forgeWWWZapis(dane)` — waliduje typy/granice, chroni formuły i konflikty `baseline`, zapisuje do `Zasoby graczy`, `Historia wpisów`, `Historia parametrów` i `Błędne aktualizacje`.
-- `tmp/forge-web-pin-test.mjs` — testy lokalne w `node:vm` (bramka PIN, `SHA-256`, rate-limit, zapis zasobów/parametrów, `Panel lidera`, składnia HTML/JS).
-- `tmp/forge-web-source.gs` — lokalna kopia zależności (`Kod.gs` + `Parametry.gs`) wyłącznie do uruchamiania testów w Node (nie wgrywaj tego pliku do Apps Script).
-- `tmp/inspect-xlsx.mjs` — skrypt do kontroli wyeksportowanych plików `.xlsx` (0 błędów formuł, podgląd logów i arkuszy).
+- `AGENTS.md` — reguły dla agentów AI, architektura i standardy weryfikacji.
+- `CLAUDE.md` — skrót wskazujący na `AGENTS.md` i dokumenty handover.
+- `docs/CONVERSATION_HANDOVER.md` — aktualny stan, ustalone zasady i backlog na następny czat.
+- `docs/PROJECT_HISTORY.md` — chronologia zmian od startera do PRD Wersja 22.
+- `outputs/forge-www/DeathKing.html` — źródło interfejsu WWW.
+- `outputs/forge-www/ForgeWWW.gs` — backend Google Apps Script + osadzony HTML w `forgeWWWHtml_()`.
+- `tmp/run-tests.mjs` — modułowy runner testów (`node:vm`, bez połączenia z Google).
+- `tmp/tests/` — moduły testowe: `harness.mjs`, `auth-save.test.mjs`, `profile-achievements.test.mjs`, `trends-hof.test.mjs`, `html-hygiene.test.mjs`.
+- `tmp/forge-web-pin-test.mjs` — wrapper uruchamiający `tmp/run-tests.mjs`.
+- `tmp/forge-web-source.gs` — zanonimizowana kopia zależności (`Kod.gs` + `Parametry.gs`) wyłącznie do testów lokalnych.
+- `tmp/inspect-xlsx.mjs` — skrypt pomocniczy do inspekcji wyeksportowanych plików `.xlsx`.
 
 ---
 
-## Jak uruchomić testy lokalnie
+## Uruchamianie testów lokalnie
 
-Z katalogu głównego paczki (wymagany Node.js):
+Wymagany Node.js (z katalogu głównego repozytorium):
+
 ```bash
-node tmp/forge-web-pin-test.mjs
+node tmp/run-tests.mjs
 ```
 
-Po każdej zmianie w `outputs/forge-www/DeathKing.html` osadź go ponownie w `outputs/forge-www/ForgeWWW.gs` (funkcja `forgeWWWHtml_()`) i uruchom test.
+Lub wybrane moduły:
 
----
+```bash
+node tmp/run-tests.mjs auth html
+```
 
-## Gotowy prompt do wklejenia w AI (ChatGPT / Gemini / Claude)
-
-> Pracujemy na paczce startowej `Forge-Masters-clan-starter.zip` (przeczytaj `Forge-Masters-handover-klan.md`). Zanim zaczniesz cokolwiek zmieniać, uruchom `node tmp/forge-web-pin-test.mjs` i potwierdź, że testy przechodzą. Zmiany rób w `outputs/forge-www/DeathKing.html` i `outputs/forge-www/ForgeWWW.gs`, po każdej zmianie osadzaj HTML w `forgeWWWHtml_()` i uruchamiaj testy lokalne. Na końcu przygotuj gotowy plik `ForgeWWW.gs` do wklejenia na moją własną kopię arkusza (z placeholderem `TWOJE_ID_ARKUSZA` albo moim własnym ID kopii testowej). Nie wpisuj jawnego PIN-u do kodu HTML/GS.
+Oczekiwany wynik: `PRD PIN & REGRESSION TEST SUITE PASSED (4/4 modules, ...)`.
+Po każdej edycji w `outputs/forge-www/DeathKing.html` osadź zaktualizowany HTML w `forgeWWWHtml_()` w `outputs/forge-www/ForgeWWW.gs` i ponownie uruchom pełną suitę testów.

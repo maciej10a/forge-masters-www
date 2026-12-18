@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -51,6 +51,17 @@ header h1 {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: .2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1.5px solid #6b728e;
+  flex: none;
 }
 .mode {
   padding: 3px 9px;
@@ -70,9 +81,12 @@ header .sub {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .tabs { grid-template-columns: repeat(2, 1fr); }
 }
 .tabs button {
   min-height: 44px;
@@ -241,44 +255,85 @@ select, input { font: inherit; }
   border-color: var(--gold);
   background: #fff8e3;
 }
-.confirm {
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 13px 14px;
-  background: #e9f6ec;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 20, 32, 0.72);
+}
+.modal-card {
+  width: min(440px, 100%);
+  background: var(--card);
   border: 2px solid var(--line);
-  border-left: 8px solid var(--green);
-  border-radius: 13px;
+  border-left: 10px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .42);
+}
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.modal-body {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #363946;
+  line-height: 1.45;
+}
+.modal-actions {
+  display: grid;
+  gap: 8px;
+}
+.modal-actions button {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  font: 800 15px/1.2 inherit;
   cursor: pointer;
 }
-.confirm input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-  accent-color: var(--green-dark);
+.btn-partial {
+  background: #fff;
+  color: var(--ink);
 }
-.confirm strong {
-  display: block;
-  font-size: 15px;
+.news-card {
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
 }
-.confirm .c-hint {
-  display: block;
-  font-size: 12.5px;
-  color: #3f4b44;
-  margin-top: 2px;
+.news-body {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  color: #24262e;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  max-height: 55vh;
 }
-.confirm[hidden], .bar[hidden], section[hidden], .box[hidden], main[hidden], nav[hidden], .pin-wrap[hidden], .logout-btn[hidden] {
+.btn-cancel {
+  background: #535a73;
+  color: #fff;
+  font-weight: 700 !important;
+}
+.bar[hidden], section[hidden], .box[hidden], main[hidden], nav[hidden], .pin-wrap[hidden], .logout-btn[hidden], .me-btn[hidden], .modal-backdrop[hidden], .modal-actions button[hidden], .rk-view-blk[hidden], .me-blk[hidden], .tr-blk[hidden] {
   display: none !important;
 }
 .head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
-.logout-btn {
+.me-btn, .logout-btn {
   min-height: 32px;
   padding: 4px 10px;
   border: 1.5px solid #6b728e;
@@ -287,9 +342,25 @@ select, input { font: inherit; }
   color: #e4e7f2;
   font: 700 12px/1.1 inherit;
   cursor: pointer;
+  white-space: nowrap;
+}
+.me-btn {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--gold);
+  border-color: #ffd372;
+  color: var(--ink);
+}
+.me-btn:hover {
+  background: #ffd372;
 }
 .logout-btn:hover {
   background: #32384c;
+}
+.me-btn[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--line);
 }
 .pin-wrap {
   max-width: 460px;
@@ -618,6 +689,780 @@ td.empty-row {
 @media (max-width: 440px) {
   .tabs button { font-size: 12.5px; padding: 8px 4px; }
   .stats { grid-template-columns: 1fr; }
+  .me-btn { max-width: 125px; }
+}
+
+/* Rankingi */
+.rk-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rk-pill {
+  flex: 1 1 200px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 11px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rk-pill strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--ink);
+}
+.rk-hero {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-top: 6px solid var(--gold);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.rk-hero .rk-head {
+  background: linear-gradient(90deg, #ffe299, #fff2cc);
+  border-bottom: 2px solid var(--line);
+}
+.rk-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 620px) {
+  .rk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.rk-card {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.rk-head {
+  padding: 9px 11px;
+  background: var(--fc);
+  border-bottom: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rk-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 850;
+  color: #1b1d24;
+}
+.rk-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  color: #1b1d24;
+  border: 1px solid rgba(0, 0, 0, .2);
+  white-space: nowrap;
+}
+.rk-sub {
+  margin: 0;
+  padding: 6px 11px 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rk-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 11px 10px;
+}
+.rk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid rgba(30, 33, 48, .12);
+}
+.rk-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.rk-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rk-rank {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 850;
+  font-size: 14px;
+  color: var(--ink);
+}
+.rk-nick {
+  font-weight: 750;
+  font-size: 14px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.rk-share {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #363946;
+  border: 1px solid rgba(30, 33, 48, .22);
+}
+.rk-val {
+  font-weight: 850;
+  font-size: 14px;
+  color: #1b1d24;
+  font-variant-numeric: tabular-nums;
+}
+.rk-empty {
+  padding: 12px 11px;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Podzakładka Hall of Fame */
+.hof-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hof-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.hof-slot-card {
+  width: 100%;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px 12px 4px 4px;
+  padding: 9px 6px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  min-width: 0;
+}
+.hof-slot.p1 .hof-slot-card {
+  background: linear-gradient(180deg, #fff6d6, #ffebc2);
+  border-color: #d69412;
+}
+.hof-slot.p2 .hof-slot-card {
+  background: linear-gradient(180deg, #f4f7fc, #e6ebf4);
+  border-color: #7c8aa5;
+}
+.hof-slot.p3 .hof-slot-card {
+  background: linear-gradient(180deg, #fdf3eb, #f5e2d2);
+  border-color: #b87333;
+}
+.hof-medal {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.hof-slot.p1 .hof-medal { font-size: 26px; }
+.hof-nick {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--ink);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hof-score {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #3a3d48;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.hof-medals {
+  font-size: 10.5px;
+  color: #555a6a;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.hof-pedestal {
+  width: 100%;
+  border: 2px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 15px;
+  color: #1b1d24;
+}
+.hof-slot.p1 .hof-pedestal {
+  height: 54px;
+  background: linear-gradient(180deg, #f5b82e, #dca016);
+}
+.hof-slot.p2 .hof-pedestal {
+  height: 38px;
+  background: linear-gradient(180deg, #cdd5e3, #aab5c8);
+}
+.hof-slot.p3 .hof-pedestal {
+  height: 26px;
+  background: linear-gradient(180deg, #dfb089, #c48758);
+}
+.hof-weeks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hof-week-item {
+  background: #fff;
+  border: 1.5px solid #c9ccda;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.hof-week-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.hof-week-title {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--ink);
+}
+.hof-week-note {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.hof-week-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hof-w-badge {
+  font-size: 12px;
+  font-weight: 750;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f1f2f6;
+  border: 1px solid #c9ccda;
+  color: var(--ink);
+}
+.hof-w-badge.p1 { background: #fff3c9; border-color: #d69412; font-weight: 850; }
+.hof-w-badge.p2 { background: #eef2f9; border-color: #8c98b0; }
+.hof-w-badge.p3 { background: #faece0; border-color: #b87333; }
+@media (max-width: 440px) {
+  .hof-podium { gap: 5px; }
+  .hof-slot-card { padding: 7px 4px 6px; }
+  .hof-nick { font-size: 11.5px; }
+  .hof-score { font-size: 11px; }
+  .hof-medals { font-size: 9.5px; }
+}
+
+/* Widok Ja */
+.me-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.me-nick-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.me-nick-wrap label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+#me-nick {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.me-tools-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d5d8e4;
+  font-size: 12.5px;
+}
+.me-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.me-card h3 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 850;
+}
+.me-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+@media (min-width: 620px) {
+  .me-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.me-kpi {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px;
+}
+.me-kpi.gold {
+  border-top: 5px solid var(--gold);
+  background: #fff9ea;
+}
+.me-kpi .k {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.me-kpi .v {
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--ink);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.me-kpi .s {
+  font-size: 11.5px;
+  color: #464a57;
+  margin-top: 2px;
+}
+.me-kpi .s-gap {
+  font-size: 11px;
+  font-weight: 750;
+  color: #8a5600;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.me-kpi .s-gap.lead {
+  color: var(--green-dark);
+}
+.me-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 620px) {
+  .me-cat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.me-cat {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 7px solid var(--fc);
+  border-radius: 10px;
+  padding: 7px 8px;
+}
+.me-cat .c-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.me-cat .c-rank {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid rgba(0, 0, 0, .2);
+}
+.me-cat .c-pts {
+  font-size: 14.5px;
+  font-weight: 850;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.me-cat .c-gap {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #464a57;
+  margin-top: 3px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+.me-cat .c-gap.lead {
+  color: var(--green-dark);
+}
+.me-res-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 620px) {
+  .me-res-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.me-res {
+  text-align: left;
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 11px;
+  padding: 8px 9px;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+}
+.me-res.active {
+  box-shadow: 0 0 0 3px var(--blue);
+  background: #fff;
+}
+.me-res .r-lbl {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #3a3d48;
+  line-height: 1.25;
+}
+.me-res .r-val {
+  font-size: 17px;
+  font-weight: 850;
+  margin: 3px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.me-res .r-delta {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--muted);
+}
+.me-res .r-delta.up { color: var(--green-dark); }
+.me-res .r-delta.down { color: var(--red); }
+.me-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+#me-chart-select {
+  min-height: 40px;
+  font-size: 14.5px;
+  font-weight: 750;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  max-width: 100%;
+}
+.me-chart-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.me-detail {
+  background: #fff;
+  border: 1.5px solid #c9ccda;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.me-svg-wrap {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 6px 4px;
+  overflow: hidden;
+}
+#me-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.me-pt {
+  cursor: pointer;
+}
+.me-hist-wrap {
+  margin-top: 10px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1.5px solid #c9ccda;
+  border-radius: 10px;
+  background: #fff;
+}
+.me-hist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.me-hist th, .me-hist td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #ececf2;
+}
+.me-hist th {
+  position: sticky;
+  top: 0;
+  background: #e9e7f2;
+  cursor: default;
+  z-index: 1;
+}
+.me-hist th:first-child, .me-hist td:first-child {
+  position: static;
+  text-align: left;
+  font-weight: 600;
+  background: inherit;
+}
+.me-hist tbody tr {
+  cursor: pointer;
+}
+.me-hist tbody tr.selected td {
+  background: #e6f2ff;
+  font-weight: 750;
+}
+.delta-up { color: var(--green-dark); font-weight: 750; }
+.delta-down { color: var(--red); font-weight: 750; }
+
+/* Osiągnięcia w Profilu gracza */
+.ach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ach-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ach-count-pill {
+  font-size: 12px;
+  font-weight: 850;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.ach-streak-pill {
+  font-size: 12px;
+  font-weight: 850;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fff3d1;
+  color: #6b4500;
+  border: 1.5px solid #c98a18;
+}
+.ach-streak-pill.daily {
+  background: #e6f2ff;
+  color: #0f4c81;
+  border-color: #2f7de1;
+}
+.ach-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: #dcd8cc;
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.ach-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e59a1a, #f5b82e);
+  transition: width .25s ease;
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 620px) {
+  .ach-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ach-tile {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-left-width: 7px;
+  border-radius: 11px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ach-tile.tier-bronze { border-left-color: #b87333; background: #fdf5ec; }
+.ach-tile.tier-silver { border-left-color: #7c8aa5; background: #f3f6fb; }
+.ach-tile.tier-gold { border-left-color: #e29d13; background: #fff9e6; }
+.ach-tile.tier-epic { border-left-color: #7e52c7; background: #f5f0fd; }
+.ach-tile.tier-legend { border-left-color: #d94626; background: linear-gradient(135deg, #fff6db, #ffe6dc); }
+.ach-tile.tier-locked { border-left-color: #9ba0b2; background: #eceae2; opacity: .82; }
+.ach-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+}
+.ach-title {
+  font-size: 12.5px;
+  font-weight: 850;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.ach-tier {
+  font-size: 10px;
+  font-weight: 850;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid rgba(30, 33, 48, .22);
+  color: #24262e;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ach-detail {
+  font-size: 11.5px;
+  color: #464a57;
+  line-height: 1.3;
+}
+.ach-next {
+  font-size: 10.5px;
+  color: #626675;
+  margin-top: 2px;
+}
+.ach-locked-wrap {
+  margin-top: 10px;
+}
+.ach-locked-wrap summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #3a3d48;
+  user-select: none;
+  padding: 4px 0;
+}
+.ach-locked-wrap .ach-grid {
+  margin-top: 8px;
+}
+
+/* Podwidok Trendy klanu */
+.subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.subtabs button {
+  min-height: 42px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: 750 13.5px/1.15 inherit;
+  background: #535a73;
+  color: #fff;
+  cursor: pointer;
+}
+.subtabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.tr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 620px) {
+  .tr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tr-ov {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 7px solid var(--fc);
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+.tr-ov .o-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #24262e;
+}
+.tr-ov .o-avg {
+  font-size: 17px;
+  font-weight: 850;
+  margin: 3px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.tr-ov .o-sub {
+  font-size: 11px;
+  color: #464a57;
+  line-height: 1.3;
+}
+.tr-res-line {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+#trends-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#trends-cat-select, #trends-growth-select, #trends-drop-select {
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 750;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  max-width: 100%;
 }
 </style>
 </head>
@@ -625,9 +1470,10 @@ td.empty-row {
 <header>
   <div class="head-inner">
     <div class="head-top">
-      <h1>⚒ DeathKing · DKG</h1>
+      <h1><img class="brand-icon" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAA4ADgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4zX7wrWtpRbRHbnLjn8OR/n3rLj+9WiRvtUUHB9apEstxXHmCJl3JJFyvyZDc5xWpFqy/Y5R5AJcj0CZ9fXr2FUdF0641CQCN5CB8qHJxurXTwzq//CWJpUVnJJO2GACcEkdcGkBjTPJHDcytI0kkuAzAFcAn9frVS6nS4jzhiy8A+mTk/wCH4Vr69pdzpV35F07iOT7zZ+42ayIVKieNyGdcEZ/iFUlrYG9NDJxgmipJDlzkAfSikVcW3QsegPPerlzJ88i7fLVRtA9Kr24HGTgDkmmyvv3SdmboafQR2vht4f7LktNVnu4rQws9sLWMMTN2B78mnxan4iGlmVdZb7YP3C2u798Ie7A9evFcdb3s7eXbtIwj6feI210qaLci+F4Z0EQXZvDg/Ltxit5V1KMY8uxlGDjJyvuX/E4EmmJBpEl5NZpbo919pQDbN3x3/HNcYsjK6t1LJtJ/rSXN5cq0tuJmMWduNxORUQbMSt/dODmlVq+1nzWsFKn7OPLe5FKCCaKmuCpwR6UVgagoIt2PTtmmbC0eB/D1qV3DJtXgfnTIpjE+CMqBjHrQwRFCypL8+dp4rfEGqrZCUXP7kjOA/b1rHaFCwcNlG7jtUaxTO21SxUcEg8UhhIPNlOwkqOM0+QBE29OhqURrGn73hV6AdSajCtcTcqcHoBQIi3boyD2oqaS32Luz3ooERRZbAA5HYVYMSOBvIQn8f5UUUxitbzWzICQ8L4PXjPv6GnNNs6pgA8j0NFFS9xiR2zXDBien3Yx1PvVr9zal40dWlJChB2/GiimhFC4c+azAnafWiiimCP/Z" alt="" width="28" height="28"><span>DeathKing · DKG</span></h1>
       <div class="head-actions">
         <span id="mode" class="mode"></span>
+        <button type="button" id="me" class="me-btn" aria-pressed="false" hidden>👤 Profil</button>
         <button type="button" id="logout" class="logout-btn" hidden>Wyloguj</button>
       </div>
     </div>
@@ -636,6 +1482,7 @@ td.empty-row {
       <button type="button" id="resources" aria-pressed="true">Zasoby</button>
       <button type="button" id="parameters" aria-pressed="false">Poziomy i bonusy</button>
       <button type="button" id="clan" aria-pressed="false">Cały klan</button>
+      <button type="button" id="rankings" aria-pressed="false">Rankingi</button>
     </nav>
   </div>
 </header>
@@ -662,15 +1509,8 @@ td.empty-row {
   </div>
 
   <form id="update" novalidate>
-    <p class="hint" id="instructions">Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył.</p>
+    <p class="hint" id="instructions">Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył. Wpisanie wszystkich 8 zasobów automatycznie potwierdza cały stan.</p>
     <div id="fields"></div>
-    <label class="confirm" id="confirm-wrap" hidden>
-      <input type="checkbox" id="confirm">
-      <span>
-        <strong>Potwierdzam cały stan zasobów</strong>
-        <span class="c-hint">Zaznacz po sprawdzeniu wszystkich zasobów w grze, również tych bez zmian.</span>
-      </span>
-    </label>
   </form>
 
   <section id="clan-view" hidden>
@@ -678,19 +1518,157 @@ td.empty-row {
       <span id="clan-updated">Dane z zakładki Zasoby graczy</span>
       <button type="button" class="btn-sec" id="clan-refresh">↻ Odśwież</button>
     </div>
-    <div id="clan-loading" class="clan-loading" hidden>Ładowanie danych całego klanu…</div>
-    <div id="clan-error" class="clan-error" hidden>
-      <strong>Nie udało się wczytać widoku klanu</strong>
-      <p id="clan-error-msg"></p>
-      <button type="button" class="btn-sec" id="clan-retry">Spróbuj ponownie</button>
+    <div class="subtabs" role="tablist" aria-label="Podwidoki klanu">
+      <button type="button" id="clan-sub-table" aria-pressed="true">📋 Stany i tabela</button>
+      <button type="button" id="clan-sub-trends" aria-pressed="false">📈 Trendy klanu</button>
     </div>
-    <div id="clan-content" hidden>
-      <div class="stats" id="clan-stats"></div>
-      <div class="sumy" id="clan-leader" hidden></div>
-      <div class="sumy" id="clan-sums"></div>
-      <input class="search" id="clan-search" type="search" autocomplete="off" placeholder="🔍 Szukaj nicku…">
-      <div class="tw"><table id="clan-table"></table></div>
-      <p class="hint">Kliknij nagłówek kolumny, aby posortować. Czerwona data = ostatnie pełne potwierdzenie starsze niż 7 dni.</p>
+    <div id="clan-table-panel" class="tr-blk">
+      <div id="clan-loading" class="clan-loading" hidden>Ładowanie danych całego klanu…</div>
+      <div id="clan-error" class="clan-error" hidden>
+        <strong>Nie udało się wczytać widoku klanu</strong>
+        <p id="clan-error-msg"></p>
+        <button type="button" class="btn-sec" id="clan-retry">Spróbuj ponownie</button>
+      </div>
+      <div id="clan-content" hidden>
+        <div class="stats" id="clan-stats"></div>
+        <div class="sumy" id="clan-leader" hidden></div>
+        <div class="sumy" id="clan-sums"></div>
+        <input class="search" id="clan-search" type="search" autocomplete="off" placeholder="🔍 Szukaj nicku…">
+        <div class="tw"><table id="clan-table"></table></div>
+        <p class="hint">Kliknij nagłówek kolumny, aby posortować. Czerwona data = ostatnie pełne potwierdzenie starsze niż 7 dni.</p>
+      </div>
+    </div>
+    <div id="clan-trends-panel" class="tr-blk" hidden>
+      <div id="trends-loading" class="clan-loading tr-blk" hidden>Ładowanie trendów i statystyk klanu…</div>
+      <div id="trends-error" class="clan-error tr-blk" hidden>
+        <strong>Nie udało się wczytać trendów klanu</strong>
+        <p id="trends-error-msg"></p>
+        <button type="button" class="btn-sec" id="trends-retry">Spróbuj ponownie</button>
+      </div>
+      <div id="trends-content" class="tr-blk" hidden>
+        <div class="me-card">
+          <div class="me-chart-head">
+            <div>
+              <h3>📈 Potencjał punktowy klanu · tydzień po tygodniu</h3>
+              <div class="me-chart-meta" id="trends-chart-meta"></div>
+            </div>
+            <select id="trends-cat-select" aria-label="Wybierz kategorię potencjału"></select>
+          </div>
+          <div class="me-svg-wrap">
+            <svg id="trends-chart" viewBox="0 0 640 230" role="img" aria-label="Wykres potencjału punktowego klanu tydzień po tygodniu"></svg>
+          </div>
+          <div class="me-hist-wrap">
+            <table class="me-hist">
+              <thead id="trends-weekly-head">
+                <tr><th>Tydzień</th><th>Potencjał pkt</th><th>Zmiana</th></tr>
+              </thead>
+              <tbody id="trends-weekly-body"></tbody>
+            </table>
+          </div>
+          <p class="leader-foot" id="trends-weekly-note"></p>
+        </div>
+        <div class="me-card">
+          <h3>📊 Przekrój klanu — poziomy i bonusy Tech</h3>
+          <p class="sumy-note">Średnia, mediana i maksimum wśród aktywnych wpisów w bazie klanu.</p>
+          <div class="tr-grid" id="trends-overview"></div>
+        </div>
+        <div class="me-card">
+          <div class="me-chart-head">
+            <div>
+              <h3>🚀 Największe przyrosty (ostatnie 7 dni) · Top 5</h3>
+              <div class="sumy-note" style="margin:0">Suma zmian w Historii wpisów z ostatnich 7 dni</div>
+            </div>
+            <select id="trends-growth-select" aria-label="Wybierz zasób przyrostów"></select>
+          </div>
+          <ul class="rk-list" id="trends-growth-list"></ul>
+        </div>
+        <div class="me-card">
+          <div class="me-chart-head">
+            <div>
+              <h3>📉 Największe spadki (ostatnie 7 dni) · Top 5</h3>
+              <div class="sumy-note" style="margin:0">Suma zmian w Historii wpisów z ostatnich 7 dni</div>
+            </div>
+            <select id="trends-drop-select" aria-label="Wybierz zasób spadków"></select>
+          </div>
+          <ul class="rk-list" id="trends-drop-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rankings-view" hidden>
+    <div class="clan-toolbar">
+      <span id="rankings-updated">Dane z zakładki Panel lidera</span>
+      <button type="button" class="btn-sec" id="rankings-refresh">↻ Odśwież</button>
+    </div>
+    <div class="subtabs" role="tablist" aria-label="Widok rankingów">
+      <button type="button" id="rk-sub-weekly" aria-pressed="true">🏆 Rankingi tygodnia</button>
+      <button type="button" id="rk-sub-hof" aria-pressed="false">🏛️ Hall of Fame</button>
+    </div>
+    <div id="rankings-loading" class="clan-loading rk-view-blk" hidden>Ładowanie rankingów z Panelu lidera…</div>
+    <div id="rankings-error" class="clan-error rk-view-blk" hidden>
+      <strong>Nie udało się wczytać rankingów</strong>
+      <p id="rankings-error-msg"></p>
+      <button type="button" class="btn-sec" id="rankings-retry">Spróbuj ponownie</button>
+    </div>
+    <div id="rankings-content" class="rk-view-blk" hidden>
+      <div id="rk-weekly-panel">
+        <div class="rk-summary" id="rankings-summary"></div>
+        <div id="rankings-hero"></div>
+        <div class="rk-grid" id="rankings-grid"></div>
+        <p class="hint">Rankingi aktualizują się na bieżąco zgodnie z Panelem lidera (bieżący tydzień · tylko pełne potwierdzenie).</p>
+      </div>
+      <div id="rk-hof-panel" hidden>
+        <div id="hof-podium"></div>
+        <div class="me-card" id="hof-standings-card"></div>
+        <div class="me-card" id="hof-weeks-card"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="me-view" hidden>
+    <div class="me-toolbar">
+      <div class="me-nick-wrap">
+        <label for="me-nick">Gracz</label>
+        <select id="me-nick"><option value="">— wybierz nick —</option></select>
+      </div>
+      <div class="me-tools-right">
+        <span id="me-updated">Ostatnie 6 tygodni</span>
+        <button type="button" class="btn-sec" id="me-refresh">↻ Odśwież</button>
+      </div>
+    </div>
+    <p id="me-empty" class="empty me-blk" hidden>Wybierz nick powyżej, aby zobaczyć swoje statystyki, pozycję w rankingu klanu i wykres zmian z ostatnich 6 tygodni.</p>
+    <div id="me-loading" class="clan-loading me-blk" hidden>Ładowanie Twoich statystyk i historii…</div>
+    <div id="me-error" class="clan-error me-blk" hidden>
+      <strong>Nie udało się wczytać Twoich statystyk</strong>
+      <p id="me-error-msg"></p>
+      <button type="button" class="btn-sec" id="me-retry">Spróbuj ponownie</button>
+    </div>
+    <div id="me-content" class="me-blk" hidden>
+      <div class="me-card" id="me-hero"></div>
+      <div class="me-card" id="me-resources"></div>
+      <div class="me-card" id="me-chart-card">
+        <div class="me-chart-head">
+          <div>
+            <h3>📈 Historia zmian między wpisami (6 tygodni)</h3>
+            <div class="me-chart-meta" id="me-chart-meta"></div>
+          </div>
+          <select id="me-chart-select" aria-label="Wybierz zasób na wykres"></select>
+        </div>
+        <div class="me-detail" id="me-chart-detail"></div>
+        <div class="me-svg-wrap">
+          <svg id="me-chart" viewBox="0 0 640 240" role="img" aria-label="Wykres zmian zasobu w ostatnich 6 tygodniach"></svg>
+        </div>
+        <div class="me-hist-wrap" id="me-hist-wrap">
+          <table class="me-hist">
+            <thead>
+              <tr><th>Data wpisu</th><th>Stan po</th><th>Zmiana</th></tr>
+            </thead>
+            <tbody id="me-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="me-card" id="me-achievements"></div>
     </div>
   </section>
 </main>
@@ -702,6 +1680,28 @@ td.empty-row {
   </div>
 </div>
 
+<div id="news-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="news-title" hidden>
+  <div class="modal-card news-card">
+    <h2 id="news-title">📣 Co nowego w DeathKing?</h2>
+    <div id="news-body" class="news-body"></div>
+    <div class="modal-actions">
+      <button type="button" id="news-ack" class="save">Rozumiem</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-card">
+    <h2 id="modal-title">Potwierdzić cały stan zasobów?</h2>
+    <p id="modal-body" class="modal-body"></p>
+    <div class="modal-actions">
+      <button type="button" id="modal-full" class="save">✅ Tak, potwierdzam cały stan</button>
+      <button type="button" id="modal-partial" class="btn-partial">✏️ Nie, zapisz tylko wpisane</button>
+      <button type="button" id="modal-cancel" class="btn-cancel">Anuluj</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const SECTION_HSL = {
   'Kuźnia': [212, 78],
@@ -709,7 +1709,9 @@ const SECTION_HSL = {
   'Umiejętności': [128, 52],
   'Wierzchowce': [48, 95],
   'Darowizny': [168, 48],
-  'Technologie': [268, 62]
+  'Technologie': [268, 62],
+  'Aktywność': [268, 62],
+  'Łącznie': [45, 92]
 };
 const SECTION_ICON = {
   'Kuźnia': '🔨',
@@ -717,7 +1719,9 @@ const SECTION_ICON = {
   'Umiejętności': '📘',
   'Wierzchowce': '🐎',
   'Darowizny': '🧪',
-  'Technologie': '⚙️'
+  'Technologie': '⚙️',
+  'Aktywność': '🔥',
+  'Łącznie': '🏆'
 };
 const SECTION_SHORT = {
   'Kuźnia': 'Kuźnia',
@@ -810,6 +1814,23 @@ let clanDirty = true;
 let clanSeq = 0;
 let sortKey = 'nick';
 let sortDir = 1;
+let meData = null;
+let meLoading = false;
+let meError = '';
+let meDirty = true;
+let meSeq = 0;
+let selectedMeCol = 3;
+let selectedPointIdx = -1;
+let clanSubTab = 'table';
+let rankingsSubTab = 'weekly';
+let trendsData = null;
+let trendsLoading = false;
+let trendsError = '';
+let trendsDirty = true;
+let trendsSeq = 0;
+let selectedTrendCat = 'total';
+let selectedGrowthCol = 3;
+let selectedDropCol = 3;
 const drafts = { resources: {}, parameters: {} };
 
 const currentDemo = {
@@ -837,6 +1858,7 @@ function parseValue(key, raw, section, label) {
   return number;
 }
 const TOKEN_KEY = 'forge-dkg-token';
+const NICK_KEY = 'forge-dkg-nick';
 function getToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
 }
@@ -844,6 +1866,15 @@ function setToken(value) {
   try {
     if (value) localStorage.setItem(TOKEN_KEY, value);
     else localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+}
+function getSavedNick() {
+  try { return localStorage.getItem(NICK_KEY) || ''; } catch { return ''; }
+}
+function setSavedNick(value) {
+  try {
+    if (value) localStorage.setItem(NICK_KEY, value);
+    else localStorage.removeItem(NICK_KEY);
   } catch {}
 }
 function isAuthError(error) {
@@ -861,6 +1892,9 @@ async function request(name, payload) {
       if (name === 'forgeWWWStan') runner.forgeWWWStan(payload, token);
       if (name === 'forgeWWWZapis') runner.forgeWWWZapis({ ...payload, token });
       if (name === 'forgeWWWKlan') runner.forgeWWWKlan(token);
+      if (name === 'forgeWWWJa') runner.forgeWWWJa(payload, token);
+      if (name === 'forgeWWWTrendy') runner.forgeWWWTrendy(token);
+      if (name === 'forgeWWWKomunikat') runner.forgeWWWKomunikat(token);
     });
   }
   if (name === 'forgeWWWLoguj') {
@@ -873,19 +1907,199 @@ async function request(name, payload) {
   }
   if (name === 'forgeWWWStart') return ['DEMO Parametry'];
   if (name === 'forgeWWWStan') return { current: demoRead(), confirmedAt: '2026-12-07' };
+  if (name === 'forgeWWWKomunikat') return { text: '' };
+  if (name === 'forgeWWWTrendy') {
+    return {
+      updatedAt: '2026-12-13 02:10',
+      confirmedWeekText: 'Potwierdzono w tygodniu: 1/3',
+      weekly: [
+        {
+          label: '07.12 · 35 os.', isCurrent: false, total: 106763002,
+          categories: { 'Kuźnia': 5048378, 'Umiejętności': 9518766, 'Wierzchowce': 46133280, 'Zwierzaki': 45978750, 'Darowizny': 83828 },
+          resources: {
+            'Kuźnia': [{ label: 'Młotki', value: 1003584 }],
+            'Umiejętności': [{ label: 'Kupony', value: 1494690 }],
+            'Wierzchowce': [{ label: 'Klucze', value: 561740 }, { label: 'Do połączenia', value: 825 }],
+            'Zwierzaki': [{ label: 'Skorupki', value: 223317 }, { label: 'Do połączenia', value: 22198 }],
+            'Darowizny': [{ label: 'Fiolki', value: 83250 }, { label: 'Kryształy', value: 4254 }]
+          }
+        },
+        {
+          label: 'Bieżący · 47 os.', isCurrent: true, total: 151701349,
+          categories: { 'Kuźnia': 6750829, 'Umiejętności': 34295906, 'Wierzchowce': 55450440, 'Zwierzaki': 55131750, 'Darowizny': 72424 },
+          resources: {
+            'Kuźnia': [{ label: 'Młotki', value: 1627007 }],
+            'Umiejętności': [{ label: 'Kupony', value: 2580300 }],
+            'Wierzchowce': [{ label: 'Klucze', value: 925300 }, { label: 'Do połączenia', value: 1601 }],
+            'Zwierzaki': [{ label: 'Skorupki', value: 502714 }, { label: 'Do połączenia', value: 26780 }],
+            'Darowizny': [{ label: 'Fiolki', value: 34665 }, { label: 'Kryształy', value: 406 }]
+          }
+        }
+      ],
+      weeklyNote: 'Szacunek według stawek Panelu lidera.',
+      overview: [
+        { label: 'Kuźnia · poziom', section: 'Kuźnia', unit: '', count: 48, avg: 31.2, median: 31, max: 42, maxNick: 'ManiaQ' },
+        { label: 'Zwierzaki · poziom', section: 'Zwierzaki', unit: '', count: 48, avg: 68.5, median: 69, max: 85, maxNick: 'Romeo1005' },
+        { label: 'Umiejętności · poziom', section: 'Umiejętności', unit: '', count: 48, avg: 52.1, median: 51, max: 66, maxNick: 'ManiaQ' },
+        { label: 'Wierzchowce · poziom', section: 'Wierzchowce', unit: '', count: 48, avg: 36.4, median: 36, max: 48, maxNick: 'Mariusz2347' },
+        { label: 'Tech Kuźnia', section: 'Technologie', unit: '%', count: 45, avg: 14.2, median: 14, max: 28, maxNick: 'Julia1005' },
+        { label: 'Tech Moc', section: 'Technologie', unit: '%', count: 45, avg: 18.6, median: 18, max: 32, maxNick: 'Mariusz2347' },
+        { label: 'Tech Tech', section: 'Technologie', unit: '%', count: 45, avg: 16.0, median: 15.5, max: 36.6, maxNick: 'ManiaQ' }
+      ],
+      growthByCol: {
+        3: [{ rank: 1, nick: 'DEMO Parametry', gain: 3200, entries: 3 }],
+        7: [{ rank: 1, nick: 'DEMO Parametry', gain: 120, entries: 2 }],
+        9: [], 13: [], 18: [], 21: [], 24: [], 25: []
+      },
+      dropByCol: {
+        3: [{ rank: 1, nick: 'DEMO Gracz 2', gain: -1800, entries: 2 }],
+        7: [], 9: [], 13: [], 18: [], 21: [], 24: [], 25: []
+      }
+    };
+  }
+  if (name === 'forgeWWWJa') {
+    const d = demoRead();
+    return {
+      nick: payload || 'DEMO Parametry',
+      updatedAt: '2026-12-12 20:55',
+      confirmedAt: '2026-12-12',
+      confirmedWeek: true,
+      confirmedWeekText: 'Potwierdzono w tygodniu: 1/3',
+      daysWithEntries: 6,
+      streakWeeks: 2,
+      streakDays: 3,
+      bestStreakDays: 3,
+      achievements: [
+        { id: 'war_ready', icon: '✅', title: 'Gotowy na wojnę', tier: 'bronze', unlocked: true, detail: 'Stan na bieżący tydzień zaliczony', nextHint: '' },
+        { id: 'streak', icon: '🔥', title: 'Seria na czas', tier: 'bronze', unlocked: true, detail: '2 tyg. z rzędu przed wojną', nextHint: 'Następny próg: 5 tyg. z rzędu (brakuje 3).' },
+        { id: 'daily_streak', icon: '⚡', title: 'Seria dzienna', tier: 'silver', unlocked: true, detail: '3 dni z rzędu', nextHint: 'Następny próg: 7 dni z rzędu (brakuje 4).' },
+        { id: 'clan_leader', icon: '👑', title: 'Lider klanu', tier: 'legend', unlocked: true, detail: '#1 w łącznym potencjale klanu', nextHint: '' },
+        { id: 'early_bird', icon: '⏰', title: 'Ranny ptaszek', tier: 'locked', unlocked: false, detail: 'Jeszcze nie w tym tygodniu', nextHint: 'Wyślij wpis zasobów w poniedziałek przed 12:00 czasu polskiego.' }
+      ],
+      current: d,
+      ranking: {
+        totalPoints: 72528628,
+        overallRank: 1,
+        rankedCount: 3,
+        clanTotalPoints: 72528628,
+        share: 1,
+        categories: [
+          { section: 'Kuźnia', points: 3072694, rank: 1, rankedCount: 1 },
+          { section: 'Umiejętności', points: 5859844, rank: 1, rankedCount: 1 },
+          { section: 'Wierzchowce', points: 36344160, rank: 1, rankedCount: 1 },
+          { section: 'Zwierzaki', points: 27200250, rank: 1, rankedCount: 1 },
+          { section: 'Darowizny', points: 51680, rank: 1, rankedCount: 1 }
+        ]
+      },
+      seriesByCol: {
+        3: [
+          { t: '2026-12-02 08:09', date: '2026-12-02', before: 2600, after: 4900, delta: 2300 },
+          { t: '2026-12-04 08:04', date: '2026-12-04', before: 4900, after: 9300, delta: 4400 },
+          { t: '2026-12-07 20:21', date: '2026-12-07', before: 9300, after: Number(d[3]) || 9300, delta: (Number(d[3]) || 9300) - 9300 }
+        ],
+        7: [{ t: '2026-12-07 20:21', date: '2026-12-07', before: 380, after: Number(d[7]) || 420, delta: 40 }],
+        9: [], 13: [], 18: [], 21: [], 24: [], 25: []
+      }
+    };
+  }
   if (name === 'forgeWWWKlan') {
     const d = demoRead();
     return {
       updatedAt: '2026-12-07 17:20',
       leaderSummary: {
         confirmedWeekText: 'Potwierdzono w tygodniu: 1/3',
+        totalPoints: 72528628,
         categories: [
-          { section: 'Kuźnia', points: 3072694, items: [{ label: 'Młotki', value: 574543 }] },
-          { section: 'Umiejętności', points: 5859844, items: [{ label: 'Kupony', value: 832400 }] },
-          { section: 'Wierzchowce', points: 36344160, items: [{ label: 'Klucze', value: 311800 }, { label: 'Do połączenia', value: 526 }] },
-          { section: 'Zwierzaki', points: 27200250, items: [{ label: 'Skorupki', value: 120262 }, { label: 'Do połączenia', value: 12089 }] },
-          { section: 'Darowizny', points: 51680, items: [{ label: 'Fiolki', value: 42050 }, { label: 'Kryształy', value: 4815 }] }
+          { section: 'Kuźnia', points: 3072694, top5Share: 0.45, items: [{ label: 'Młotki', value: 574543 }] },
+          { section: 'Umiejętności', points: 5859844, top5Share: 0.71, items: [{ label: 'Kupony', value: 832400 }] },
+          { section: 'Wierzchowce', points: 36344160, top5Share: 0.42, items: [{ label: 'Klucze', value: 311800 }, { label: 'Do połączenia', value: 526 }] },
+          { section: 'Zwierzaki', points: 27200250, top5Share: 0.24, items: [{ label: 'Skorupki', value: 120262 }, { label: 'Do połączenia', value: 12089 }] },
+          { section: 'Darowizny', points: 51680, top5Share: 0.36, items: [{ label: 'Fiolki', value: 42050 }, { label: 'Kryształy', value: 4815 }] }
+        ],
+        rankings: [
+          {
+            id: 'total',
+            title: 'Łączny potencjał punktowy',
+            section: 'Łącznie',
+            icon: '🏆',
+            unit: 'pkt',
+            subtitle: 'Suma 5 kategorii · bieżący tydzień (tylko pełne potwierdzenie)',
+            totalPoints: 72528628,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', share: 1, value: 72528628 }]
+          },
+          {
+            id: 'kuznia',
+            title: 'Kuźnia',
+            section: 'Kuźnia',
+            icon: '🔨',
+            unit: 'pkt',
+            totalPoints: 3072694,
+            top5Share: 1,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 3072694 }]
+          },
+          {
+            id: 'umiejetnosci',
+            title: 'Umiejętności',
+            section: 'Umiejętności',
+            icon: '📘',
+            unit: 'pkt',
+            totalPoints: 5859844,
+            top5Share: 1,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 5859844 }]
+          },
+          {
+            id: 'wierzchowce',
+            title: 'Wierzchowce',
+            section: 'Wierzchowce',
+            icon: '🐎',
+            unit: 'pkt',
+            totalPoints: 36344160,
+            top5Share: 1,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 36344160 }]
+          },
+          {
+            id: 'zwierzaki',
+            title: 'Zwierzaki',
+            section: 'Zwierzaki',
+            icon: '🐾',
+            unit: 'pkt',
+            totalPoints: 27200250,
+            top5Share: 1,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 27200250 }]
+          },
+          {
+            id: 'darowizny',
+            title: 'Darowizny',
+            section: 'Darowizny',
+            icon: '🧪',
+            unit: 'pkt',
+            totalPoints: 51680,
+            top5Share: 1,
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 51680 }]
+          },
+          {
+            id: 'najpilniejsi',
+            title: 'Najpilniejsi gracze',
+            section: 'Aktywność',
+            icon: '🔥',
+            unit: 'dni',
+            subtitle: 'Liczba dni z wpisem zasobów',
+            rows: [{ rank: 1, nick: 'DEMO Parametry', value: 7 }]
+          }
         ]
+      },
+      hallOfFame: {
+        weeksCount: 2,
+        weeks: [
+          { week: '14.12.2026', note: 'Wojna #2', top5: [{ place: 1, nick: 'DEMO Parametry' }, { place: 2, nick: 'GraczZero' }, { place: 3, nick: 'NowyGracz' }] },
+          { week: '07.12.2026', note: 'Wojna #1', top5: [{ place: 1, nick: 'GraczZero' }, { place: 2, nick: 'DEMO Parametry' }] }
+        ],
+        standings: [
+          { rank: 1, nick: 'DEMO Parametry', top5: 2, first: 1, second: 1, third: 0, fourth: 0, fifth: 0, lastWeek: '14.12.2026' },
+          { rank: 2, nick: 'GraczZero', top5: 2, first: 1, second: 1, third: 0, fourth: 0, fifth: 0, lastWeek: '14.12.2026' },
+          { rank: 3, nick: 'NowyGracz', top5: 1, first: 0, second: 0, third: 1, fourth: 0, fifth: 0, lastWeek: '14.12.2026' }
+        ],
+        byNick: {}
       },
       players: [
         { nick: 'DEMO Parametry', confirmedAt: '2026-12-07', values: d },
@@ -920,10 +2134,12 @@ function formatNumber(value) {
   return 'brak';
 }
 function daysSince(iso) {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const dt = new Date(iso + 'T12:00:00');
-  if (Number.isNaN(dt.getTime())) return null;
-  return Math.floor((Date.now() - dt.getTime()) / 864e5);
+  const m = typeof iso === 'string' && iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const targetUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Math.round((todayUtc - targetUtc) / 864e5);
 }
 function renderMeta() {
   const m = $('meta');
@@ -943,20 +2159,21 @@ function renderMeta() {
 }
 function sync() {
   $('nick').disabled = busy;
+  $('me-nick').disabled = busy || meLoading;
   $('submit').disabled = busy || !state;
   $('resources').disabled = busy;
   $('parameters').disabled = busy;
   $('clan').disabled = busy;
-  $('confirm').disabled = busy;
+  $('rankings').disabled = busy;
+  $('me').disabled = busy;
   $('fields').querySelectorAll('input').forEach(input => input.disabled = busy);
 }
 
 function renderEdit() {
   const resource = tab === 'resources';
-  $('confirm-wrap').hidden = !resource || !state;
   $('submit').textContent = resource ? '💾 Zapisz zasoby' : '💾 Zapisz poziomy i bonusy';
   $('instructions').textContent = resource
-    ? 'Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył.'
+    ? 'Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył. Wpisanie wszystkich 8 zasobów automatycznie potwierdza cały stan.'
     : 'Puste pole zachowuje wartość. Procent wpisz np. jako 12,5.';
   renderMeta();
   $('fields').replaceChildren();
@@ -1248,7 +2465,616 @@ function renderClanTable() {
   table.append(tbody);
 }
 
+function formatInt(value) {
+  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(Math.round(value));
+}
+
+function rankMedal(rank) {
+  if (rank === 1) return '🥇';
+  if (rank === 2) return '🥈';
+  if (rank === 3) return '🥉';
+  return String(rank || '');
+}
+
+function buildRankingCard(rk, isHero) {
+  const card = document.createElement('div');
+  card.className = isHero ? 'rk-hero' : 'rk-card';
+  if (!isHero) {
+    card.style.setProperty('--fc', hsl(rk.section, 70));
+    card.style.setProperty('--ft', hsl(rk.section, 96));
+  }
+
+  const head = document.createElement('div');
+  head.className = 'rk-head';
+  const title = document.createElement('h3');
+  title.className = 'rk-title';
+  title.textContent = (rk.icon || SECTION_ICON[rk.section] || '') + ' ' + rk.title + ' · Top 5';
+  head.append(title);
+
+  if (typeof rk.totalPoints === 'number') {
+    const badge = document.createElement('span');
+    badge.className = 'rk-badge';
+    let txt = formatInt(rk.totalPoints) + ' ' + (rk.unit || 'pkt');
+    if (typeof rk.top5Share === 'number') {
+      txt += ' · Top 5: ' + new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rk.top5Share);
+    }
+    badge.textContent = txt;
+    head.append(badge);
+  }
+  card.append(head);
+
+  if (rk.subtitle) {
+    const sub = document.createElement('p');
+    sub.className = 'rk-sub';
+    sub.textContent = rk.subtitle;
+    card.append(sub);
+  }
+
+  const rows = Array.isArray(rk.rows) ? rk.rows : [];
+  if (!rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rk-empty';
+    empty.textContent = 'Brak potwierdzonych wpisów w bieżącym tygodniu.';
+    card.append(empty);
+    return card;
+  }
+
+  const list = document.createElement('ul');
+  list.className = 'rk-list';
+  rows.forEach((r, idx) => {
+    const li = document.createElement('li');
+    li.className = 'rk-row';
+
+    const left = document.createElement('div');
+    left.className = 'rk-left';
+    const rankEl = document.createElement('span');
+    rankEl.className = 'rk-rank';
+    rankEl.textContent = rankMedal(typeof r.rank === 'number' ? r.rank : idx + 1);
+    const nickEl = document.createElement('span');
+    nickEl.className = 'rk-nick';
+    nickEl.textContent = r.nick;
+    left.append(rankEl, nickEl);
+
+    const right = document.createElement('div');
+    right.className = 'rk-right';
+    if (typeof r.share === 'number') {
+      const shareEl = document.createElement('span');
+      shareEl.className = 'rk-share';
+      shareEl.textContent = new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.share);
+      right.append(shareEl);
+    }
+    const valEl = document.createElement('span');
+    valEl.className = 'rk-val';
+    valEl.textContent = (typeof r.value === 'number' ? formatInt(r.value) : 'brak') + ' ' + (rk.unit || 'pkt');
+    right.append(valEl);
+
+    li.append(left, right);
+    list.append(li);
+  });
+  card.append(list);
+  return card;
+}
+
+function renderHallOfFame() {
+  const hof = clanData && clanData.hallOfFame;
+  const standings = hof && Array.isArray(hof.standings) ? hof.standings : [];
+  const weeks = hof && Array.isArray(hof.weeks) ? hof.weeks : [];
+  const podiumBox = $('hof-podium');
+  const standCard = $('hof-standings-card');
+  const weeksCard = $('hof-weeks-card');
+  podiumBox.replaceChildren();
+  standCard.replaceChildren();
+  weeksCard.replaceChildren();
+
+  if (!standings.length) {
+    const h3 = document.createElement('h3');
+    h3.textContent = '🏛️ Hall of Fame · Top 5 wojny tygodnia';
+    const note = document.createElement('p');
+    note.className = 'sumy-note';
+    note.textContent = 'Brak jeszcze wpisanych tygodni. Wpisz Top 5 w zakładce „Hall of Fame” w arkuszu Google (od wiersza 4: Tydzień i nicki #1–#5), a podium, tabela i osiągnięcie zaktualizują się automatycznie.';
+    standCard.append(h3, note);
+    weeksCard.hidden = true;
+    return;
+  }
+
+  // Podium Top 3 (#2, #1, #3)
+  const podium = document.createElement('div');
+  podium.className = 'hof-podium';
+  const order = standings.length >= 2 ? [1, 0, 2] : [0];
+  order.forEach(idx => {
+    const s = standings[idx];
+    if (!s) return;
+    const pos = idx + 1;
+    const slot = document.createElement('div');
+    slot.className = 'hof-slot p' + pos;
+
+    const card = document.createElement('div');
+    card.className = 'hof-slot-card';
+    const medal = document.createElement('div');
+    medal.className = 'hof-medal';
+    medal.textContent = rankMedal(pos);
+    const nick = document.createElement('div');
+    nick.className = 'hof-nick';
+    nick.textContent = s.nick;
+    const score = document.createElement('div');
+    score.className = 'hof-score';
+    score.textContent = s.top5 + '× w Top 5';
+    const medals = document.createElement('div');
+    medals.className = 'hof-medals';
+    medals.textContent = '🥇' + s.first + ' · 🥈' + s.second + ' · 🥉' + s.third;
+    card.append(medal, nick, score, medals);
+
+    const ped = document.createElement('div');
+    ped.className = 'hof-pedestal';
+    ped.textContent = '#' + pos;
+
+    slot.append(card, ped);
+    podium.append(slot);
+  });
+  podiumBox.append(podium);
+
+  // Full standings table
+  const sH3 = document.createElement('h3');
+  sH3.textContent = '🏅 Klasyfikacja Hall of Fame (' + weeks.length + (weeks.length === 1 ? ' tydzień' : weeks.length < 5 ? ' tygodnie' : ' tygodni') + ')';
+  const sNote = document.createElement('p');
+  sNote.className = 'sumy-note';
+  sNote.textContent = 'Liczba tygodni ukończonych w Top 5 wojny (progi odznaki: 1 / 3 / 5 / 10). Sortowanie: Top 5, potem 🥇/🥈/🥉.';
+
+  const tWrap = document.createElement('div');
+  tWrap.className = 'me-hist-wrap';
+  const tbl = document.createElement('table');
+  tbl.className = 'me-hist';
+  const thead = document.createElement('thead');
+  const thr = document.createElement('tr');
+  ['#', 'Gracz', 'Top 5', '🥇', '🥈', '🥉', '#4–5'].forEach(txt => {
+    const th = document.createElement('th');
+    th.textContent = txt;
+    thr.append(th);
+  });
+  thead.append(thr);
+  const tbody = document.createElement('tbody');
+  standings.forEach(s => {
+    const tr = document.createElement('tr');
+    const cRank = document.createElement('td');
+    cRank.textContent = s.rank <= 3 ? rankMedal(s.rank) : String(s.rank);
+    const cNick = document.createElement('td');
+    cNick.textContent = s.nick;
+    const cTop5 = document.createElement('td');
+    cTop5.textContent = String(s.top5);
+    cTop5.style.fontWeight = '850';
+    const c1 = document.createElement('td');
+    c1.textContent = String(s.first || 0);
+    const c2 = document.createElement('td');
+    c2.textContent = String(s.second || 0);
+    const c3 = document.createElement('td');
+    c3.textContent = String(s.third || 0);
+    const c45 = document.createElement('td');
+    c45.textContent = String((s.fourth || 0) + (s.fifth || 0));
+    tr.append(cRank, cNick, cTop5, c1, c2, c3, c45);
+    tbody.append(tr);
+  });
+  tbl.append(thead, tbody);
+  tWrap.append(tbl);
+  standCard.append(sH3, sNote, tWrap);
+
+  // Weekly archive
+  weeksCard.hidden = false;
+  const wH3 = document.createElement('h3');
+  wH3.textContent = '📅 Historia tygodni (Top 5 wojny)';
+  const wList = document.createElement('div');
+  wList.className = 'hof-weeks-list';
+  weeks.forEach(w => {
+    const item = document.createElement('div');
+    item.className = 'hof-week-item';
+    const top = document.createElement('div');
+    top.className = 'hof-week-top';
+    const wt = document.createElement('span');
+    wt.className = 'hof-week-title';
+    wt.textContent = w.week;
+    top.append(wt);
+    if (w.note) {
+      const wn = document.createElement('span');
+      wn.className = 'hof-week-note';
+      wn.textContent = w.note;
+      top.append(wn);
+    }
+    const badges = document.createElement('div');
+    badges.className = 'hof-week-badges';
+    (w.top5 || []).forEach(entry => {
+      const b = document.createElement('span');
+      b.className = 'hof-w-badge' + (entry.place <= 3 ? ' p' + entry.place : '');
+      b.textContent = (entry.place <= 3 ? rankMedal(entry.place) : '#' + entry.place) + ' ' + entry.nick;
+      badges.append(b);
+    });
+    item.append(top, badges);
+    wList.append(item);
+  });
+  weeksCard.append(wH3, wList);
+}
+
+function renderRankingsView() {
+  const isHof = rankingsSubTab === 'hof';
+  $('rk-sub-weekly').setAttribute('aria-pressed', String(!isHof));
+  $('rk-sub-hof').setAttribute('aria-pressed', String(isHof));
+  $('rankings-updated').textContent = isHof
+    ? (clanData && clanData.updatedAt ? 'Hall of Fame · odczyt: ' + clanData.updatedAt : 'Dane z zakładki Hall of Fame')
+    : (clanData && clanData.updatedAt ? 'Odczyt z Panelu lidera: ' + clanData.updatedAt : 'Dane z zakładki Panel lidera');
+  $('rankings-refresh').disabled = clanLoading;
+  $('rankings-loading').hidden = !clanLoading;
+  $('rankings-error').hidden = !clanError || clanLoading;
+  $('rankings-error-msg').textContent = clanError;
+  const leader = clanData && clanData.leaderSummary;
+  const rankings = leader && Array.isArray(leader.rankings) ? leader.rankings : [];
+  const hasData = !clanLoading && !clanError && Boolean(clanData);
+  $('rankings-content').hidden = !hasData;
+  if (!hasData) return;
+
+  $('rk-weekly-panel').hidden = isHof;
+  $('rk-hof-panel').hidden = !isHof;
+  if (isHof) {
+    renderHallOfFame();
+    return;
+  }
+
+  const summaryEl = $('rankings-summary');
+  summaryEl.replaceChildren();
+  const weekPill = document.createElement('div');
+  weekPill.className = 'rk-pill';
+  weekPill.textContent = 'Status tygodnia (Panel lidera)';
+  const weekStrong = document.createElement('strong');
+  weekStrong.textContent = (leader && leader.confirmedWeekText) ? leader.confirmedWeekText : 'Bieżący tydzień';
+  weekPill.append(weekStrong);
+
+  const totalPill = document.createElement('div');
+  totalPill.className = 'rk-pill';
+  totalPill.textContent = 'Łączny potencjał klanu';
+  const totalStrong = document.createElement('strong');
+  totalStrong.textContent = (leader && typeof leader.totalPoints === 'number')
+    ? formatInt(leader.totalPoints) + ' pkt'
+    : 'brak danych';
+  totalPill.append(totalStrong);
+  summaryEl.append(weekPill, totalPill);
+
+  const heroBox = $('rankings-hero');
+  const gridBox = $('rankings-grid');
+  heroBox.replaceChildren();
+  gridBox.replaceChildren();
+
+  if (!rankings.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Brak danych rankingowych z Panelu lidera.';
+    gridBox.append(empty);
+    return;
+  }
+
+  const hero = rankings.find(r => r.id === 'total') || rankings[0];
+  if (hero) heroBox.append(buildRankingCard(hero, true));
+  rankings.filter(r => r !== hero).forEach(rk => gridBox.append(buildRankingCard(rk, false)));
+}
+
+function populateTrendsSelects() {
+  const catSel = $('trends-cat-select');
+  if (!catSel.options.length) {
+    [
+      ['total', '🏆 Razem pkt'],
+      ['Kuźnia', '🔨 Kuźnia'],
+      ['Umiejętności', '📘 Umiejętności'],
+      ['Wierzchowce', '🐎 Wierzchowce'],
+      ['Zwierzaki', '🐾 Zwierzaki'],
+      ['Darowizny', '🧪 Darowizny']
+    ].forEach(([k, lbl]) => catSel.add(new Option(lbl, k)));
+    catSel.value = selectedTrendCat;
+  }
+  [
+    [$('trends-growth-select'), selectedGrowthCol],
+    [$('trends-drop-select'), selectedDropCol]
+  ].forEach(([sel, val]) => {
+    if (!sel.options.length) {
+      resourceSums.forEach(([col, lbl, sec]) => {
+        sel.add(new Option((SECTION_ICON[sec] || '') + ' ' + lbl, String(col)));
+      });
+      sel.value = String(val);
+    }
+  });
+}
+
+function renderTrendsView() {
+  const isTrends = clanSubTab === 'trends';
+  $('clan-sub-table').setAttribute('aria-pressed', String(!isTrends));
+  $('clan-sub-trends').setAttribute('aria-pressed', String(isTrends));
+  $('clan-table-panel').hidden = isTrends;
+  $('clan-trends-panel').hidden = !isTrends;
+  if (!isTrends) return;
+
+  $('clan-updated').textContent = trendsData && trendsData.updatedAt
+    ? 'Trendy klanu · odczyt: ' + trendsData.updatedAt
+    : 'Dane z Trendy zasobów i Historii wpisów';
+  $('clan-refresh').disabled = trendsLoading;
+  $('trends-loading').hidden = !trendsLoading;
+  $('trends-error').hidden = !trendsError || trendsLoading;
+  $('trends-error-msg').textContent = trendsError;
+  const hasData = !trendsLoading && !trendsError && Boolean(trendsData);
+  $('trends-content').hidden = !hasData;
+  if (!hasData) return;
+
+  populateTrendsSelects();
+  $('trends-cat-select').value = selectedTrendCat;
+  $('trends-growth-select').value = String(selectedGrowthCol);
+  $('trends-drop-select').value = String(selectedDropCol);
+
+  // 1. Weekly chart & table
+  const isTotal = selectedTrendCat === 'total';
+  const weekly = Array.isArray(trendsData.weekly) ? trendsData.weekly : [];
+  const pts = weekly.map(w => ({
+    label: w.label,
+    isCurrent: Boolean(w.isCurrent),
+    val: isTotal
+      ? (typeof w.total === 'number' ? w.total : null)
+      : (w.categories && typeof w.categories[selectedTrendCat] === 'number' ? w.categories[selectedTrendCat] : null),
+    resItems: (!isTotal && w.resources && Array.isArray(w.resources[selectedTrendCat]))
+      ? w.resources[selectedTrendCat]
+      : null
+  })).filter(p => p.val !== null);
+
+  const metaEl = $('trends-chart-meta');
+  if (pts.length >= 2) {
+    const prev = pts[pts.length - 2].val;
+    const last = pts[pts.length - 1].val;
+    const diff = last - prev;
+    const pct = prev > 0 ? new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(diff / prev) : '';
+    metaEl.textContent = 'Ostatni punkt: ' + formatInt(last) + ' pkt (' + formatDeltaText(diff) + (pct ? ' · ' + pct : '') + ' vs poprzedni)';
+  } else if (pts.length === 1) {
+    metaEl.textContent = 'Ostatni punkt: ' + formatInt(pts[0].val) + ' pkt';
+  } else {
+    metaEl.textContent = 'Brak punktów do wyświetlenia.';
+  }
+
+  const svg = $('trends-chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.replaceChildren();
+  const W = 640, H = 230;
+  const padL = 78, padR = 26, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const el = (tag, attrs) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+  if (!pts.length) {
+    const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: '#626675', 'font-size': 14, 'font-weight': 600 });
+    t.textContent = 'Brak historycznych danych tygodniowych.';
+    svg.append(t);
+  } else {
+    const vals = pts.map(p => p.val);
+    let minV = Math.min(...vals);
+    let maxV = Math.max(...vals);
+    if (minV === maxV) {
+      const pad = Math.max(100, Math.round(Math.abs(maxV) * 0.1));
+      minV = Math.max(0, minV - pad);
+      maxV = maxV + pad;
+    } else {
+      const span = maxV - minV;
+      minV = Math.max(0, minV - span * 0.12);
+      maxV = maxV + span * 0.1;
+    }
+    const yOf = v => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+    const xOf = idx => pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW;
+    const secKey = selectedTrendCat === 'total' ? 'Łącznie' : selectedTrendCat;
+    const strokeClr = hsl(secKey, 42);
+    const fillClr = hsl(secKey, 82);
+
+    for (let g = 0; g <= 4; g++) {
+      const frac = g / 4;
+      const y = padT + plotH * frac;
+      const tickVal = maxV - (maxV - minV) * frac;
+      svg.append(el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: g === 4 ? '#aeb4c5' : '#eceef4', 'stroke-width': 1 }));
+      const lbl = el('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: '#626675', 'font-size': 10.5, 'font-weight': 600 });
+      lbl.textContent = formatInt(tickVal);
+      svg.append(lbl);
+    }
+
+    const coords = pts.map((p, i) => [xOf(i), yOf(p.val)]);
+    if (coords.length >= 2) {
+      const baseLineY = padT + plotH;
+      const areaD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ') +
+        ' L ' + coords[coords.length - 1][0].toFixed(1) + ' ' + baseLineY +
+        ' L ' + coords[0][0].toFixed(1) + ' ' + baseLineY + ' Z';
+      svg.append(el('path', { d: areaD, fill: fillClr, opacity: 0.42 }));
+      const lineD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ');
+      svg.append(el('path', { d: lineD, fill: 'none', stroke: strokeClr, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    }
+
+    pts.forEach((p, idx) => {
+      const [cx, cy] = coords[idx];
+      const dot = el('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: p.isCurrent ? 7 : 5.5,
+        fill: p.isCurrent ? '#f5b82e' : '#ffffff',
+        stroke: strokeClr,
+        'stroke-width': 3
+      });
+      const ttl = document.createElementNS(NS, 'title');
+      ttl.textContent = p.label + ': ' + formatInt(p.val) + ' pkt';
+      dot.append(ttl);
+      svg.append(dot);
+
+      const anchor = pts.length === 1 ? 'middle' : idx === 0 ? 'start' : idx === pts.length - 1 ? 'end' : 'middle';
+      const dt = el('text', { x: cx.toFixed(1), y: H - 10, 'text-anchor': anchor, fill: '#464a57', 'font-size': 11, 'font-weight': 650 });
+      dt.textContent = p.label.split(' · ')[0];
+      svg.append(dt);
+    });
+  }
+
+  const wHeadRow = document.createElement('tr');
+  (isTotal
+    ? ['Tydzień', 'Potencjał pkt', 'Zmiana']
+    : ['Tydzień', 'Potencjał pkt', 'Zmiana pkt', 'Liczba zasobu', 'Zmiana zasobu']
+  ).forEach(txt => {
+    const th = document.createElement('th');
+    th.textContent = txt;
+    wHeadRow.append(th);
+  });
+  $('trends-weekly-head').replaceChildren(wHeadRow);
+
+  const wBody = $('trends-weekly-body');
+  wBody.replaceChildren();
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    const diff = i > 0 ? p.val - pts[i - 1].val : null;
+    const tr = document.createElement('tr');
+    const tdL = document.createElement('td');
+    tdL.textContent = p.label;
+    const tdV = document.createElement('td');
+    tdV.textContent = formatInt(p.val) + ' pkt';
+    const tdD = document.createElement('td');
+    tdD.textContent = diff === null ? '—' : formatDeltaText(diff);
+    if (diff !== null) tdD.className = diff > 0 ? 'delta-up' : diff < 0 ? 'delta-down' : '';
+    tr.append(tdL, tdV, tdD);
+    if (!isTotal) {
+      const tdRes = document.createElement('td');
+      const tdResD = document.createElement('td');
+      const curItems = p.resItems || [];
+      const prevItems = (i > 0 && pts[i - 1].resItems) ? pts[i - 1].resItems : null;
+      if (!curItems.length) {
+        tdRes.textContent = '—';
+        tdResD.textContent = '—';
+      } else {
+        curItems.forEach((it, idx) => {
+          const line = document.createElement('div');
+          line.className = 'tr-res-line';
+          const valTxt = typeof it.value === 'number' ? formatInt(it.value) : '—';
+          line.textContent = curItems.length > 1 ? (it.label + ': ' + valTxt) : (valTxt + ' ' + it.label);
+          tdRes.append(line);
+
+          const dLine = document.createElement('div');
+          dLine.className = 'tr-res-line';
+          const prevIt = prevItems && prevItems[idx];
+          if (prevIt && typeof it.value === 'number' && typeof prevIt.value === 'number') {
+            const rd = it.value - prevIt.value;
+            if (rd > 0) dLine.classList.add('delta-up');
+            else if (rd < 0) dLine.classList.add('delta-down');
+            const txt = formatDeltaText(rd);
+            dLine.textContent = curItems.length > 1 ? (it.label + ': ' + txt) : txt;
+          } else {
+            dLine.textContent = '—';
+          }
+          tdResD.append(dLine);
+        });
+      }
+      tr.append(tdRes, tdResD);
+    }
+    wBody.append(tr);
+  }
+  $('trends-weekly-note').textContent = trendsData.weeklyNote || '';
+
+  // 2. Clan overview
+  const ovBox = $('trends-overview');
+  ovBox.replaceChildren();
+  (trendsData.overview || []).forEach(ov => {
+    const card = document.createElement('div');
+    card.className = 'tr-ov';
+    card.style.setProperty('--fc', hsl(ov.section, 68));
+    card.style.setProperty('--ft', hsl(ov.section, 96));
+    const lbl = document.createElement('div');
+    lbl.className = 'o-lbl';
+    lbl.textContent = (SECTION_ICON[ov.section] || '') + ' ' + ov.label;
+    const avg = document.createElement('div');
+    avg.className = 'o-avg';
+    avg.textContent = typeof ov.avg === 'number' ? formatNumber(ov.avg) + ov.unit : 'brak';
+    const sub = document.createElement('div');
+    sub.className = 'o-sub';
+    sub.textContent = ov.count
+      ? 'Med: ' + formatNumber(ov.median) + ov.unit + ' · Max: ' + formatNumber(ov.max) + ov.unit + (ov.maxNick ? ' (' + ov.maxNick + ')' : '') + ' · n=' + ov.count
+      : 'Brak danych w bazie';
+    card.append(lbl, avg, sub);
+    ovBox.append(card);
+  });
+
+  // 3. Top 5 growth & 4. Top 5 drops (7 days)
+  const wpisWord = n => n === 1 ? ' wpis' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' wpisy' : ' wpisów');
+  const renderDeltaList = (listEl, mapByCol, col, emptyText, isDrop) => {
+    listEl.replaceChildren();
+    const rows = (mapByCol && Array.isArray(mapByCol[col])) ? mapByCol[col] : [];
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rk-empty';
+      empty.textContent = emptyText;
+      listEl.append(empty);
+      return;
+    }
+    rows.forEach((r, idx) => {
+      const li = document.createElement('li');
+      li.className = 'rk-row';
+      const left = document.createElement('div');
+      left.className = 'rk-left';
+      const rkEl = document.createElement('span');
+      rkEl.className = 'rk-rank';
+      rkEl.textContent = rankMedal(r.rank || idx + 1);
+      const nkEl = document.createElement('span');
+      nkEl.className = 'rk-nick';
+      nkEl.textContent = r.nick;
+      left.append(rkEl, nkEl);
+
+      const right = document.createElement('div');
+      right.className = 'rk-right';
+      const cntEl = document.createElement('span');
+      cntEl.className = 'rk-share';
+      cntEl.textContent = r.entries + wpisWord(r.entries);
+      const valEl = document.createElement('span');
+      valEl.className = 'rk-val ' + (isDrop ? 'delta-down' : 'delta-up');
+      valEl.textContent = (isDrop ? '-' : '+') + formatInt(Math.abs(r.gain));
+      right.append(cntEl, valEl);
+      li.append(left, right);
+      listEl.append(li);
+    });
+  };
+  renderDeltaList($('trends-growth-list'), trendsData.growthByCol, selectedGrowthCol, 'Brak dodatnich przyrostów w ostatnich 7 dniach dla tego zasobu.', false);
+  renderDeltaList($('trends-drop-list'), trendsData.dropByCol, selectedDropCol, 'Brak spadków w ostatnich 7 dniach dla tego zasobu.', true);
+}
+
+async function loadTrends(force = false) {
+  if (trendsLoading) return;
+  if (!force && !trendsDirty && trendsData) {
+    renderTrendsView();
+    return;
+  }
+  const reqId = ++trendsSeq;
+  trendsLoading = true;
+  trendsError = '';
+  renderTrendsView();
+  try {
+    const response = await request('forgeWWWTrendy');
+    if (reqId !== trendsSeq) return;
+    if (!response || response.error) throw Error(response?.error || 'Nieprawidłowa odpowiedź serwera.');
+    trendsData = response;
+    trendsDirty = false;
+  } catch (error) {
+    if (reqId !== trendsSeq) return;
+    if (isAuthError(error)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    trendsError = (error && error.message) ? error.message : 'Nie udało się odczytać trendów klanu.';
+  } finally {
+    if (reqId === trendsSeq) {
+      trendsLoading = false;
+      renderTrendsView();
+    }
+  }
+}
+
 function renderClanView() {
+  if (clanSubTab === 'trends') {
+    renderTrendsView();
+    return;
+  }
+  $('clan-sub-table').setAttribute('aria-pressed', 'true');
+  $('clan-sub-trends').setAttribute('aria-pressed', 'false');
+  $('clan-table-panel').hidden = false;
+  $('clan-trends-panel').hidden = true;
   $('clan-updated').textContent = clanData && clanData.updatedAt
     ? 'Odczyt z Zasobów graczy: ' + clanData.updatedAt
     : 'Dane z zakładki Zasoby graczy';
@@ -1266,12 +3092,14 @@ async function loadClan(force = false) {
   if (clanLoading) return;
   if (!force && !clanDirty && clanData) {
     renderClanView();
+    renderRankingsView();
     return;
   }
   const reqId = ++clanSeq;
   clanLoading = true;
   clanError = '';
   renderClanView();
+  renderRankingsView();
   try {
     const response = await request('forgeWWWKlan');
     if (reqId !== clanSeq) return;
@@ -1289,49 +3117,619 @@ async function loadClan(force = false) {
     if (reqId === clanSeq) {
       clanLoading = false;
       renderClanView();
+      renderRankingsView();
     }
   }
+}
+
+function formatDeltaText(delta) {
+  if (typeof delta !== 'number' || !Number.isFinite(delta)) return 'brak danych';
+  if (delta === 0) return '0 (bez zmian)';
+  return (delta > 0 ? '+' : '') + formatInt(delta);
+}
+
+function populateChartSelect() {
+  const sel = $('me-chart-select');
+  if (sel.options.length) return;
+  resourceSums.forEach(([col, label, section]) => {
+    sel.add(new Option((SECTION_ICON[section] || '') + ' ' + label, String(col)));
+  });
+  sel.value = String(selectedMeCol);
+}
+
+function renderMeChart() {
+  if (!meData) return;
+  populateChartSelect();
+  const metaTuple = resourceSums.find(([c]) => c === selectedMeCol) || resourceSums[0];
+  selectedMeCol = metaTuple[0];
+  $('me-chart-select').value = String(selectedMeCol);
+  const [, label, section] = metaTuple;
+  const pts = (meData.seriesByCol && Array.isArray(meData.seriesByCol[selectedMeCol]))
+    ? meData.seriesByCol[selectedMeCol]
+    : [];
+
+  if (selectedPointIdx < 0 || selectedPointIdx >= pts.length) {
+    selectedPointIdx = pts.length - 1;
+  }
+
+  const net = pts.length ? pts.reduce((acc, p) => acc + (typeof p.delta === 'number' ? p.delta : 0), 0) : null;
+  $('me-chart-meta').textContent = (SECTION_ICON[section] || '') + ' ' + label + ' · ' +
+    (pts.length ? pts.length + ' wpisów · suma zmian (6 tyg.): ' + formatDeltaText(net) : 'brak wpisów w ostatnich 6 tygodniach');
+
+  const detail = $('me-chart-detail');
+  detail.replaceChildren();
+  if (!pts.length) {
+    const curVal = meData.current ? meData.current[selectedMeCol] : '';
+    detail.textContent = 'Brak zapisanych zmian w oknie 6 tygodni. Obecny stan w bazie: ' + formatNumber(curVal) + '.';
+  } else {
+    const p = pts[selectedPointIdx];
+    const leftSpan = document.createElement('span');
+    const bTime = document.createElement('strong');
+    bTime.textContent = p.t;
+    leftSpan.append('Wpis: ', bTime);
+
+    const rightSpan = document.createElement('span');
+    const bAfter = document.createElement('strong');
+    bAfter.textContent = formatInt(p.after);
+    const dSpan = document.createElement('span');
+    if (typeof p.delta === 'number') {
+      dSpan.className = p.delta > 0 ? 'delta-up' : p.delta < 0 ? 'delta-down' : '';
+      dSpan.textContent = ' (' + formatDeltaText(p.delta) + ')';
+    }
+    rightSpan.append('Stan po: ', bAfter, dSpan);
+    detail.append(leftSpan, rightSpan);
+  }
+
+  const svg = $('me-chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.replaceChildren();
+  const W = 640, H = 240;
+  const padL = 62, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const el = (tag, attrs) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+
+  if (!pts.length) {
+    const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: '#626675', 'font-size': 14, 'font-weight': 600 });
+    t.textContent = 'Brak wpisów tego zasobu w ostatnich 6 tygodniach.';
+    svg.append(t);
+    $('me-hist-wrap').hidden = true;
+    return;
+  }
+  $('me-hist-wrap').hidden = false;
+
+  const vals = pts.map(p => p.after);
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (minV === maxV) {
+    const pad = Math.max(10, Math.round(Math.abs(maxV) * 0.1));
+    minV = Math.max(0, minV - pad);
+    maxV = maxV + pad;
+  } else {
+    const span = maxV - minV;
+    minV = Math.max(0, minV - span * 0.08);
+    maxV = maxV + span * 0.08;
+  }
+  const yOf = v => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+  const xOf = idx => pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW;
+
+  const strokeClr = hsl(section, 42);
+  const fillClr = hsl(section, 82);
+
+  for (let g = 0; g <= 4; g++) {
+    const frac = g / 4;
+    const y = padT + plotH * frac;
+    const tickVal = maxV - (maxV - minV) * frac;
+    svg.append(el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: g === 4 ? '#aeb4c5' : '#eceef4', 'stroke-width': 1 }));
+    const lbl = el('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: '#626675', 'font-size': 11, 'font-weight': 600 });
+    lbl.textContent = formatInt(tickVal);
+    svg.append(lbl);
+  }
+
+  const coords = pts.map((p, i) => [xOf(i), yOf(p.after)]);
+  if (coords.length >= 2) {
+    const baseLineY = padT + plotH;
+    const areaD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ') +
+      ' L ' + coords[coords.length - 1][0].toFixed(1) + ' ' + baseLineY +
+      ' L ' + coords[0][0].toFixed(1) + ' ' + baseLineY + ' Z';
+    svg.append(el('path', { d: areaD, fill: fillClr, opacity: 0.45 }));
+    const lineD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ');
+    svg.append(el('path', { d: lineD, fill: 'none', stroke: strokeClr, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  }
+
+  const labelIdx = new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1]);
+  pts.forEach((p, idx) => {
+    const [cx, cy] = coords[idx];
+    const isSel = idx === selectedPointIdx;
+    const dot = el('circle', {
+      cx: cx.toFixed(1),
+      cy: cy.toFixed(1),
+      r: isSel ? 7 : 5,
+      fill: isSel ? '#f5b82e' : '#ffffff',
+      stroke: strokeClr,
+      'stroke-width': isSel ? 3 : 2.5,
+      class: 'me-pt'
+    });
+    const titleEl = document.createElementNS(NS, 'title');
+    titleEl.textContent = p.t + ' · Po: ' + formatInt(p.after) + (typeof p.delta === 'number' ? ' (' + formatDeltaText(p.delta) + ')' : '');
+    dot.append(titleEl);
+    dot.onclick = () => {
+      selectedPointIdx = idx;
+      renderMeChart();
+    };
+    svg.append(dot);
+
+    if (labelIdx.has(idx)) {
+      const anchor = pts.length === 1 ? 'middle' : idx === 0 ? 'start' : idx === pts.length - 1 ? 'end' : 'middle';
+      const dt = el('text', { x: cx.toFixed(1), y: H - 10, 'text-anchor': anchor, fill: '#464a57', 'font-size': 11, 'font-weight': 650 });
+      dt.textContent = p.date.slice(5).split('-').reverse().join('.');
+      svg.append(dt);
+    }
+  });
+
+  const tbody = $('me-history-body');
+  tbody.replaceChildren();
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    const tr = document.createElement('tr');
+    if (i === selectedPointIdx) tr.className = 'selected';
+    const tdDate = document.createElement('td');
+    tdDate.textContent = p.t;
+    const tdAfter = document.createElement('td');
+    tdAfter.textContent = formatInt(p.after);
+    const tdDelta = document.createElement('td');
+    tdDelta.textContent = formatDeltaText(p.delta);
+    if (typeof p.delta === 'number') {
+      tdDelta.className = p.delta > 0 ? 'delta-up' : p.delta < 0 ? 'delta-down' : '';
+    }
+    tr.append(tdDate, tdAfter, tdDelta);
+    tr.onclick = () => {
+      selectedPointIdx = i;
+      renderMeChart();
+    };
+    tbody.append(tr);
+  }
+}
+
+function renderMeAchievements() {
+  const card = $('me-achievements');
+  card.replaceChildren();
+  const list = Array.isArray(meData && meData.achievements) ? meData.achievements : [];
+  if (!list.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+
+  const tierOrder = { legend: 5, epic: 4, gold: 3, silver: 2, bronze: 1, locked: 0 };
+  const tierLabel = { legend: 'Legenda', gold: 'Złoto', epic: 'Epik', silver: 'Srebro', bronze: 'Brąz', locked: 'Blokada' };
+  const unlocked = list.filter(a => a && a.unlocked).sort((a, b) => (tierOrder[b.tier] || 0) - (tierOrder[a.tier] || 0));
+  const locked = list.filter(a => a && !a.unlocked);
+
+  const head = document.createElement('div');
+  head.className = 'ach-head';
+  const title = document.createElement('h3');
+  title.textContent = '🏅 Osiągnięcia i odznaki';
+  const right = document.createElement('div');
+  right.className = 'ach-head-right';
+  const streakWeeks = typeof meData.streakWeeks === 'number' ? meData.streakWeeks : 0;
+  if (streakWeeks > 0) {
+    const streakPill = document.createElement('span');
+    streakPill.className = 'ach-streak-pill';
+    streakPill.textContent = '🔥 Seria: ' + streakWeeks + ' tyg.';
+    right.append(streakPill);
+  }
+  const streakDays = typeof meData.streakDays === 'number' ? meData.streakDays : 0;
+  if (streakDays > 0) {
+    const dayPill = document.createElement('span');
+    dayPill.className = 'ach-streak-pill daily';
+    dayPill.textContent = '⚡ Seria dzienna: ' + streakDays + ' ' + (streakDays === 1 ? 'dzień' : 'dni');
+    right.append(dayPill);
+  }
+  const countPill = document.createElement('span');
+  countPill.className = 'ach-count-pill';
+  countPill.textContent = unlocked.length + ' / ' + list.length;
+  right.append(countPill);
+  head.append(title, right);
+
+  const bar = document.createElement('div');
+  bar.className = 'ach-bar';
+  const fill = document.createElement('div');
+  fill.className = 'ach-bar-fill';
+  fill.style.width = Math.round((unlocked.length / list.length) * 100) + '%';
+  bar.append(fill);
+
+  card.append(head, bar);
+
+  function buildTile(a, isLocked) {
+    const tile = document.createElement('div');
+    tile.className = 'ach-tile tier-' + (isLocked ? 'locked' : (a.tier || 'bronze'));
+    const top = document.createElement('div');
+    top.className = 'ach-top';
+    const tEl = document.createElement('div');
+    tEl.className = 'ach-title';
+    tEl.textContent = (a.icon || '') + ' ' + (a.title || '');
+    const badge = document.createElement('span');
+    badge.className = 'ach-tier';
+    badge.textContent = tierLabel[isLocked ? 'locked' : (a.tier || 'bronze')] || '';
+    top.append(tEl, badge);
+    const det = document.createElement('div');
+    det.className = 'ach-detail';
+    det.textContent = isLocked ? (a.nextHint || a.detail || '') : (a.detail || '');
+    tile.append(top, det);
+    if (!isLocked && a.nextHint && /^(Następny próg:|Awansuj do)/.test(a.nextHint)) {
+      const nxt = document.createElement('div');
+      nxt.className = 'ach-next';
+      nxt.textContent = a.nextHint;
+      tile.append(nxt);
+    }
+    return tile;
+  }
+
+  if (unlocked.length) {
+    const uGrid = document.createElement('div');
+    uGrid.className = 'ach-grid';
+    unlocked.forEach(a => uGrid.append(buildTile(a, false)));
+    card.append(uGrid);
+  } else {
+    const empty = document.createElement('p');
+    empty.className = 'sumy-note';
+    empty.textContent = 'Brak zdobytych odznak — zaktualizuj zasoby przed wojną, aby odblokować pierwsze.';
+    card.append(empty);
+  }
+
+  if (locked.length) {
+    const detWrap = document.createElement('details');
+    detWrap.className = 'ach-locked-wrap';
+    const sum = document.createElement('summary');
+    sum.textContent = '🔒 Do odblokowania (' + locked.length + ')';
+    const lGrid = document.createElement('div');
+    lGrid.className = 'ach-grid';
+    locked.forEach(a => lGrid.append(buildTile(a, true)));
+    detWrap.append(sum, lGrid);
+    card.append(detWrap);
+  }
+}
+
+function renderMeView() {
+  const nick = $('me-nick').value;
+  $('me-refresh').disabled = meLoading || !nick;
+  $('me-nick').disabled = busy || meLoading;
+  $('me-updated').textContent = meData && meData.updatedAt
+    ? 'Odczyt: ' + meData.updatedAt
+    : 'Ostatnie 6 tygodni';
+  $('me-empty').hidden = Boolean(nick) || meLoading;
+  $('me-loading').hidden = !meLoading;
+  $('me-error').hidden = !meError || meLoading || !nick;
+  $('me-error-msg').textContent = meError;
+  const ready = !meLoading && !meError && Boolean(nick) && Boolean(meData) && meData.nick === nick;
+  $('me-content').hidden = !ready;
+  if (!ready) return;
+
+  // 1. Hero + ranking
+  const hero = $('me-hero');
+  hero.replaceChildren();
+  const h3 = document.createElement('h3');
+  h3.textContent = '👤 ' + meData.nick + ' · Twój potencjał i pozycja w klanie';
+  const note = document.createElement('p');
+  note.className = 'sumy-note';
+  note.textContent = (meData.confirmedWeekText ? meData.confirmedWeekText + ' · ' : '') + 'dane bieżącego tygodnia z Panelu lidera';
+
+  const rk = meData.ranking || {};
+  const kpis = document.createElement('div');
+  kpis.className = 'me-kpis';
+  const shareText = typeof rk.share === 'number'
+    ? new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rk.share)
+    : 'brak';
+  const d = daysSince(meData.confirmedAt);
+  const confSub = meData.confirmedWeek
+    ? 'Potwierdzono w tym tygodniu'
+    : 'Brak pełnego potw. w tym tyg.';
+  const overallGapText = rk.overallAbove
+    ? ('▲ Do #' + (rk.overallAbove.rank || '') + ' (' + rk.overallAbove.nick + '): +' + formatInt(rk.overallAbove.gap) + ' pkt')
+    : (rk.overallRank === 1 && rk.overallBelow
+      ? (rk.overallBelow.lead === 0
+        ? ('👑 Remis na #1 z ' + rk.overallBelow.nick)
+        : ('👑 Przewaga nad #' + (rk.overallBelow.rank || 2) + ' (' + rk.overallBelow.nick + '): +' + formatInt(rk.overallBelow.lead) + ' pkt'))
+      : '');
+  [
+    {
+      k: 'Łączny potencjał (tydzień)',
+      v: typeof rk.totalPoints === 'number' ? formatInt(rk.totalPoints) + ' pkt' : 'brak',
+      s: 'Udział w klanie: ' + shareText,
+      gold: true
+    },
+    {
+      k: 'Miejsce w klanie (ogólne)',
+      v: typeof rk.overallRank === 'number' ? rankMedal(rk.overallRank) + (rk.overallRank <= 3 ? ' ' + rk.overallRank : '') : 'brak',
+      s: rk.rankedCount ? 'na ' + rk.rankedCount + ' graczy w rankingu' : 'brak pełnego potw. w tyg.',
+      gapText: overallGapText,
+      gapLead: rk.overallRank === 1
+    },
+    {
+      k: 'Ostatnie pełne potwierdzenie',
+      v: meData.confirmedAt || 'brak',
+      s: d !== null ? (d === 0 ? 'dziś · ' : d === 1 ? 'wczoraj · ' : d + ' dni temu · ') + confSub : confSub
+    },
+    {
+      k: 'Aktywność wpisów',
+      v: (typeof meData.daysWithEntries === 'number' ? meData.daysWithEntries : 0) + ' dni',
+      s: 'zapisanych w Historii wpisów'
+    }
+  ].forEach(item => {
+    const box = document.createElement('div');
+    box.className = 'me-kpi' + (item.gold ? ' gold' : '');
+    const kEl = document.createElement('div');
+    kEl.className = 'k';
+    kEl.textContent = item.k;
+    const vEl = document.createElement('div');
+    vEl.className = 'v';
+    vEl.textContent = item.v;
+    const sEl = document.createElement('div');
+    sEl.className = 's';
+    sEl.textContent = item.s;
+    box.append(kEl, vEl, sEl);
+    if (item.gapText) {
+      const gapEl = document.createElement('div');
+      gapEl.className = 's-gap' + (item.gapLead ? ' lead' : '');
+      gapEl.textContent = item.gapText;
+      box.append(gapEl);
+    }
+    kpis.append(box);
+  });
+
+  const catGrid = document.createElement('div');
+  catGrid.className = 'me-cat-grid';
+  (rk.categories || []).forEach(c => {
+    const tile = document.createElement('div');
+    tile.className = 'me-cat';
+    tile.style.setProperty('--fc', hsl(c.section, 68));
+    tile.style.setProperty('--ft', hsl(c.section, 96));
+
+    const top = document.createElement('div');
+    top.className = 'c-top';
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = (SECTION_ICON[c.section] || '') + ' ' + c.section;
+    const rankSpan = document.createElement('span');
+    rankSpan.className = 'c-rank';
+    rankSpan.textContent = typeof c.rank === 'number' ? '#' + c.rank + (c.rankedCount ? '/' + c.rankedCount : '') : '—';
+    top.append(nameSpan, rankSpan);
+
+    const pts = document.createElement('div');
+    pts.className = 'c-pts';
+    pts.textContent = typeof c.points === 'number' ? formatInt(c.points) + ' pkt' : 'brak';
+    tile.append(top, pts);
+    const catGapText = c.above
+      ? ('▲ #' + (c.above.rank || '') + ' ' + c.above.nick + ': +' + formatInt(c.above.gap) + ' pkt')
+      : (c.rank === 1 && c.below
+        ? (c.below.lead === 0 ? '👑 Remis na #1' : ('👑 +' + formatInt(c.below.lead) + ' pkt nad #2'))
+        : '');
+    if (catGapText) {
+      const gEl = document.createElement('div');
+      gEl.className = 'c-gap' + (c.rank === 1 ? ' lead' : '');
+      gEl.textContent = catGapText;
+      tile.append(gEl);
+    }
+    catGrid.append(tile);
+  });
+  hero.append(h3, note, kpis, catGrid);
+
+  renderMeAchievements();
+
+  // 2. All 8 resources
+  const resCard = $('me-resources');
+  resCard.replaceChildren();
+  const rTitle = document.createElement('h3');
+  rTitle.textContent = '📦 Twoje 8 zasobów (kliknij, aby pokazać na wykresie)';
+  const rGrid = document.createElement('div');
+  rGrid.className = 'me-res-grid';
+  resourceSums.forEach(([col, label, section]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'me-res' + (col === selectedMeCol ? ' active' : '');
+    const shade = clanColShade(col);
+    btn.style.setProperty('--fc', shade.c);
+    btn.style.setProperty('--ft', shade.t);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'r-lbl';
+    lbl.textContent = (SECTION_ICON[section] || '') + ' ' + label;
+
+    const val = document.createElement('div');
+    val.className = 'r-val';
+    const curVal = meData.current ? meData.current[col] : '';
+    val.textContent = typeof curVal === 'number' ? formatInt(curVal) : 'brak';
+
+    const series = (meData.seriesByCol && meData.seriesByCol[col]) || [];
+    const last = series.length ? series[series.length - 1] : null;
+    const dlt = document.createElement('div');
+    dlt.className = 'r-delta';
+    if (!last) {
+      dlt.textContent = 'Brak wpisów (6 tyg.)';
+    } else if (typeof last.delta === 'number') {
+      dlt.textContent = 'Ostatnio: ' + formatDeltaText(last.delta);
+      if (last.delta > 0) dlt.classList.add('up');
+      else if (last.delta < 0) dlt.classList.add('down');
+    } else {
+      dlt.textContent = 'Ostatni wpis: ' + last.date;
+    }
+
+    btn.append(lbl, val, dlt);
+    btn.onclick = () => {
+      selectedMeCol = col;
+      selectedPointIdx = -1;
+      renderMeView();
+    };
+    rGrid.append(btn);
+  });
+  resCard.append(rTitle, rGrid);
+
+  renderMeChart();
+}
+
+async function loadMe(force = false) {
+  const nick = $('me-nick').value;
+  if (!nick) {
+    renderMeView();
+    return;
+  }
+  if (meLoading) return;
+  if (!force && !meDirty && meData && meData.nick === nick) {
+    renderMeView();
+    return;
+  }
+  const reqId = ++meSeq;
+  meLoading = true;
+  meError = '';
+  renderMeView();
+  try {
+    const response = await request('forgeWWWJa', nick);
+    if (reqId !== meSeq) return;
+    if (!response || response.error) throw Error(response?.error || 'Nieprawidłowa odpowiedź serwera.');
+    meData = response;
+    meDirty = false;
+    selectedPointIdx = -1;
+  } catch (error) {
+    if (reqId !== meSeq) return;
+    if (isAuthError(error)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    meError = (error && error.message) ? error.message : 'Nie udało się wczytać Twoich statystyk.';
+  } finally {
+    if (reqId === meSeq) {
+      meLoading = false;
+      renderMeView();
+    }
+  }
+}
+
+function updateMeButtonLabel() {
+  const currentNick = $('me-nick').value || $('nick').value || getSavedNick();
+  $('me').textContent = currentNick ? ('👤 ' + currentNick) : '👤 Profil';
+  $('me').title = currentNick ? ('Statystyki gracza: ' + currentNick) : 'Wybierz nick, aby zobaczyć swoje statystyki';
 }
 
 function render() {
   if (!unlocked) return;
   const isClan = tab === 'clan';
+  const isRankings = tab === 'rankings';
+  const isMe = tab === 'me';
+  const isReadOnly = isClan || isRankings || isMe;
   $('resources').setAttribute('aria-pressed', String(tab === 'resources'));
   $('parameters').setAttribute('aria-pressed', String(tab === 'parameters'));
   $('clan').setAttribute('aria-pressed', String(isClan));
-  $('main').classList.toggle('clan-mode', isClan);
-  $('player-box').hidden = isClan;
-  $('update').hidden = isClan;
-  $('bar').hidden = isClan;
+  $('rankings').setAttribute('aria-pressed', String(isRankings));
+  $('me').setAttribute('aria-pressed', String(isMe));
+  $('main').classList.toggle('clan-mode', isReadOnly);
+  $('player-box').hidden = isReadOnly;
+  $('update').hidden = isReadOnly;
+  $('bar').hidden = isReadOnly;
   $('clan-view').hidden = !isClan;
+  $('rankings-view').hidden = !isRankings;
+  $('me-view').hidden = !isMe;
   if (isClan) {
     renderClanView();
+  } else if (isRankings) {
+    renderRankingsView();
+  } else if (isMe) {
+    renderMeView();
   } else {
     renderEdit();
   }
   sync();
 }
 
-for (const section of ['resources', 'parameters', 'clan']) {
+for (const section of ['resources', 'parameters', 'clan', 'rankings', 'me']) {
   $(section).onclick = () => {
+    closeConfirmModal();
     tab = section;
-    if (section !== 'clan') message('');
+    if (section !== 'clan' && section !== 'rankings' && section !== 'me') message('');
+    if (section === 'me' && !$('me-nick').value) {
+      const pref = $('nick').value || getSavedNick();
+      if (pref && [...$('me-nick').options].some(o => o.value === pref)) $('me-nick').value = pref;
+    }
     render();
-    if (section === 'clan') loadClan(false);
+    if (section === 'clan') {
+      if (clanSubTab === 'trends') loadTrends(false);
+      else loadClan(false);
+    }
+    if (section === 'rankings') loadClan(false);
+    if (section === 'me') loadMe(false);
   };
 }
-$('clan-refresh').onclick = () => loadClan(true);
+$('clan-sub-table').onclick = () => {
+  clanSubTab = 'table';
+  renderClanView();
+  loadClan(false);
+};
+$('clan-sub-trends').onclick = () => {
+  clanSubTab = 'trends';
+  renderTrendsView();
+  loadTrends(false);
+};
+$('clan-refresh').onclick = () => (clanSubTab === 'trends' ? loadTrends(true) : loadClan(true));
 $('clan-retry').onclick = () => loadClan(true);
+$('trends-retry').onclick = () => loadTrends(true);
+$('trends-cat-select').onchange = () => {
+  selectedTrendCat = $('trends-cat-select').value || 'total';
+  renderTrendsView();
+};
+$('trends-growth-select').onchange = () => {
+  selectedGrowthCol = Number($('trends-growth-select').value) || 3;
+  renderTrendsView();
+};
+$('trends-drop-select').onchange = () => {
+  selectedDropCol = Number($('trends-drop-select').value) || 3;
+  renderTrendsView();
+};
+$('rankings-refresh').onclick = () => loadClan(true);
+$('rankings-retry').onclick = () => loadClan(true);
+$('rk-sub-weekly').onclick = () => {
+  rankingsSubTab = 'weekly';
+  renderRankingsView();
+  loadClan(false);
+};
+$('rk-sub-hof').onclick = () => {
+  rankingsSubTab = 'hof';
+  renderRankingsView();
+  loadClan(false);
+};
+$('me-refresh').onclick = () => loadMe(true);
+$('me-retry').onclick = () => loadMe(true);
+$('me-nick').onchange = () => {
+  const nick = $('me-nick').value;
+  setSavedNick(nick);
+  updateMeButtonLabel();
+  meDirty = true;
+  selectedPointIdx = -1;
+  loadMe(true);
+};
+$('me-chart-select').onchange = () => {
+  selectedMeCol = Number($('me-chart-select').value) || 3;
+  selectedPointIdx = -1;
+  renderMeView();
+};
 $('clan-search').addEventListener('input', renderClanTable);
 
 $('nick').onchange = async () => {
+  closeConfirmModal();
   const requestId = ++sequence;
   drafts.resources = {};
   drafts.parameters = {};
-  $('confirm').checked = false;
   state = null;
   render();
   const nick = $('nick').value;
+  if (nick) {
+    setSavedNick(nick);
+    $('me-nick').value = nick;
+    meDirty = true;
+  }
+  updateMeButtonLabel();
   if (!nick) { message(''); return; }
   message('Wczytuję obecny stan…');
   try {
@@ -1349,20 +3747,44 @@ $('nick').onchange = async () => {
   }
 };
 
-$('update').onsubmit = async event => {
-  event.preventDefault();
-  if (!state || busy || tab === 'clan') return;
+function resourceConfirmMode(filledCount, totalCount) {
+  if (filledCount >= totalCount && totalCount > 0) return 'auto-full';
+  if (filledCount > 0) return 'ask-partial';
+  return 'ask-empty';
+}
+
+let pendingSave = null;
+function closeConfirmModal() {
+  pendingSave = null;
+  $('confirm-modal').hidden = true;
+}
+function openConfirmModal(info) {
+  pendingSave = info;
+  const partial = info.mode === 'ask-partial';
+  $('modal-title').textContent = partial
+    ? 'Potwierdzić cały stan zasobów?'
+    : 'Potwierdzić obecny stan bez zmian?';
+  $('modal-body').textContent = partial
+    ? 'Wpisałeś ' + info.filledCount + ' z ' + info.totalCount + ' zasobów. Czy sprawdziłeś też pozostałe w grze (bez zmian) i potwierdzasz cały stan na wojnę?'
+    : 'Nie wpisałeś nowych wartości. Czy potwierdzasz, że wszystkie ' + info.totalCount + ' Twoich obecnych zasobów w bazie jest aktualnych?';
+  $('modal-partial').hidden = !partial;
+  if (partial) $('modal-partial').textContent = '✏️ Nie, zapisz tylko wpisane (' + info.filledCount + ')';
+  $('confirm-modal').hidden = false;
+  $('modal-full').focus();
+}
+
+async function executeSave(fields, confirm) {
+  if (!state || busy || tab === 'clan' || tab === 'rankings' || tab === 'me') return;
   busy = true;
   sync();
   message('Zapisuję…');
   try {
-    const fields = Object.fromEntries(Object.entries(drafts[tab]).filter(([, v]) => v.trim() !== ''));
     const response = await request('forgeWWWZapis', {
       nick: $('nick').value,
       section: tab,
       fields,
       baseline: state.current,
-      confirm: tab === 'resources' && $('confirm').checked
+      confirm: tab === 'resources' && confirm === true
     });
     if (isAuthError(response)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
@@ -1371,8 +3793,9 @@ $('update').onsubmit = async event => {
     if (response.error) throw Error(response.error);
     state = response;
     drafts[tab] = {};
-    $('confirm').checked = false;
     clanDirty = true;
+    meDirty = true;
+    trendsDirty = true;
     message(response.message, 'ok');
   } catch (error) {
     if (isAuthError(error)) {
@@ -1384,23 +3807,137 @@ $('update').onsubmit = async event => {
     busy = false;
     render();
   }
+}
+
+$('modal-full').onclick = () => {
+  if (!pendingSave || busy) return;
+  const fields = pendingSave.fields;
+  closeConfirmModal();
+  executeSave(fields, true);
 };
+$('modal-partial').onclick = () => {
+  if (!pendingSave || busy) return;
+  const fields = pendingSave.fields;
+  closeConfirmModal();
+  executeSave(fields, false);
+};
+$('modal-cancel').onclick = closeConfirmModal;
+$('confirm-modal').onclick = event => {
+  if (event.target === $('confirm-modal')) closeConfirmModal();
+};
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('confirm-modal').hidden) closeConfirmModal();
+});
+
+$('update').onsubmit = event => {
+  event.preventDefault();
+  if (!state || busy || tab === 'clan' || tab === 'rankings' || tab === 'me') return;
+  const fields = Object.fromEntries(Object.entries(drafts[tab]).filter(([, v]) => v.trim() !== ''));
+  if (tab !== 'resources') {
+    executeSave(fields, false);
+    return;
+  }
+  const totalCount = allFields.resources.length;
+  const filledCount = allFields.resources.filter(([key]) => (drafts.resources[key] || '').trim() !== '').length;
+  const mode = resourceConfirmMode(filledCount, totalCount);
+  if (mode === 'auto-full') {
+    executeSave(fields, true);
+  } else {
+    openConfirmModal({ mode, filledCount, totalCount, fields });
+  }
+};
+
+const NEWS_ACK_KEY = 'forge-dkg-news-ack';
+let newsSeq = 0;
+let pendingNewsText = '';
+function normalizeNewsText(raw) {
+  return String(raw == null ? '' : raw).replace(/\r\n?/g, '\n').trim().slice(0, 500);
+}
+function splitNewsContent(text) {
+  const lines = text.split('\n');
+  const first = (lines[0] || '').trim();
+  const rest = lines.slice(1).join('\n').replace(/^\n+/, '');
+  if (first.toLowerCase() === 'co nowego w deathking?' && rest) {
+    return { title: first, body: rest };
+  }
+  return { title: 'Co nowego w DeathKing?', body: text };
+}
+function getAckedNews() {
+  try { return localStorage.getItem(NEWS_ACK_KEY) || ''; } catch { return ''; }
+}
+function setAckedNews(value) {
+  try {
+    if (value) localStorage.setItem(NEWS_ACK_KEY, value);
+  } catch {}
+}
+function closeNewsModal() {
+  pendingNewsText = '';
+  $('news-modal').hidden = true;
+}
+function renderNewsBody(el, text) {
+  el.replaceChildren();
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    if (i > 0) el.append(document.createTextNode('\n'));
+    const sep = line.indexOf(' — ');
+    if (sep > 0) {
+      const st = document.createElement('strong');
+      st.textContent = line.slice(0, sep);
+      el.append(st, document.createTextNode(line.slice(sep)));
+    } else {
+      el.append(document.createTextNode(line));
+    }
+  });
+}
+function openNewsModal(text) {
+  pendingNewsText = text;
+  const parts = splitNewsContent(text);
+  $('news-title').textContent = '📣 ' + parts.title;
+  renderNewsBody($('news-body'), parts.body);
+  $('news-modal').hidden = false;
+  $('news-ack').focus();
+}
+$('news-ack').onclick = () => {
+  if (pendingNewsText) setAckedNews(pendingNewsText);
+  closeNewsModal();
+};
+async function checkNewsAnnouncement() {
+  const reqId = ++newsSeq;
+  try {
+    const res = await request('forgeWWWKomunikat');
+    if (!unlocked || reqId !== newsSeq) return;
+    const text = normalizeNewsText(res && res.text);
+    if (!text || text === getAckedNews()) return;
+    openNewsModal(text);
+  } catch {}
+}
 
 let unlocked = false;
 function lockApp(errMsg = '') {
+  newsSeq++;
+  closeNewsModal();
+  closeConfirmModal();
   unlocked = false;
   setToken('');
   state = null;
   clanData = null;
   clanDirty = true;
+  clanSubTab = 'table';
+  trendsData = null;
+  trendsDirty = true;
+  meData = null;
+  meDirty = true;
   drafts.resources = {};
   drafts.parameters = {};
-  $('confirm').checked = false;
   $('nick').length = 1;
   $('nick').value = '';
+  $('me-nick').length = 1;
+  $('me-nick').value = '';
+  updateMeButtonLabel();
   $('tabs').hidden = true;
   $('main').hidden = true;
   $('bar').hidden = true;
+  $('me').hidden = true;
   $('logout').hidden = true;
   $('pin-gate').hidden = false;
   $('pin-error').textContent = errMsg;
@@ -1415,12 +3952,26 @@ function unlockApp(nicks) {
   $('pin-error').textContent = '';
   $('tabs').hidden = false;
   $('main').hidden = false;
+  $('me').hidden = false;
   $('logout').hidden = !getToken();
   $('nick').length = 1;
-  for (const nick of nicks) $('nick').add(new Option(nick, nick));
+  $('me-nick').length = 1;
+  for (const nick of nicks) {
+    $('nick').add(new Option(nick, nick));
+    $('me-nick').add(new Option(nick, nick));
+  }
+  const saved = getSavedNick();
+  const hasSaved = Boolean(saved && nicks.includes(saved));
+  if (hasSaved) {
+    $('nick').value = saved;
+    $('me-nick').value = saved;
+  }
+  updateMeButtonLabel();
   tab = 'resources';
   message('');
   render();
+  if (hasSaved && $('nick').onchange) $('nick').onchange();
+  checkNewsAnnouncement();
 }
 async function bootstrap() {
   const hadToken = Boolean(getToken());
@@ -1477,4 +4028,3 @@ bootstrap();
 </script>
 </body>
 </html>
-
