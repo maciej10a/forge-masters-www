@@ -114,7 +114,8 @@ export function run() {
     assert.equal(rFull8.effect.confirmedNow, true);
     assert.equal(typeof rFull8.effect.streakDays, 'number');
     assert.equal(typeof rFull8.effect.monthActiveDays, 'number');
-    assert.ok(rFull8.effect.clanGoal && rFull8.effect.clanGoal.confirmedCount === 30);
+    assert.equal(rFull8.effect.clanContribution, null, 'Static weekly snapshot must not be attributed to this save');
+    assert.match(rFull8.resourceFeedback, /Dzięki.*potwierdzony/);
     assert.equal(row[2], 100);
     assert.equal(row[24], 8);
     assert.ok(row[30] > 45000);

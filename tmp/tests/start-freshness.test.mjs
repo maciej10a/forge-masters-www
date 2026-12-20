@@ -178,6 +178,7 @@ function createClientFixture({ token = 'tok-1', savedNick = 'TEST_A' } = {}) {
         toggle: (n, f) => (f === undefined ? (classSet.has(n) ? (classSet.delete(n), false) : (classSet.add(n), true)) : (f ? classSet.add(n) : classSet.delete(n), Boolean(f))),
         contains: n => classSet.has(n),
       },
+      get childElementCount() { return el.children.length; },
       get textContent() { return _text; },
       set textContent(v) { el.children.length = 0; _text = v == null ? '' : String(v); },
       setAttribute: (k, v) => attrs.set(k, String(v)),
@@ -224,12 +225,50 @@ function createClientFixture({ token = 'tok-1', savedNick = 'TEST_A' } = {}) {
   sandbox.window = sandbox;
   vm.runInNewContext(script, sandbox);
   const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
-  return { calls, storage, flush, $: id => elements.get(id) };
+  return { calls, storage, flush, sandbox, $: id => elements.get(id) };
 }
 
 const clone = x => JSON.parse(JSON.stringify(x));
 
 export async function run() {
+  // Feedback: an immediate busy button, no generic clan report, and no success on rejection.
+  {
+    const sf = createServerFixture();
+    const wk = (flag, text) => ({ confirmedWeek: flag, confirmedWeekText: text });
+    const contribution = (confirmed, before, after) => clone(sf.ctx.forgeWWWWkladWGotowosc_(confirmed, before, after));
+    assert.deepEqual(contribution(true, wk(false,'48/50'), wk(true,'49/50')), {confirmedCount:49, confirmedTotal:50});
+    for (const [confirmed,before,after] of [[false,wk(false,'48/50'),wk(true,'49/50')],[true,wk(false,'49/50'),wk(true,'49/50')],[true,wk(true,'48/50'),wk(true,'49/50')],[true,wk(false,'48/49'),wk(true,'49/50')],[true,null,wk(true,'49/50')],[true,wk(false,'48/50'),wk(true,'50/50')]]) assert.equal(contribution(confirmed,before,after),null);
+    const fixture = createClientFixture();
+    const base = {current:{3:400},confirmedAt:'2026-12-19'};
+    fixture.calls.forgeWWWStart[0].resolve({nicks:['TEST_A'],state:base});
+    await fixture.flush();
+    const save = () => vm.runInNewContext('executeSave({3:"450"}, false)', fixture.sandbox);
+    vm.runInNewContext("drafts.resources[3] = '450'", fixture.sandbox);
+    const failed = save();
+    assert.match(fixture.$('submit').textContent, /Zapisuję/);
+    assert.equal(fixture.$('submit').disabled,true);
+    fixture.calls.forgeWWWZapis.at(-1).resolve({error:'Błąd zapisu'});
+    await failed;
+    assert.equal(fixture.$('result').dataset.kind,'error');
+    assert.equal(fixture.$('effect-modal').hidden,true);
+    assert.equal(vm.runInNewContext('drafts.resources[3]',fixture.sandbox),'450');
+    const run = async effect => {
+      const promise = save();
+      fixture.calls.forgeWWWZapis.at(-1).resolve({...base, message:'Zapisano.',resourceFeedback:'Dzięki! Zapisano zmienione pola.', effect});
+      await promise;
+      assert.match(fixture.$('result').textContent,/Dzięki/);
+      const visible = fixture.$('effect-modal').hidden === false;
+      const label = el => [el.textContent,...el.children.flatMap(label)];
+      const content = label(fixture.$('effect-list')).join(' ');
+      fixture.$('effect-close').onclick();
+      return {visible,content};
+    };
+    assert.equal((await run({streakDays:6,monthDayOf:20,pointsDelta:0,clanGoal:{confirmedCount:49}})).visible,false);
+    const award = await run({isNewStreakRecord:true,streakDays:7,newBadges:[{title:'Seria dzienna',kind:'upgraded'}]});
+    assert.equal(award.visible,true); assert.match(award.content,/7 dni.*NOWY REKORD/); assert.match(award.content,/Seria dzienna/);
+    const clan = await run({clanContribution:{confirmedCount:49,confirmedTotal:50}});
+    assert.equal(clan.visible,true); assert.match(clan.content,/49\/50/); assert.doesNotMatch(clan.content,/brakuje|w tym tygodniu/);
+  }
   // P1: Optional state failure in forgeWWWStart falls back to state:null, while real errors still throw
   {
     const badHdr = createServerFixture({ badHeader: true });
