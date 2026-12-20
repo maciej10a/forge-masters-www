@@ -15,18 +15,23 @@ export function run() {
   assert.ok(!html.includes('id="confirm"'), 'Old checkbox confirm must be removed');
   assert.ok(html.includes('pełne potw. (≤7 dni)'), 'Cały klan tile label must remain untouched');
   assert.ok(html.includes('class="brand-icon"') && html.includes('src="data:image/jpeg;base64,'), 'Header must contain inlined brand-icon JPEG');
+  assert.ok(!html.includes('<div class="sub">Aktualizacja zasobów i podgląd klanu</div>'), 'Header subtitle must be removed for compact mobile view');
+  assert.ok(html.includes('id="logout"') && html.includes('aria-label="Wyloguj"') && html.includes('<svg viewBox="0 0 24 24"'), 'Logout button must use compact icon with aria-label');
   assert.ok(!html.includes('<h1>⚒ DeathKing'), 'Old crossed hammers emoji in H1 must be replaced');
   assert.ok(html.includes("'Kuźnia': '🔨'"), 'Kuźnia hammer icon must remain untouched');
 
   const requiredIds = [
     'confirm-modal', 'modal-title', 'modal-body', 'modal-full', 'modal-partial', 'modal-cancel',
     'news-modal', 'news-title', 'news-body', 'news-ack',
+    'effect-modal', 'effect-title', 'effect-sub', 'effect-list', 'effect-close',
     'rankings', 'rankings-view', 'rankings-content', 'rankings-refresh',
     'rk-sub-weekly', 'rk-sub-hof', 'rk-weekly-panel', 'rk-hof-panel', 'hof-podium', 'hof-standings-card', 'hof-weeks-card',
-    'me', 'me-view', 'me-nick', 'me-achievements', 'me-chart-select', 'me-chart',
+    'me', 'me-view', 'me-nick', 'me-achievements', 'me-chart-select', 'me-chart', 'me-chart-daily', 'me-chart-mode',
+    'today-pulse', 'goal-bar',
     'clan-sub-table', 'clan-sub-trends', 'clan-table-panel', 'clan-trends-panel',
     'trends-cat-select', 'trends-chart', 'trends-weekly-head', 'trends-overview',
-    'trends-growth-select', 'trends-growth-list', 'trends-drop-select', 'trends-drop-list',
+    'trends-growth-select', 'trends-growth-list', 'trends-pct-select', 'trends-pct-list', 'trends-pct-note',
+    'trends-drop-select', 'trends-drop-list',
   ];
   for (const modalId of requiredIds) {
     assert.ok(html.includes(`id="${modalId}"`), `Missing element ${modalId}`);
@@ -40,7 +45,7 @@ export function run() {
     '#me-achievements must be placed after #me-chart-card at bottom of #me-content',
   );
   assert.ok(html.includes('function renderMeAchievements') && html.includes('ach-next'), 'Missing renderMeAchievements or ach-next helper');
-  assert.ok(html.includes('.ach-streak-pill.daily') && html.includes('Seria dzienna:'), 'Missing daily streak pill in UI');
+  assert.ok(html.includes('.ach-streak-pill.daily') && html.includes('.ach-streak-pill.record') && html.includes('.ach-streak-pill.month') && html.includes('Seria dzienna:'), 'Missing daily/record/month streak pills in UI');
   assert.ok(html.includes('epic: 4, gold: 3'), 'tierOrder must rank epic above gold');
   assert.ok(html.includes('s-gap') && html.includes('c-gap') && html.includes('overallAbove') && html.includes('overallBelow'), 'Missing next-rank gap rendering in DeathKing.html');
   assert.ok(html.includes("const NEWS_ACK_KEY = 'forge-dkg-news-ack';"), 'Missing NEWS_ACK_KEY');
@@ -53,7 +58,7 @@ export function run() {
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(m);
 
-  for (const fnName of ['renderMeAchievements', 'renderHallOfFame', 'renderTrendsView']) {
+  for (const fnName of ['renderMeAchievements', 'renderHallOfFame', 'renderTrendsView', 'renderMeChart', 'renderTodayPulse', 'renderGoalBar', 'openEffectModal']) {
     const fnRe = new RegExp(`function ${fnName}\\([\\s\\S]*?\\n\\}`);
     const match = m[1].match(fnRe);
     assert.ok(match && !match[0].includes('innerHTML'), `${fnName} must never use innerHTML`);
@@ -132,5 +137,98 @@ export function run() {
   const tiers = ['legend', 'epic', 'gold', 'silver', 'bronze', 'locked'];
   for (let i = 0; i < tiers.length - 1; i++) {
     assert.ok(tierCtx.tierOrder[tiers[i]] > tierCtx.tierOrder[tiers[i + 1]], `${tiers[i]} must rank above ${tiers[i + 1]}`);
+  }
+
+  // Pure helper: aggregateMeChartPoints (entry-by-entry vs latest entry per day)
+  const aggMatch = m[1].match(/function aggregateMeChartPoints\([\s\S]*?\n\}/);
+  assert.ok(aggMatch, 'aggregateMeChartPoints helper must exist in client JS');
+  const aggCtx = vm.createContext({});
+  vm.runInContext(aggMatch[0], aggCtx);
+  const sample = [
+    { ms: 200, t: '2026-12-10 18:00', date: '2026-12-10', before: 1200, after: 1500, delta: 300 },
+    { ms: 100, t: '2026-12-10 09:00', date: '2026-12-10', before: 1000, after: 1200, delta: 200 },
+    { ms: 300, t: '2026-12-12 10:00', date: '2026-12-12', before: 1500, after: 1400, delta: -100 },
+    { ms: 400, t: '2026-12-12 21:00', date: '2026-12-12', before: 1400, after: 1400, delta: null },
+    { ms: 500, t: '2026-12-13 08:00', date: '2026-12-13', before: 1400, after: 1450, delta: null },
+  ];
+  assert.deepEqual(JSON.parse(JSON.stringify(aggCtx.aggregateMeChartPoints([], true))), []);
+  assert.equal(aggCtx.aggregateMeChartPoints(sample, false).length, 5);
+  const daily = JSON.parse(JSON.stringify(aggCtx.aggregateMeChartPoints(sample, true)));
+  assert.equal(daily.length, 3);
+  assert.deepEqual(daily[0], {
+    ms: 200,
+    t: '2026-12-10 18:00',
+    date: '2026-12-10',
+    before: 1000,
+    after: 1500,
+    delta: 500,
+    dayEntries: 2,
+  });
+  assert.deepEqual(daily[1], {
+    ms: 400,
+    t: '2026-12-12 21:00',
+    date: '2026-12-12',
+    before: 1500,
+    after: 1400,
+    delta: -100,
+    dayEntries: 2,
+  });
+  assert.deepEqual(daily[2], {
+    ms: 500,
+    t: '2026-12-13 08:00',
+    date: '2026-12-13',
+    before: 1400,
+    after: 1450,
+    delta: null,
+    dayEntries: 1,
+  });
+  const sumRaw = sample.reduce((a, p) => a + (typeof p.delta === 'number' ? p.delta : 0), 0);
+  const sumDaily = daily.reduce((a, p) => a + (typeof p.delta === 'number' ? p.delta : 0), 0);
+  assert.equal(sumDaily, sumRaw);
+
+  // Pure helper: formatPulseText
+  const pulseMatch = m[1].match(/function formatPulseText\([\s\S]*?\n\}/);
+  assert.ok(pulseMatch, 'formatPulseText helper must exist in client JS');
+  const pulseCtx = vm.createContext({});
+  vm.runInContext(pulseMatch[0], pulseCtx);
+  assert.match(pulseCtx.formatPulseText({ todayCount: 0, totalPlayers: 50 }), /nikt nie zaktualizował/);
+  assert.equal(
+    pulseCtx.formatPulseText({ todayCount: 1, totalPlayers: 50, lastNick: 'Test', minutesAgo: 0 }),
+    '👥 Dziś zaktualizowało już 1/50 osoba (ostatni: Test · przed chwilą)',
+  );
+  assert.equal(
+    pulseCtx.formatPulseText({ todayCount: 23, totalPlayers: 50, lastNick: 'Kuszerosky', minutesAgo: 12 }),
+    '👥 Dziś zaktualizowało już 23/50 osoby (ostatni: Kuszerosky · 12 min temu)',
+  );
+  assert.equal(
+    pulseCtx.formatPulseText({ todayCount: 26, totalPlayers: 50, lastNick: 'Screez', minutesAgo: 120, lastTime: '15:10' }),
+    '👥 Dziś zaktualizowało już 26/50 osób (ostatni: Screez · o 15:10)',
+  );
+
+  // Pure helpers: formatCompactPts & buildGoalLines
+  const fmtIntMatch = m[1].match(/function formatInt\([\s\S]*?\n\}/);
+  const compactMatch = m[1].match(/function formatCompactPts\([\s\S]*?\n\}/);
+  const goalMatch = m[1].match(/function buildGoalLines\([\s\S]*?\n\}/);
+  assert.ok(fmtIntMatch && compactMatch && goalMatch, 'formatCompactPts and buildGoalLines helpers must exist');
+  const goalCtx = vm.createContext({ Intl });
+  vm.runInContext(fmtIntMatch[0] + '\n' + compactMatch[0] + '\n' + goalMatch[0], goalCtx);
+  assert.equal(goalCtx.formatCompactPts(144500000), '144,5 mln pkt');
+  assert.equal(goalCtx.formatCompactPts(850400), '850 tys. pkt');
+  const glMiss = goalCtx.buildGoalLines({ confirmedCount: 44, confirmedTotal: 50, confirmedPct: 88, missingCount: 6, totalPoints: 144500000, recordPoints: 149000000, toRecord: 4500000 });
+  assert.match(glMiss.topLine, /44\/50 \(88%\).*brakuje 6 os/);
+  assert.equal(glMiss.pctWidth, '88%');
+  assert.equal(glMiss.isRecordBroken, false);
+  assert.match(glMiss.subLine, /do rekordu \(149,0 mln pkt\) brakuje 4,5 mln pkt/);
+  const glRec = goalCtx.buildGoalLines({ confirmedCount: 50, confirmedTotal: 50, confirmedPct: 100, missingCount: 0, totalPoints: 152000000, recordPoints: 149000000, toRecord: -3000000 });
+  assert.equal(glRec.isRecordBroken, true);
+  assert.match(glRec.topLine, /100% klanu gotowe/);
+  assert.match(glRec.subLine, /REKORD KLANU POBITY/);
+
+  // Every remote request('forgeWWW...') call must have an explicit runner.<fn>(...) dispatch
+  for (const [, fnName] of m[1].matchAll(/request\(['"](forgeWWW[^'"]+)['"]/g)) {
+    assert.ok(
+      m[1].includes(`if (name === '${fnName}') runner.${fnName}(`),
+      `Missing runner.${fnName} dispatch inside remote request()`,
+    );
   }
 }

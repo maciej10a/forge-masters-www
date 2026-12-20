@@ -14,6 +14,7 @@ export function run() {
       assert.throws(() => ctx.forgeWWWJa('B4LON', badToken), /Wymagany aktualny PIN klanu/);
       assert.throws(() => ctx.forgeWWWTrendy(badToken), /Wymagany aktualny PIN klanu/);
       assert.throws(() => ctx.forgeWWWKomunikat(badToken), /Wymagany aktualny PIN klanu/);
+      assert.throws(() => ctx.forgeWWWPuls(badToken), /Wymagany aktualny PIN klanu/);
       const zRes = ctx.forgeWWWZapis({
         nick: 'B4LON',
         section: 'resources',
@@ -108,6 +109,12 @@ export function run() {
       token: '',
     });
     assert.equal(rFull8.message, 'Zapisano i potwierdzono cały stan.');
+    assert.ok(rFull8.effect, 'Resource save must return post-save effect');
+    assert.equal(rFull8.effect.nick, 'B4LON');
+    assert.equal(rFull8.effect.confirmedNow, true);
+    assert.equal(typeof rFull8.effect.streakDays, 'number');
+    assert.equal(typeof rFull8.effect.monthActiveDays, 'number');
+    assert.ok(rFull8.effect.clanGoal && rFull8.effect.clanGoal.confirmedCount === 30);
     assert.equal(row[2], 100);
     assert.equal(row[24], 8);
     assert.ok(row[30] > 45000);
@@ -155,5 +162,56 @@ export function run() {
 
     const noSheet = createPrdHarness({ initialPin: '', hasConfigSheet: false });
     assert.deepEqual(JSON.parse(JSON.stringify(noSheet.ctx.forgeWWWKomunikat(''))), { text: '' });
+  }
+
+  // 5. forgeWWWPuls (today unique updaters, totalPlayers, Monday-only goal visibility)
+  {
+    // Friday -> isMondayWindow: false, goal: null
+    const hEmpty = createPrdHarness({ initialPin: '', nowIso: '2026-12-18 17:40:00' });
+    const emptyPuls = JSON.parse(JSON.stringify(hEmpty.ctx.forgeWWWPuls('')));
+    assert.equal(emptyPuls.todayCount, 0);
+    assert.equal(emptyPuls.totalPlayers, 1);
+    assert.equal(emptyPuls.lastNick, '');
+    assert.equal(emptyPuls.minutesAgo, null);
+    assert.equal(emptyPuls.isMondayWindow, false);
+    assert.equal(emptyPuls.goal, null);
+
+    // Tuesday 03:05 -> outside Monday window -> goal: null
+    const hTueLate = createPrdHarness({ initialPin: '', nowIso: '2026-12-08 03:05:00' });
+    const tueLatePuls = JSON.parse(JSON.stringify(hTueLate.ctx.forgeWWWPuls('')));
+    assert.equal(tueLatePuls.isMondayWindow, false);
+    assert.equal(tueLatePuls.goal, null);
+
+    // Monday 10:00 & Tuesday 02:30 -> inside Monday window -> goal populated
+    const hMon = createPrdHarness({ initialPin: '', nowIso: '2026-12-07 10:00:00' });
+    const monPuls = JSON.parse(JSON.stringify(hMon.ctx.forgeWWWPuls('')));
+    assert.equal(monPuls.isMondayWindow, true);
+    assert.ok(monPuls.goal);
+    assert.equal(monPuls.goal.confirmedCount, 30);
+    assert.equal(monPuls.goal.confirmedTotal, 50);
+    assert.equal(monPuls.goal.confirmedPct, 60);
+    assert.equal(monPuls.goal.missingCount, 20);
+    assert.equal(monPuls.goal.recordPoints, 106763001);
+    assert.ok(monPuls.goal.toRecord > 0);
+
+    const hTueEarly = createPrdHarness({ initialPin: '', nowIso: '2026-12-08 02:30:00' });
+    const tueEarlyPuls = JSON.parse(JSON.stringify(hTueEarly.ctx.forgeWWWPuls('')));
+    assert.equal(tueEarlyPuls.isMondayWindow, true);
+    assert.ok(tueEarlyPuls.goal);
+
+    const hLive = createPrdHarness({ initialPin: '', extraNicks: ['ManiaQ'], nowIso: '2026-12-18 17:40:00' });
+    hLive.histRows.push(
+      ['2026-12-18 10:00:00', '2026-12-18', 'B4LON', 'Młotki', 1000, 1500, 500],
+      ['2026-12-18 17:32:00', '2026-12-18', 'ManiaQ', 'Fiolki', 500, 700, 200],
+      ['2026-12-18 17:35:00', '2026-12-18', 'b4lon', 'Klucze do wierzchowców', 100, 200, 100],
+    );
+    const livePuls = JSON.parse(JSON.stringify(hLive.ctx.forgeWWWPuls('')));
+    assert.equal(livePuls.todayCount, 2);
+    assert.equal(livePuls.totalPlayers, 2);
+    assert.equal(livePuls.lastNick, 'b4lon');
+    assert.equal(livePuls.lastTime, '17:35');
+    assert.equal(livePuls.minutesAgo, 5);
+    assert.equal(livePuls.isMondayWindow, false);
+    assert.equal(livePuls.goal, null);
   }
 }

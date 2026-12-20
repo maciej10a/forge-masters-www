@@ -152,4 +152,22 @@ export function run() {
     assert.equal(hofBadge.detail, '2 tygodnie w Top 5 wojny (🥇×1)');
     assert.equal(hofBadge.nextHint, 'Następny próg: 3 tyg. w Top 5 (brakuje 1).');
   }
+
+  // 5. Percentage growth Top 5 (pctGrowthByCol) with minimum base threshold filter
+  {
+    const hPct = createPrdHarness({ initialPin: '' });
+    hPct.histRows.length = 0;
+    hPct.histRows.push(
+      ['2026-12-06 10:00:00', '2026-12-06', 'TinyBase', 'Młotki', 500, 5000, 4500], // baseVal < 3000 -> excluded
+      ['2026-12-06 10:00:00', '2026-12-06', 'SmallGain', 'Młotki', 10000, 12000, 2000], // +20.0%
+      ['2026-12-05 10:00:00', '2026-12-05', 'HeroPct', 'Młotki', 4000, 5000, 1000],
+      ['2026-12-06 12:00:00', '2026-12-06', 'HeroPct', 'Młotki', 5000, 7000, 2000], // earliest baseVal=4000, total gain=3000 -> +75.0%
+    );
+    const trPct = JSON.parse(JSON.stringify(hPct.ctx.forgeWWWTrendy('')));
+    assert.equal(trPct.pctMinBaseByCol[3], 3000);
+    assert.deepEqual(trPct.pctGrowthByCol[3], [
+      { rank: 1, nick: 'HeroPct', pct: 75, gain: 3000, baseVal: 4000, entries: 2 },
+      { rank: 2, nick: 'SmallGain', pct: 20, gain: 2000, baseVal: 10000, entries: 1 },
+    ]);
+  }
 }

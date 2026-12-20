@@ -1,6 +1,6 @@
 # Historia projektu · DeathKing / Forge Masters WWW
 
-Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW aż do **PRD Wersja 22**.
+Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW aż do **PRD Wersja 26**.
 
 ---
 
@@ -15,7 +15,7 @@ Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW a�
 - Poprawiono obliczanie dni (`daysSince`) z UTC na lokalną datę kalendarzową, aby zlikwidować przesunięcie „wczoraj / dziś” w godzinach porannych.
 
 ## Etap 3 — Jakość danych i logika gotowości wojennej (5/8 + wtorek 03:00 CET)
-- Przeanalizowano historyczne pomyłki przy wpisywaniu zasobów (m.in. wpisanie `15000` zamiast `1500` wierzchowców psujące trendy) i oczyszczono wskazane przypadki; dyskusję o *soft-warningu* odłożono do zebrania większej próbki z kolejnych tygodni.
+- Przeanalizowano historyczne pomyłki przy wpisywaniu zasobów i oczyszczono wskazane przypadki; dyskusję o *soft-warningu* odłożono do zebrania większej próbki z kolejnych tygodni.
 - Rozszerzono okno gotowości przed wojną do **wtorku 03:00 CET** oraz zaktualizowano logikę tak, aby gracz mający pełne potwierdzenie **lub aktualizację co najmniej 5 z 8 zasobów w oknie** (także w kilku osobnych zapisach) liczył się do gotowości i potencjału klanu.
 - Zaktualizowano opis zasad w UI, popup dla klanu oraz logikę formularza i arkusza.
 
@@ -26,9 +26,22 @@ Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW a�
 ## Etap 5 — Trendy klanu, Hall of Fame i optymalizacja testów (do PRD Wersja 22)
 - W **Trendy klanu** dodano kolumny **Liczba zasobu** oraz **Zmiana zasobu** obok zmiany punktowej, sekcję **🚀 Największe przyrosty (ostatnie 7 dni) · Top 5** oraz **📉 Największe spadki (ostatnie 7 dni) · Top 5** wraz z poprawną polską odmianą `wpis / wpisy / wpisów`.
 - W zakładce **Rankingi** wydzielono dwa podwidoki: **🏆 Rankingi tygodnia** i **🏛️ Hall of Fame** (podium Top 3, tabela wszech czasów i historia tygodni z arkusza `Hall of Fame`).
-- Przeanalizowano możliwości podglądu „live” w trakcie tygodnia przed cotygodniowym archiwum.
 - Rozbito monolityczny skrypt testowy na modułową suitę (`tmp/run-tests.mjs` + 4 pliki `tmp/tests/*.test.mjs`) jako nowy standard weryfikacji przed każdym wdrożeniem.
+- Zsynchronizowano stan PRD Wersja 22 z GitHubem (`a307ad5`).
 
 ## Etap 6 — Integracja Discord (próby i powitanie) + prywatny draft sezonowy (poza tym repo)
 - Przygotowano komunikację przez Discord Webhook (testy połączenia, symulacje przypomnień poniedziałkowych, eksport i mapowanie nicków z wykluczeniem botów oraz alt-konta) i opublikowano oficjalną wiadomość powitalną na kanale klanowym z bieżącym pulsem klanu.
-- Równolegle na prywatnej kopii rozpoczęto prace nad sezonową skórką świąteczną z przełącznikiem motywów w `Konfiguracja formularza` — **celowo nie jest ona jeszcze częścią produkcyjnego repozytorium `forge-masters-www`**.
+- Równolegle na prywatnej kopii rozpoczęto prace nad sezonową skórką świąteczną z przełącznikiem motywów w `Konfiguracja formularza` — **celowo nie jest ona częścią produkcyjnego repozytorium `forge-masters-www`**.
+
+## Etap 7 — Roadmapa motywacyjna Etap B + C, wykres dzienny i kompaktowy nagłówek (PRD Wersje 23–26)
+- **Wersja 23**: w Profilu gracza dodano przełącznik wykresu `#me-chart-daily` (*wpis po wpisie* vs *Tylko najaktualniejszy wpis danego dnia*), zapisywany w `localStorage` pod kluczem `forge-dkg-me-daily`, wraz z czystym helperem `aggregateMeChartPoints` oraz oznaczeniem `(2×)` w tabeli.
+- **Wersja 24 + hotfix Wersja 25 (Etap B)**:
+  - `#7`: dodano endpoint `forgeWWWPuls(token)` oraz pasek **Puls dzisiejszy** (`#today-pulse`) w zakładce `Zasoby`; w hotfixie v25 dopięto brakującą dyspozycję `runner.forgeWWWPuls(token)` w `request()` (i zabezpieczono automatycznym testem w `html-hygiene.test.mjs`).
+  - `#5`: dodano `pctGrowthByCol` / `pctMinBaseByCol` w `forgeWWWTrendy(token)` oraz kartę **📈 Największy progres % (ostatnie 7 dni) · Top 5** w `Trendy klanu`.
+  - `#6`: rozszerzono `forgeWWWJa()` o `monthActiveDays` / `monthDayOf` i dodano pigułki **🏆 Rekord serii** oraz **📅 Ten miesiąc: X/Y dni** w `#me-achievements`.
+- **Wersja 26 (Etap C + kompaktowy nagłówek S23)**:
+  - Kompaktowy nagłówek mobilny w jednej linii (`DeathKing · DKG` + `👤 nick` + ikonka SVG `#logout`, usunięty podtytuł `.sub`, niższe zakładki `38px`).
+  - `#4`: dodano `forgeWWWCelKlanu_` zwracany z `forgeWWWPuls` wyłącznie w oknie poniedziałkowym (pon. 00:00 – wt. 03:00 CET) oraz pasek `#goal-bar` (helpery `formatCompactPts`, `buildGoalLines`).
+  - `#1`: dodano `forgeWWWEfektZapisu_` podpięty do `forgeWWWZapis` oraz modal **„Efekt Twojego zapisu”** (`#effect-modal`) po zapisie zasobów.
+- **Operacje na produkcji (poza kodem w repo)**: zaktualizowano komunikat w `Konfiguracja formularza!A15` pod funkcje v26, wykonano rotację `FORGE_WWW_PIN` w `ScriptProperties` (bez ujawniania wartości), wysłano piątkowy raport dziennego pulsu na kanał klanowy Discord oraz przeprowadzono rotację 2 wpisów w rosterze arkusza z zachowaniem formuł.
+- **Poza zakresem tego repo**: prywatny draft skórki świątecznej (`christmas-draft/`) oraz roboczy przewodnik PDF (odłożona poprawa zrzutów ekranu i układu jednokolumnowego pod telefon).

@@ -30,7 +30,7 @@ html, body {
 header {
   background: var(--panel);
   color: #fff;
-  padding: 12px 14px 10px;
+  padding: 8px 10px 8px;
   border-bottom: 3px solid var(--line);
   position: sticky;
   top: 0;
@@ -44,20 +44,23 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 header h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 800;
-  letter-spacing: .2px;
+  letter-spacing: .1px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
 }
 .brand-icon {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 7px;
   object-fit: cover;
   border: 1.5px solid #6b728e;
@@ -74,26 +77,21 @@ header h1 {
   white-space: nowrap;
 }
 .mode:empty { display: none; }
-header .sub {
-  font-size: 13px;
-  color: #d0d3df;
-  margin-top: 2px;
-}
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 10px;
+  gap: 5px;
+  margin-top: 7px;
 }
 @media (max-width: 520px) {
   .tabs { grid-template-columns: repeat(2, 1fr); }
 }
 .tabs button {
-  min-height: 44px;
+  min-height: 38px;
   border: 2px solid var(--line);
   border-radius: 10px;
-  padding: 8px 6px;
-  font: 700 14px/1.15 inherit;
+  padding: 6px 5px;
+  font: 700 13.5px/1.15 inherit;
   background: #535a73;
   color: #fff;
   cursor: pointer;
@@ -329,28 +327,51 @@ select, input { font: inherit; }
 .head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-wrap: nowrap;
   justify-content: flex-end;
+  min-width: 0;
 }
 .me-btn, .logout-btn {
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 30px;
+  padding: 4px 8px;
   border: 1.5px solid #6b728e;
   border-radius: 9px;
   background: #272c3c;
   color: #e4e7f2;
-  font: 700 12px/1.1 inherit;
+  font: 700 11.5px/1.1 inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 .me-btn {
-  max-width: 170px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 128px;
   overflow: hidden;
   text-overflow: ellipsis;
   background: var(--gold);
   border-color: #ffd372;
   color: var(--ink);
+}
+.logout-btn {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+@media (min-width: 640px) {
+  header { padding: 10px 14px 9px; }
+  header h1 { font-size: 20px; gap: 8px; }
+  .brand-icon { width: 28px; height: 28px; }
+  .head-actions { gap: 6px; }
+  .me-btn { min-height: 32px; font-size: 12px; padding: 4px 10px; max-width: 185px; }
+  .logout-btn { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
+  .tabs { margin-top: 9px; gap: 6px; }
+  .tabs button { min-height: 42px; font-size: 14px; padding: 8px 6px; }
 }
 .me-btn:hover {
   background: #ffd372;
@@ -687,9 +708,8 @@ td.empty-row {
   font-weight: 600;
 }
 @media (max-width: 440px) {
-  .tabs button { font-size: 12.5px; padding: 8px 4px; }
+  .tabs button { font-size: 12.5px; padding: 6px 4px; }
   .stats { grid-template-columns: 1fr; }
-  .me-btn { max-width: 125px; }
 }
 
 /* Rankingi */
@@ -1198,6 +1218,45 @@ td.empty-row {
   font-weight: 700;
   color: var(--muted);
 }
+.me-chart-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f5f6fb;
+  border: 1.5px solid #d5d9e8;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.me-chart-toggle-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.me-chart-toggle input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  cursor: pointer;
+  margin: 0;
+  flex: none;
+}
+.me-chart-mode {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--blue-dark);
+  background: #e7eefc;
+  border: 1px solid #c4d5fa;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
 .me-detail {
   background: #fff;
   border: 1.5px solid #c9ccda;
@@ -1303,6 +1362,108 @@ td.empty-row {
   background: #e6f2ff;
   color: #0f4c81;
   border-color: #2f7de1;
+}
+.ach-streak-pill.record {
+  background: #fff5e0;
+  color: #7a4600;
+  border-color: #d9931c;
+}
+.ach-streak-pill.month {
+  background: #e8f8ed;
+  color: #145e2d;
+  border-color: #2fa15b;
+}
+.pulse-bar {
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin: 0 0 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f5;
+  line-height: 1.35;
+}
+.pulse-bar[hidden] {
+  display: none !important;
+}
+.goal-bar {
+  background: linear-gradient(135deg, rgba(245, 184, 46, .14), rgba(71, 196, 106, .10));
+  border: 1px solid rgba(245, 184, 46, .42);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin: 0 0 9px;
+  color: #f4f6fc;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.goal-bar[hidden] {
+  display: none !important;
+}
+.goal-top {
+  font-weight: 700;
+  color: #ffe9ad;
+  margin-bottom: 5px;
+}
+.goal-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.goal-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #47c46a, #f5b82e);
+  transition: width .25s ease;
+}
+.goal-sub {
+  font-size: 12px;
+  color: #dce3f2;
+  font-weight: 600;
+}
+.effect-card {
+  border-left-color: var(--green);
+}
+.effect-list {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 14px;
+  max-height: 48vh;
+  overflow-y: auto;
+}
+.effect-row {
+  background: #fff;
+  border: 1.5px solid #cfd3e2;
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.effect-k {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--muted);
+}
+.effect-v {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.effect-v.up { color: var(--green-dark); }
+.effect-badge-new {
+  display: inline-block;
+  margin: 2px 4px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff3d1;
+  border: 1px solid #d9931c;
+  color: #6b4500;
+  font-size: 12px;
+  font-weight: 750;
 }
 .ach-bar {
   height: 9px;
@@ -1453,7 +1614,7 @@ td.empty-row {
   width: 100%;
   height: auto;
 }
-#trends-cat-select, #trends-growth-select, #trends-drop-select {
+#trends-cat-select, #trends-growth-select, #trends-pct-select, #trends-drop-select {
   min-height: 40px;
   font-size: 14px;
   font-weight: 750;
@@ -1474,10 +1635,9 @@ td.empty-row {
       <div class="head-actions">
         <span id="mode" class="mode"></span>
         <button type="button" id="me" class="me-btn" aria-pressed="false" hidden>👤 Profil</button>
-        <button type="button" id="logout" class="logout-btn" hidden>Wyloguj</button>
+        <button type="button" id="logout" class="logout-btn" aria-label="Wyloguj" title="Wyloguj" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
     </div>
-    <div class="sub">Aktualizacja zasobów i podgląd klanu</div>
     <nav class="tabs" id="tabs" aria-label="Widoki aplikacji" hidden>
       <button type="button" id="resources" aria-pressed="true">Zasoby</button>
       <button type="button" id="parameters" aria-pressed="false">Poziomy i bonusy</button>
@@ -1509,6 +1669,8 @@ td.empty-row {
   </div>
 
   <form id="update" novalidate>
+    <div class="pulse-bar" id="today-pulse" hidden></div>
+    <div class="goal-bar" id="goal-bar" hidden></div>
     <p class="hint" id="instructions">Puste pole zachowuje wartość. Wpisz 0, jeśli zasób się skończył. Wpisanie wszystkich 8 zasobów automatycznie potwierdza cały stan.</p>
     <div id="fields"></div>
   </form>
@@ -1585,6 +1747,16 @@ td.empty-row {
         <div class="me-card">
           <div class="me-chart-head">
             <div>
+              <h3>📈 Największy progres % (ostatnie 7 dni) · Top 5</h3>
+              <div class="sumy-note" id="trends-pct-note" style="margin:0">Wzrost procentowy w ostatnich 7 dniach</div>
+            </div>
+            <select id="trends-pct-select" aria-label="Wybierz zasób progresu procentowego"></select>
+          </div>
+          <ul class="rk-list" id="trends-pct-list"></ul>
+        </div>
+        <div class="me-card">
+          <div class="me-chart-head">
+            <div>
               <h3>📉 Największe spadki (ostatnie 7 dni) · Top 5</h3>
               <div class="sumy-note" style="margin:0">Suma zmian w Historii wpisów z ostatnich 7 dni</div>
             </div>
@@ -1655,6 +1827,13 @@ td.empty-row {
           </div>
           <select id="me-chart-select" aria-label="Wybierz zasób na wykres"></select>
         </div>
+        <label class="me-chart-toggle" for="me-chart-daily">
+          <span class="me-chart-toggle-l">
+            <input type="checkbox" id="me-chart-daily">
+            <span>Tylko najaktualniejszy wpis danego dnia</span>
+          </span>
+          <span class="me-chart-mode" id="me-chart-mode">Tryb: wpis po wpisie</span>
+        </label>
         <div class="me-detail" id="me-chart-detail"></div>
         <div class="me-svg-wrap">
           <svg id="me-chart" viewBox="0 0 640 240" role="img" aria-label="Wykres zmian zasobu w ostatnich 6 tygodniach"></svg>
@@ -1686,6 +1865,17 @@ td.empty-row {
     <div id="news-body" class="news-body"></div>
     <div class="modal-actions">
       <button type="button" id="news-ack" class="save">Rozumiem</button>
+    </div>
+  </div>
+</div>
+
+<div id="effect-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="effect-title" hidden>
+  <div class="modal-card effect-card">
+    <h2 id="effect-title">✨ Efekt Twojego zapisu</h2>
+    <p class="modal-body" id="effect-sub"></p>
+    <div class="effect-list" id="effect-list"></div>
+    <div class="modal-actions">
+      <button type="button" id="effect-close" class="save">Super, zamknij</button>
     </div>
   </div>
 </div>
@@ -1830,7 +2020,11 @@ let trendsDirty = true;
 let trendsSeq = 0;
 let selectedTrendCat = 'total';
 let selectedGrowthCol = 3;
+let selectedPctCol = 3;
 let selectedDropCol = 3;
+let pulseSeq = 0;
+let todayPulseText = '';
+let todayGoal = null;
 const drafts = { resources: {}, parameters: {} };
 
 const currentDemo = {
@@ -1895,6 +2089,7 @@ async function request(name, payload) {
       if (name === 'forgeWWWJa') runner.forgeWWWJa(payload, token);
       if (name === 'forgeWWWTrendy') runner.forgeWWWTrendy(token);
       if (name === 'forgeWWWKomunikat') runner.forgeWWWKomunikat(token);
+      if (name === 'forgeWWWPuls') runner.forgeWWWPuls(token);
     });
   }
   if (name === 'forgeWWWLoguj') {
@@ -2768,6 +2963,7 @@ function populateTrendsSelects() {
   }
   [
     [$('trends-growth-select'), selectedGrowthCol],
+    [$('trends-pct-select'), selectedPctCol],
     [$('trends-drop-select'), selectedDropCol]
   ].forEach(([sel, val]) => {
     if (!sel.options.length) {
@@ -2801,6 +2997,7 @@ function renderTrendsView() {
   populateTrendsSelects();
   $('trends-cat-select').value = selectedTrendCat;
   $('trends-growth-select').value = String(selectedGrowthCol);
+  $('trends-pct-select').value = String(selectedPctCol);
   $('trends-drop-select').value = String(selectedDropCol);
 
   // 1. Weekly chart & table
@@ -3032,6 +3229,48 @@ function renderTrendsView() {
     });
   };
   renderDeltaList($('trends-growth-list'), trendsData.growthByCol, selectedGrowthCol, 'Brak dodatnich przyrostów w ostatnich 7 dniach dla tego zasobu.', false);
+
+  const pctList = $('trends-pct-list');
+  pctList.replaceChildren();
+  const minBase = (trendsData.pctMinBaseByCol && trendsData.pctMinBaseByCol[selectedPctCol]) || 1;
+  $('trends-pct-note').textContent = 'Wzrost % z ostatnich 7 dni · próg bazowy min. ' + formatInt(minBase);
+  const pctRows = (trendsData.pctGrowthByCol && Array.isArray(trendsData.pctGrowthByCol[selectedPctCol]))
+    ? trendsData.pctGrowthByCol[selectedPctCol]
+    : [];
+  if (!pctRows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rk-empty';
+    empty.textContent = 'Brak przyrostów spełniających próg bazowy w ostatnich 7 dniach.';
+    pctList.append(empty);
+  } else {
+    const fmtPct = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    pctRows.forEach((r, idx) => {
+      const li = document.createElement('li');
+      li.className = 'rk-row';
+      const left = document.createElement('div');
+      left.className = 'rk-left';
+      const rkEl = document.createElement('span');
+      rkEl.className = 'rk-rank';
+      rkEl.textContent = rankMedal(r.rank || idx + 1);
+      const nkEl = document.createElement('span');
+      nkEl.className = 'rk-nick';
+      nkEl.textContent = r.nick;
+      left.append(rkEl, nkEl);
+
+      const right = document.createElement('div');
+      right.className = 'rk-right';
+      const infoEl = document.createElement('span');
+      infoEl.className = 'rk-share';
+      infoEl.textContent = '+' + formatInt(r.gain) + ' · ' + r.entries + wpisWord(r.entries);
+      const valEl = document.createElement('span');
+      valEl.className = 'rk-val delta-up';
+      valEl.textContent = '+' + fmtPct.format(r.pct) + '%';
+      right.append(infoEl, valEl);
+      li.append(left, right);
+      pctList.append(li);
+    });
+  }
+
   renderDeltaList($('trends-drop-list'), trendsData.dropByCol, selectedDropCol, 'Brak spadków w ostatnich 7 dniach dla tego zasobu.', true);
 }
 
@@ -3128,6 +3367,44 @@ function formatDeltaText(delta) {
   return (delta > 0 ? '+' : '') + formatInt(delta);
 }
 
+const ME_CHART_DAILY_KEY = 'forge-dkg-me-daily';
+let meChartDaily = false;
+try { meChartDaily = localStorage.getItem(ME_CHART_DAILY_KEY) === '1'; } catch {}
+
+function aggregateMeChartPoints(rawPts, dailyOnly) {
+  if (!Array.isArray(rawPts) || !rawPts.length) return [];
+  if (!dailyOnly) return rawPts;
+  const sorted = rawPts.slice().sort((a, b) => (a.ms || 0) - (b.ms || 0));
+  const byDay = new Map();
+  for (const p of sorted) {
+    const dayKey = p.date || String(p.t || '').slice(0, 10);
+    const hasDelta = typeof p.delta === 'number' && Number.isFinite(p.delta);
+    const cur = byDay.get(dayKey);
+    if (!cur) {
+      byDay.set(dayKey, {
+        ms: p.ms,
+        t: p.t,
+        date: dayKey,
+        before: p.before,
+        after: p.after,
+        delta: hasDelta ? p.delta : null,
+        hasDelta,
+        dayEntries: 1,
+      });
+    } else {
+      cur.ms = p.ms;
+      cur.t = p.t;
+      cur.after = p.after;
+      if (hasDelta) {
+        cur.delta = cur.hasDelta ? (cur.delta + p.delta) : p.delta;
+        cur.hasDelta = true;
+      }
+      cur.dayEntries += 1;
+    }
+  }
+  return Array.from(byDay.values()).map(({ hasDelta, ...item }) => item);
+}
+
 function populateChartSelect() {
   const sel = $('me-chart-select');
   if (sel.options.length) return;
@@ -3144,17 +3421,26 @@ function renderMeChart() {
   selectedMeCol = metaTuple[0];
   $('me-chart-select').value = String(selectedMeCol);
   const [, label, section] = metaTuple;
-  const pts = (meData.seriesByCol && Array.isArray(meData.seriesByCol[selectedMeCol]))
+  const rawPts = (meData.seriesByCol && Array.isArray(meData.seriesByCol[selectedMeCol]))
     ? meData.seriesByCol[selectedMeCol]
     : [];
+  const pts = aggregateMeChartPoints(rawPts, meChartDaily);
+
+  $('me-chart-daily').checked = meChartDaily;
+  $('me-chart-mode').textContent = meChartDaily ? 'Tryb: 1 wpis / dzień (najaktualniejszy)' : 'Tryb: wpis po wpisie';
 
   if (selectedPointIdx < 0 || selectedPointIdx >= pts.length) {
     selectedPointIdx = pts.length - 1;
   }
 
   const net = pts.length ? pts.reduce((acc, p) => acc + (typeof p.delta === 'number' ? p.delta : 0), 0) : null;
-  $('me-chart-meta').textContent = (SECTION_ICON[section] || '') + ' ' + label + ' · ' +
-    (pts.length ? pts.length + ' wpisów · suma zmian (6 tyg.): ' + formatDeltaText(net) : 'brak wpisów w ostatnich 6 tygodniach');
+  const plEntries = n => n === 1 ? '1 wpis' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? n + ' wpisy' : n + ' wpisów';
+  const countTxt = !pts.length
+    ? 'brak wpisów w ostatnich 6 tygodniach'
+    : meChartDaily
+      ? (pts.length === 1 ? '1 dzień' : pts.length + ' dni') + ' (z ' + plEntries(rawPts.length) + ') · suma zmian (6 tyg.): ' + formatDeltaText(net)
+      : plEntries(pts.length) + ' · suma zmian (6 tyg.): ' + formatDeltaText(net);
+  $('me-chart-meta').textContent = (SECTION_ICON[section] || '') + ' ' + label + ' · ' + countTxt;
 
   const detail = $('me-chart-detail');
   detail.replaceChildren();
@@ -3167,6 +3453,9 @@ function renderMeChart() {
     const bTime = document.createElement('strong');
     bTime.textContent = p.t;
     leftSpan.append('Wpis: ', bTime);
+    if (meChartDaily && p.dayEntries > 1) {
+      leftSpan.append(' (ostatni z ' + p.dayEntries + ' wpisów dnia)');
+    }
 
     const rightSpan = document.createElement('span');
     const bAfter = document.createElement('strong');
@@ -3278,7 +3567,7 @@ function renderMeChart() {
     const tr = document.createElement('tr');
     if (i === selectedPointIdx) tr.className = 'selected';
     const tdDate = document.createElement('td');
-    tdDate.textContent = p.t;
+    tdDate.textContent = (meChartDaily && p.dayEntries > 1) ? (p.t + ' (' + p.dayEntries + '×)') : p.t;
     const tdAfter = document.createElement('td');
     tdAfter.textContent = formatInt(p.after);
     const tdDelta = document.createElement('td');
@@ -3329,6 +3618,21 @@ function renderMeAchievements() {
     dayPill.className = 'ach-streak-pill daily';
     dayPill.textContent = '⚡ Seria dzienna: ' + streakDays + ' ' + (streakDays === 1 ? 'dzień' : 'dni');
     right.append(dayPill);
+  }
+  const bestStreakDays = typeof meData.bestStreakDays === 'number' ? meData.bestStreakDays : 0;
+  if (bestStreakDays > 0) {
+    const recPill = document.createElement('span');
+    recPill.className = 'ach-streak-pill record';
+    recPill.textContent = '🏆 Rekord serii: ' + bestStreakDays + ' ' + (bestStreakDays === 1 ? 'dzień' : 'dni');
+    right.append(recPill);
+  }
+  const monthActiveDays = typeof meData.monthActiveDays === 'number' ? meData.monthActiveDays : 0;
+  const monthDayOf = typeof meData.monthDayOf === 'number' ? meData.monthDayOf : 0;
+  if (monthDayOf > 0) {
+    const monthPill = document.createElement('span');
+    monthPill.className = 'ach-streak-pill month';
+    monthPill.textContent = '📅 Ten miesiąc: ' + monthActiveDays + '/' + monthDayOf + ' dni';
+    right.append(monthPill);
   }
   const countPill = document.createElement('span');
   countPill.className = 'ach-count-pill';
@@ -3608,6 +3912,114 @@ async function loadMe(force = false) {
   }
 }
 
+function formatPulseText(p) {
+  if (!p || typeof p.todayCount !== 'number') return '';
+  if (p.todayCount <= 0) return '👥 Dziś jeszcze nikt nie zaktualizował stanu — bądź pierwszy!';
+  const n = p.todayCount;
+  const osWord = n === 1 ? ' osoba' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' osoby' : ' osób');
+  const countPart = p.totalPlayers > 0 ? (n + '/' + p.totalPlayers + osWord) : (n + osWord);
+  let tail = '';
+  if (p.lastNick) {
+    let when = '';
+    if (typeof p.minutesAgo === 'number' && Number.isFinite(p.minutesAgo)) {
+      if (p.minutesAgo < 1) when = 'przed chwilą';
+      else if (p.minutesAgo < 60) when = p.minutesAgo + ' min temu';
+      else when = p.lastTime ? ('o ' + p.lastTime) : (Math.floor(p.minutesAgo / 60) + ' godz. temu');
+    } else if (p.lastTime) {
+      when = 'o ' + p.lastTime;
+    }
+    tail = ' (ostatni: ' + p.lastNick + (when ? ' · ' + when : '') + ')';
+  }
+  return '👥 Dziś zaktualizowało już ' + countPart + tail;
+}
+
+function formatCompactPts(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return 'brak';
+  const abs = Math.abs(v);
+  if (abs >= 1e6) {
+    return new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v / 1e6) + ' mln pkt';
+  }
+  if (abs >= 1e4) {
+    return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(Math.round(v / 1e3)) + ' tys. pkt';
+  }
+  return formatInt(v) + ' pkt';
+}
+
+function buildGoalLines(goal) {
+  if (!goal || typeof goal.confirmedCount !== 'number') return null;
+  const pct = Math.max(0, Math.min(100, Number(goal.confirmedPct) || 0));
+  const miss = Math.max(0, Number(goal.missingCount) || 0);
+  const topLine = miss > 0
+    ? '🎯 Gotowość przed wojną: ' + goal.confirmedCount + '/' + goal.confirmedTotal + ' (' + pct + '%) · brakuje ' + miss + ' os. do 100%'
+    : '🎯 Gotowość przed wojną: ' + goal.confirmedCount + '/' + goal.confirmedTotal + ' (100% klanu gotowe!)';
+  let subLine = '';
+  let isRecordBroken = false;
+  if (typeof goal.totalPoints === 'number') {
+    subLine = 'Potencjał: ' + formatCompactPts(goal.totalPoints);
+    if (typeof goal.recordPoints === 'number' && goal.recordPoints > 0 && typeof goal.toRecord === 'number') {
+      if (goal.toRecord > 0) {
+        subLine += ' · do rekordu (' + formatCompactPts(goal.recordPoints) + ') brakuje ' + formatCompactPts(goal.toRecord);
+      } else {
+        isRecordBroken = true;
+        subLine += ' · REKORD KLANU POBITY (+' + formatCompactPts(Math.abs(goal.toRecord)) + ')!';
+      }
+    }
+  }
+  return { topLine, pctWidth: pct + '%', subLine, isRecordBroken };
+}
+
+function renderGoalBar() {
+  const el = $('goal-bar');
+  const lines = tab === 'resources' ? buildGoalLines(todayGoal) : null;
+  if (!lines) {
+    el.hidden = true;
+    el.replaceChildren();
+    return;
+  }
+  el.hidden = false;
+  el.replaceChildren();
+  const top = document.createElement('div');
+  top.className = 'goal-top';
+  top.textContent = lines.topLine;
+  const track = document.createElement('div');
+  track.className = 'goal-track';
+  const fill = document.createElement('div');
+  fill.className = 'goal-fill';
+  fill.style.width = lines.pctWidth;
+  track.append(fill);
+  el.append(top, track);
+  if (lines.subLine) {
+    const sub = document.createElement('div');
+    sub.className = 'goal-sub';
+    sub.textContent = lines.subLine;
+    el.append(sub);
+  }
+}
+
+function renderTodayPulse() {
+  const el = $('today-pulse');
+  el.textContent = todayPulseText;
+  el.hidden = tab !== 'resources' || !todayPulseText;
+  renderGoalBar();
+}
+
+async function loadTodayPulse() {
+  const reqId = ++pulseSeq;
+  if (!remote) {
+    todayPulseText = formatPulseText({ todayCount: 1, totalPlayers: 50, lastNick: 'DEMO Parametry', minutesAgo: 3 });
+    todayGoal = null;
+    renderTodayPulse();
+    return;
+  }
+  try {
+    const res = await request('forgeWWWPuls');
+    if (!unlocked || reqId !== pulseSeq) return;
+    todayPulseText = formatPulseText(res);
+    todayGoal = (res && res.isMondayWindow && res.goal) ? res.goal : null;
+    renderTodayPulse();
+  } catch {}
+}
+
 function updateMeButtonLabel() {
   const currentNick = $('me-nick').value || $('nick').value || getSavedNick();
   $('me').textContent = currentNick ? ('👤 ' + currentNick) : '👤 Profil';
@@ -3640,6 +4052,7 @@ function render() {
     renderMeView();
   } else {
     renderEdit();
+    renderTodayPulse();
   }
   sync();
 }
@@ -3683,6 +4096,10 @@ $('trends-growth-select').onchange = () => {
   selectedGrowthCol = Number($('trends-growth-select').value) || 3;
   renderTrendsView();
 };
+$('trends-pct-select').onchange = () => {
+  selectedPctCol = Number($('trends-pct-select').value) || 3;
+  renderTrendsView();
+};
 $('trends-drop-select').onchange = () => {
   selectedDropCol = Number($('trends-drop-select').value) || 3;
   renderTrendsView();
@@ -3713,6 +4130,12 @@ $('me-chart-select').onchange = () => {
   selectedMeCol = Number($('me-chart-select').value) || 3;
   selectedPointIdx = -1;
   renderMeView();
+};
+$('me-chart-daily').onchange = () => {
+  meChartDaily = $('me-chart-daily').checked;
+  try { localStorage.setItem(ME_CHART_DAILY_KEY, meChartDaily ? '1' : '0'); } catch {}
+  selectedPointIdx = -1;
+  renderMeChart();
 };
 $('clan-search').addEventListener('input', renderClanTable);
 
@@ -3797,6 +4220,10 @@ async function executeSave(fields, confirm) {
     meDirty = true;
     trendsDirty = true;
     message(response.message, 'ok');
+    if (tab === 'resources') {
+      loadTodayPulse();
+      if (response.effect) openEffectModal(response.effect, response.message);
+    }
   } catch (error) {
     if (isAuthError(error)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
@@ -3825,8 +4252,14 @@ $('modal-cancel').onclick = closeConfirmModal;
 $('confirm-modal').onclick = event => {
   if (event.target === $('confirm-modal')) closeConfirmModal();
 };
+$('effect-close').onclick = closeEffectModal;
+$('effect-modal').onclick = event => {
+  if (event.target === $('effect-modal')) closeEffectModal();
+};
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('confirm-modal').hidden) closeConfirmModal();
+  if (event.key !== 'Escape') return;
+  if (!$('confirm-modal').hidden) closeConfirmModal();
+  else if (!$('effect-modal').hidden) closeEffectModal();
 });
 
 $('update').onsubmit = event => {
@@ -3846,6 +4279,89 @@ $('update').onsubmit = event => {
     openConfirmModal({ mode, filledCount, totalCount, fields });
   }
 };
+
+function closeEffectModal() {
+  $('effect-modal').hidden = true;
+}
+
+function openEffectModal(effect, saveMsg) {
+  if (!effect) return;
+  $('effect-sub').textContent = (effect.nick ? effect.nick + ' · ' : '') + (saveMsg || 'Zapisano aktualizację zasobów.');
+  const listEl = $('effect-list');
+  listEl.replaceChildren();
+
+  const addRow = (kText, vText, isUp) => {
+    const row = document.createElement('div');
+    row.className = 'effect-row';
+    const kEl = document.createElement('div');
+    kEl.className = 'effect-k';
+    kEl.textContent = kText;
+    const vEl = document.createElement('div');
+    vEl.className = 'effect-v' + (isUp ? ' up' : '');
+    vEl.textContent = vText;
+    row.append(kEl, vEl);
+    listEl.append(row);
+    return row;
+  };
+
+  if (typeof effect.pointsAfter === 'number') {
+    const delta = typeof effect.pointsDelta === 'number' ? effect.pointsDelta : null;
+    const txt = delta !== null
+      ? (delta > 0 ? '+' + formatInt(delta) : formatInt(delta)) + ' pkt (razem: ' + formatInt(effect.pointsAfter) + ' pkt)'
+      : 'Twój obecny potencjał: ' + formatInt(effect.pointsAfter) + ' pkt';
+    addRow('💥 Twój potencjał z zasobów', txt, delta !== null && delta > 0);
+  }
+
+  const moves = [];
+  if (typeof effect.overallRankDelta === 'number' && effect.overallRankDelta > 0 && effect.overallRankAfter) {
+    moves.push('🏆 Ogólny: awans o ' + effect.overallRankDelta + ' na #' + effect.overallRankAfter);
+  }
+  (effect.categoryMoves || []).forEach(m => {
+    moves.push((m.icon ? m.icon + ' ' : '') + m.section + ': #' + m.beforeRank + ' → #' + m.afterRank);
+  });
+  if (moves.length) {
+    addRow('📈 Awans w rankingu', moves.join(' · '), true);
+  }
+
+  if (Array.isArray(effect.newBadges) && effect.newBadges.length) {
+    const bRow = document.createElement('div');
+    bRow.className = 'effect-row';
+    const kEl = document.createElement('div');
+    kEl.className = 'effect-k';
+    kEl.textContent = '🏅 Nowe odznaki / rangi';
+    const vEl = document.createElement('div');
+    vEl.className = 'effect-v';
+    effect.newBadges.forEach(b => {
+      const chip = document.createElement('span');
+      chip.className = 'effect-badge-new';
+      chip.textContent = (b.icon ? b.icon + ' ' : '') + b.title + (b.kind === 'upgraded' ? ' (awans!)' : '');
+      vEl.append(chip);
+    });
+    bRow.append(kEl, vEl);
+    listEl.append(bRow);
+  }
+
+  if (effect.streakDays > 0 || effect.monthDayOf > 0) {
+    const parts = [];
+    if (effect.streakDays > 0) {
+      parts.push('⚡ Seria: ' + effect.streakDays + ' ' + (effect.streakDays === 1 ? 'dzień' : 'dni') + (effect.isNewStreakRecord ? ' (NOWY REKORD!)' : ''));
+    }
+    if (effect.monthDayOf > 0) {
+      parts.push('📅 Miesiąc: ' + effect.monthActiveDays + '/' + effect.monthDayOf + ' dni');
+    }
+    addRow('🔥 Twoja systematyczność', parts.join(' · '), Boolean(effect.isNewStreakRecord));
+  }
+
+  if (effect.clanGoal) {
+    const gl = buildGoalLines(effect.clanGoal);
+    if (gl) {
+      addRow('🛡️ Klan w tym tygodniu', gl.topLine + (gl.subLine ? '\n' + gl.subLine : ''), Boolean(gl.isRecordBroken));
+    }
+  }
+
+  $('effect-modal').hidden = false;
+  $('effect-close').focus();
+}
 
 const NEWS_ACK_KEY = 'forge-dkg-news-ack';
 let newsSeq = 0;
@@ -3915,6 +4431,11 @@ async function checkNewsAnnouncement() {
 let unlocked = false;
 function lockApp(errMsg = '') {
   newsSeq++;
+  pulseSeq++;
+  todayPulseText = '';
+  todayGoal = null;
+  renderTodayPulse();
+  closeEffectModal();
   closeNewsModal();
   closeConfirmModal();
   unlocked = false;
@@ -3971,6 +4492,7 @@ function unlockApp(nicks) {
   message('');
   render();
   if (hasSaved && $('nick').onchange) $('nick').onchange();
+  loadTodayPulse();
   checkNewsAnnouncement();
 }
 async function bootstrap() {

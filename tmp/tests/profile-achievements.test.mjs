@@ -17,6 +17,8 @@ export function run() {
     assert.equal(typeof jaRes.streakWeeks, 'number');
     assert.equal(jaRes.streakDays, 1);
     assert.equal(jaRes.bestStreakDays, 1);
+    assert.equal(jaRes.monthActiveDays, 2);
+    assert.equal(jaRes.monthDayOf, 7);
     assert.equal(jaRes.maxSubsInDay, 1);
     assert.equal(jaRes.achievements.length, 24);
 
