@@ -4199,8 +4199,9 @@ function openConfirmModal(info) {
 async function executeSave(fields, confirm) {
   if (!state || busy || tab === 'clan' || tab === 'rankings' || tab === 'me') return;
   busy = true;
-  sync();
   message('Zapisuję…');
+  $('submit').textContent = '⏳ Zapisuję…';
+  sync();
   try {
     const response = await request('forgeWWWZapis', {
       nick: $('nick').value,
@@ -4225,10 +4226,11 @@ async function executeSave(fields, confirm) {
     trendsDirty = true;
     trendsSeq++;
     trendsLoading = false;
-    message(response.message, 'ok');
+    const savedMessage = response.resourceFeedback || response.message;
+    message(savedMessage, 'ok');
     if (tab === 'resources') {
+      if (response.effect) openEffectModal(response.effect, savedMessage);
       loadTodayPulse();
-      if (response.effect) openEffectModal(response.effect, response.message);
     }
   } catch (error) {
     if (isAuthError(error)) {
@@ -4310,7 +4312,7 @@ function openEffectModal(effect, saveMsg) {
     return row;
   };
 
-  if (typeof effect.pointsAfter === 'number') {
+  if (typeof effect.pointsAfter === 'number' && effect.pointsDelta > 0) {
     const delta = typeof effect.pointsDelta === 'number' ? effect.pointsDelta : null;
     const txt = delta !== null
       ? (delta > 0 ? '+' + formatInt(delta) : formatInt(delta)) + ' pkt (razem: ' + formatInt(effect.pointsAfter) + ' pkt)'
@@ -4347,7 +4349,7 @@ function openEffectModal(effect, saveMsg) {
     listEl.append(bRow);
   }
 
-  if (effect.streakDays > 0 || effect.monthDayOf > 0) {
+  if (effect.isNewStreakRecord && effect.streakDays > 0) {
     const parts = [];
     if (effect.streakDays > 0) {
       parts.push('⚡ Seria: ' + effect.streakDays + ' ' + (effect.streakDays === 1 ? 'dzień' : 'dni') + (effect.isNewStreakRecord ? ' (NOWY REKORD!)' : ''));
@@ -4358,13 +4360,12 @@ function openEffectModal(effect, saveMsg) {
     addRow('🔥 Twoja systematyczność', parts.join(' · '), Boolean(effect.isNewStreakRecord));
   }
 
-  if (effect.clanGoal) {
-    const gl = buildGoalLines(effect.clanGoal);
-    if (gl) {
-      addRow('🛡️ Klan w tym tygodniu', gl.topLine + (gl.subLine ? '\n' + gl.subLine : ''), Boolean(gl.isRecordBroken));
-    }
+  if (effect.clanContribution) {
+    const { confirmedCount, confirmedTotal } = effect.clanContribution;
+    addRow('🛡️ Twój wkład w gotowość klanu', 'Dzięki Twojemu potwierdzeniu: ' + confirmedCount + '/' + confirmedTotal + ' graczy.', true);
   }
 
+  if (!listEl.childElementCount) return;
   $('effect-modal').hidden = false;
   $('effect-close').focus();
 }
