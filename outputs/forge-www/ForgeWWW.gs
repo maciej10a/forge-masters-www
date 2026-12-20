@@ -287,7 +287,7 @@ function forgeWWWPuls(token) {
 
   const nowD = new Date(nowMs);
   const dowMon0 = (nowD.getUTCDay() + 6) % 7;
-  const isMondayWindow = dowMon0 === 0 || (dowMon0 === 1 && nowD.getUTCHours() < 3);
+  const isMondayWindow = (dowMon0 === 0 && nowD.getUTCHours() >= 1) || (dowMon0 === 1 && nowD.getUTCHours() < 3);
   const goal = isMondayWindow ? forgeWWWCelKlanu_(plik, totalPlayers) : null;
 
   return {
