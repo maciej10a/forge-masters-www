@@ -2082,7 +2082,7 @@ async function request(name, payload) {
     return new Promise((resolve, reject) => {
       const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
       if (name === 'forgeWWWLoguj') runner.forgeWWWLoguj(payload);
-      if (name === 'forgeWWWStart') runner.forgeWWWStart(token);
+      if (name === 'forgeWWWStart') runner.forgeWWWStart(token, payload);
       if (name === 'forgeWWWStan') runner.forgeWWWStan(payload, token);
       if (name === 'forgeWWWZapis') runner.forgeWWWZapis({ ...payload, token });
       if (name === 'forgeWWWKlan') runner.forgeWWWKlan(token);
@@ -2100,7 +2100,7 @@ async function request(name, payload) {
     if (name === 'forgeWWWZapis') return { error: 'Wymagany aktualny PIN klanu.', authRequired: true };
     throw Error('Wymagany aktualny PIN klanu.');
   }
-  if (name === 'forgeWWWStart') return ['DEMO Parametry'];
+  if (name === 'forgeWWWStart') { const nicks = ['DEMO Parametry']; if (payload !== undefined) return { nicks, state: payload && nicks.includes(payload) ? { current: demoRead(), confirmedAt: '2026-12-07' } : null }; return nicks; }
   if (name === 'forgeWWWStan') return { current: demoRead(), confirmedAt: '2026-12-07' };
   if (name === 'forgeWWWKomunikat') return { text: '' };
   if (name === 'forgeWWWTrendy') {
@@ -4217,8 +4217,14 @@ async function executeSave(fields, confirm) {
     state = response;
     drafts[tab] = {};
     clanDirty = true;
+    clanSeq++;
+    clanLoading = false;
     meDirty = true;
+    meSeq++;
+    meLoading = false;
     trendsDirty = true;
+    trendsSeq++;
+    trendsLoading = false;
     message(response.message, 'ok');
     if (tab === 'resources') {
       loadTodayPulse();
@@ -4467,7 +4473,17 @@ function lockApp(errMsg = '') {
   $('pin-submit').disabled = false;
   $('pin-submit').textContent = '🔓 Wejdź';
 }
-function unlockApp(nicks) {
+function unlockApp(startRes, requestedNick) {
+  const isObj = startRes && !Array.isArray(startRes) && Array.isArray(startRes.nicks);
+  const nicks = isObj ? startRes.nicks : (Array.isArray(startRes) ? startRes : []);
+  const rawState = isObj ? startRes.state : null;
+  const isValidInitState = Boolean(
+    rawState &&
+    typeof rawState === 'object' &&
+    !rawState.error &&
+    rawState.current &&
+    typeof rawState.current === 'object'
+  );
   unlocked = true;
   $('pin-gate').hidden = true;
   $('pin-error').textContent = '';
@@ -4483,23 +4499,38 @@ function unlockApp(nicks) {
   }
   const saved = getSavedNick();
   const hasSaved = Boolean(saved && nicks.includes(saved));
+  const stateMatchesSaved = Boolean(
+    hasSaved &&
+    isValidInitState &&
+    typeof requestedNick === 'string' &&
+    requestedNick === saved
+  );
   if (hasSaved) {
     $('nick').value = saved;
     $('me-nick').value = saved;
   }
   updateMeButtonLabel();
   tab = 'resources';
+  sequence++;
+  drafts.resources = {};
+  drafts.parameters = {};
+  state = stateMatchesSaved ? rawState : null;
   message('');
   render();
-  if (hasSaved && $('nick').onchange) $('nick').onchange();
-  loadTodayPulse();
-  checkNewsAnnouncement();
+  if (hasSaved && !stateMatchesSaved && $('nick').onchange) $('nick').onchange();
+  // Defer non-critical reads so they never block rendering or editing of saved nick fields
+  setTimeout(() => {
+    if (!unlocked) return;
+    loadTodayPulse();
+    checkNewsAnnouncement();
+  }, 0);
 }
 async function bootstrap() {
   const hadToken = Boolean(getToken());
   try {
-    const nicks = await request('forgeWWWStart');
-    unlockApp(nicks);
+    const requestedNick = getSavedNick();
+    const startRes = await request('forgeWWWStart', requestedNick);
+    unlockApp(startRes, requestedNick);
   } catch (error) {
     if (isAuthError(error)) {
       lockApp(hadToken ? 'Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.' : '');
@@ -4532,8 +4563,9 @@ $('pin-form').onsubmit = async event => {
       throw Error((res && res.error) || 'Nieprawidłowy PIN klanu.');
     }
     setToken(res.token);
-    const nicks = await request('forgeWWWStart');
-    unlockApp(nicks);
+    const requestedNick = getSavedNick();
+    const startRes = await request('forgeWWWStart', requestedNick);
+    unlockApp(startRes, requestedNick);
   } catch (error) {
     setToken('');
     $('pin-error').textContent = (error && error.message) || 'Błąd logowania.';

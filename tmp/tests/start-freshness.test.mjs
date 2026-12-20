@@ -1,0 +1,344 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const sourceGs = fs.readFileSync('tmp/forge-web-source.gs', 'utf8');
+const prdGs = fs.readFileSync('outputs/forge-www/ForgeWWW.gs', 'utf8');
+const htmlSrc = fs.readFileSync('outputs/forge-www/DeathKing.html', 'utf8');
+const SHEET_ID = 'TWOJE_ID_ARKUSZA';
+
+function createServerFixture({
+  badHeader = false,
+  maxCols = 31,
+  maxRows = 52,
+  throwListRead = false,
+  throwOpen = false,
+  throwPanelOnce = false,
+  pin = null,
+  initialHammers = 29000,
+} = {}) {
+  const cfg = vm.runInNewContext(sourceGs + '\nPARAMETRY');
+  const headers = Array(31).fill('');
+  headers[0] = badHeader ? 'BAD_HEADER' : 'Nick';
+  cfg.pola.forEach(p => { headers[p.kolumna - 1] = p.naglowek; });
+
+  const row = Array(31).fill('');
+  row[0] = 'TEST01';
+  row[1] = 35; row[2] = initialHammers; row[3] = 10;
+  row[5] = 70; row[6] = 14000; row[7] = 15; row[8] = 300;
+  row[11] = 50; row[12] = 45000; row[13] = 12;
+  row[16] = 36; row[17] = 12000; row[18] = 10; row[19] = 10; row[20] = 100;
+  row[23] = 1000; row[24] = 50;
+  row[26] = 20; row[27] = 20; row[28] = 20;
+  row[30] = new Date('2026-12-19T00:00:00Z');
+
+  const rows = [row, ...Array.from({ length: 49 }, (_, i) => {
+    const r = Array(31).fill('');
+    r[0] = `TEST${String(i + 2).padStart(2, '0')}`;
+    r[2] = 10000;
+    return r;
+  })];
+
+  const histRows = [
+    ['2026-12-18 09:00:00', '2026-12-18', 'TEST01', 'Młotki', 25000, 27000, 2000, 's1', 'WWW'],
+    ['2026-12-19 09:00:00', '2026-12-19', 'TEST01', 'Młotki', 27000, 29000, 2000, 's2', 'WWW'],
+    ['2026-12-20 08:00:00', '2026-12-20', 'TEST01', 'Skorupki', 13500, 14000, 500, 's2b', 'WWW'],
+    ['2026-12-19 09:00:00', '2026-12-19', 'TEST01', 'Potwierdzenie całego stanu', '', '2026-12-19', '', 's2', 'WWW'],
+  ];
+
+  const rangeCalls = [];
+  let histReads = 0;
+  let panelCalls = 0;
+
+  const baza = {
+    getMaxColumns: () => maxCols,
+    getMaxRows: () => maxRows,
+    getSheetId: () => 648146192,
+    getRange: (r, c, h, w) => {
+      rangeCalls.push({ r, c, h, w });
+      if (throwListRead) throw new Error('Simulated list read failure');
+      return {
+        getValues: () => {
+          if (r === 2 && h === 51 && w === 31) return [headers.slice(), ...rows.map(x => x.slice())];
+          if (r === 2 && h === 1) return [headers.slice(0, w)];
+          if (r === 3 && h === 50 && w === 1) return rows.map(x => [x[0]]);
+          if (r >= 3 && h === 1) return [rows[r - 3].slice(0, w)];
+          throw new Error(`Unexpected range ${r},${c},${h},${w}`);
+        },
+        getFormulas: () => [Array(w).fill('')],
+      };
+    },
+  };
+
+  const hist = {
+    getSheetId: () => 800101,
+    getLastRow: () => 1 + histRows.length,
+    getRange: (r, c, h, w) => {
+      histReads++;
+      return { getValues: () => histRows.slice(r - 2, r - 2 + h).map(x => x.slice(c - 1, c - 1 + w)) };
+    },
+  };
+
+  const panel = {
+    getRange: range => {
+      panelCalls++;
+      if (throwPanelOnce && panelCalls === 1) throw new Error('Simulated Panel lidera failure');
+      if (range === 'G5') return { getValue: () => 'Potwierdzono w tygodniu: 10/50' };
+      if (range === 'J60:J109') return { getValues: () => Array.from({ length: 50 }, (_, i) => [i === 0]) };
+      if (range === 'J8:U57') return { getValues: () => Array.from({ length: 50 }, (_, i) => i === 0 ? [row[2] * 10, 1000, 1000, 1000, 1000, 1, 1, 1, 1, 1, row[2] * 10 + 4000, 1] : ['', '', '', '', '', '', '', '', '', '', '', '']) };
+      if (range === 'D5:G15') return { getValues: () => [[50, '', '', 'Potwierdzono w tygodniu: 10/50'], ['', '', '', ''], ['', '', '', ''], [1000, 500000, 0.2, ''], [1000, 500000, 0.2, ''], [1000, 500000, 0.2, ''], [10, '', '', ''], [1000, '', '', ''], [100, 500000, 0.2, ''], [100, 10000, 0.2, ''], [5, '', '', '']] };
+      throw new Error('Unexpected panel range: ' + range);
+    },
+  };
+
+  const errSheet = { getSheetId: () => 800107 };
+  const ss = {
+    getId: () => SHEET_ID,
+    getSpreadsheetTimeZone: () => 'Europe/Warsaw',
+    getSheetById: id => (id === 648146192 ? baza : id === 800101 ? hist : errSheet),
+    getSheetByName: n => (n === 'Panel lidera' ? panel : n === 'Błędne aktualizacje' ? errSheet : null),
+  };
+
+  const props = new Map();
+  if (pin !== null) props.set('FORGE_WWW_PIN', pin);
+  const fixedDate = new Date('2026-12-20T12:00:00Z');
+  const FakeDate = class extends Date {
+    constructor(...args) {
+      if (args.length === 0) super(fixedDate.getTime());
+      else super(...args);
+    }
+    static now() { return fixedDate.getTime(); }
+  };
+
+  const ctx = vm.createContext({
+    console,
+    Date: FakeDate,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) },
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => { if (throwOpen) throw new Error('Simulated sheet open failure'); return ss; },
+      openById: () => { if (throwOpen) throw new Error('Simulated sheet open failure'); return ss; },
+      flush() {},
+    },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    Utilities: {
+      DigestAlgorithm: { SHA_256: 'sha256' },
+      Charset: { UTF_8: 'utf8' },
+      computeDigest: (_a, s) => crypto.createHash('sha256').update(s, 'utf8').digest(),
+      base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
+      formatDate: (d, _tz, fmt) => {
+        const iso = d.toISOString();
+        if (fmt === 'yyyy-MM-dd') return iso.slice(0, 10);
+        if (fmt === 'yyyy-MM-dd HH:mm') return iso.slice(0, 16).replace('T', ' ');
+        return '2026-12-20 12:00:00';
+      },
+      getUuid: () => 'fixture-uuid',
+    },
+    Sheets: {
+      Spreadsheets: {
+        batchUpdate: b => {
+          for (const req of b.requests) {
+            if (req.updateCells && req.updateCells.start.sheetId === 648146192) {
+              const u = req.updateCells.rows[0].values[0].userEnteredValue;
+              const colIdx = req.updateCells.start.columnIndex;
+              row[colIdx] = u.numberValue !== undefined ? u.numberValue : (u.stringValue ?? '');
+            }
+            if (req.appendCells && req.appendCells.sheetId === 800101) {
+              for (const rowObj of req.appendCells.rows) {
+                histRows.push(rowObj.values.map(c => c.userEnteredValue?.numberValue ?? c.userEnteredValue?.stringValue ?? c.userEnteredValue?.boolValue ?? ''));
+              }
+            }
+          }
+        },
+      },
+    },
+  });
+  vm.runInContext(sourceGs + '\n' + prdGs, ctx);
+  return { ctx, rangeCalls, getHistReads: () => histReads };
+}
+
+function createClientFixture({ token = 'tok-1', savedNick = 'TEST_A' } = {}) {
+  const script = htmlSrc.replace(/\r\n/g, '\n').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const ids = [...htmlSrc.matchAll(/\bid="([^"]+)"/g)].map(x => x[1]);
+  const makeEl = (tag = 'div', id = '') => {
+    const classSet = new Set();
+    const attrs = new Map();
+    let _text = '';
+    const el = {
+      tagName: tag.toUpperCase(), id,
+      hidden: ['confirm-modal', 'news-modal', 'effect-modal', 'pin-gate', 'clan-view', 'rankings-view', 'me-view'].includes(id),
+      disabled: false, checked: false, value: '', type: '', dataset: {},
+      options: (id === 'nick' || id === 'me-nick') ? [{ text: '—', value: '' }] : [],
+      children: [],
+      style: { setProperty() {}, getPropertyValue: () => '' },
+      classList: {
+        add: (...n) => n.forEach(x => classSet.add(x)),
+        remove: (...n) => n.forEach(x => classSet.delete(x)),
+        toggle: (n, f) => (f === undefined ? (classSet.has(n) ? (classSet.delete(n), false) : (classSet.add(n), true)) : (f ? classSet.add(n) : classSet.delete(n), Boolean(f))),
+        contains: n => classSet.has(n),
+      },
+      get textContent() { return _text; },
+      set textContent(v) { el.children.length = 0; _text = v == null ? '' : String(v); },
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: k => attrs.has(k) ? attrs.get(k) : null,
+      removeAttribute: k => attrs.delete(k),
+      append: (...nodes) => { for (const n of nodes) el.children.push(n); },
+      replaceChildren: (...nodes) => { el.children.length = 0; el.append(...nodes); },
+      add: opt => el.options.push(opt),
+      querySelectorAll: () => [],
+      addEventListener() {}, focus() {}, select() {},
+      onclick: null, onchange: null, onsubmit: null,
+    };
+    Object.defineProperty(el, 'length', { get: () => el.options.length, set: n => { el.options.length = n; } });
+    return el;
+  };
+  const elements = new Map(ids.map(id => [id, makeEl('div', id)]));
+  const storage = new Map();
+  if (token) storage.set('forge-dkg-token', token);
+  if (savedNick) storage.set('forge-dkg-nick', savedNick);
+  const calls = { forgeWWWLoguj: [], forgeWWWStart: [], forgeWWWStan: [], forgeWWWPuls: [], forgeWWWKomunikat: [], forgeWWWZapis: [], forgeWWWKlan: [], forgeWWWTrendy: [], forgeWWWJa: [] };
+  const makeRunner = (ok, fail) => {
+    const r = { withSuccessHandler: fn => makeRunner(fn, fail), withFailureHandler: fn => makeRunner(ok, fn) };
+    for (const k of Object.keys(calls)) {
+      r[k] = (...args) => new Promise((res, rej) => calls[k].push({ args, resolve: res, reject: rej })).then(ok, fail);
+    }
+    return r;
+  };
+  const sandbox = {
+    console, Date, Math, Number, String, Boolean, Array, Object, Set, Map, JSON, Error, RegExp, Promise,
+    Option: function(t, v) { this.text = t; this.value = v; },
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+    document: {
+      body: makeEl('body', 'body'),
+      getElementById: id => elements.get(id) || null,
+      createElement: tag => makeEl(tag),
+      createElementNS: (_ns, tag) => makeEl(tag),
+      createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
+      addEventListener() {},
+    },
+    google: { script: { run: makeRunner(() => {}, () => {}) } },
+    setTimeout: () => 1,
+    clearTimeout() {},
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(script, sandbox);
+  const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+  return { calls, storage, flush, $: id => elements.get(id) };
+}
+
+const clone = x => JSON.parse(JSON.stringify(x));
+
+export async function run() {
+  // P1: Optional state failure in forgeWWWStart falls back to state:null, while real errors still throw
+  {
+    const badHdr = createServerFixture({ badHeader: true });
+    const res = clone(badHdr.ctx.forgeWWWStart('', 'TEST01'));
+    assert.equal(res.nicks.length, 50);
+    assert.equal(res.state, null);
+    assert.throws(() => badHdr.ctx.forgeWWWStan('TEST01', ''), /Sprawdź układ zakładki Zasoby graczy/);
+
+    const trunc = createServerFixture({ maxCols: 10 });
+    const tRes = clone(trunc.ctx.forgeWWWStart('', 'TEST01'));
+    assert.equal(tRes.nicks.length, 50);
+    assert.equal(tRes.state, null);
+    assert.deepEqual(trunc.rangeCalls[0], { r: 3, c: 1, h: 50, w: 1 });
+
+    const ok = createServerFixture();
+    const oRes = clone(ok.ctx.forgeWWWStart('', 'TEST01'));
+    assert.equal(ok.rangeCalls.length, 1);
+    assert.deepEqual(oRes.state, clone(ok.ctx.forgeWWWStan('TEST01', '')));
+
+    assert.throws(() => createServerFixture({ throwListRead: true }).ctx.forgeWWWStart('', 'TEST01'), /Simulated list read failure/);
+    assert.throws(() => createServerFixture({ throwOpen: true }).ctx.forgeWWWStart('', 'TEST01'), /Simulated sheet open failure/);
+    assert.throws(() => createServerFixture({ pin: '999999' }).ctx.forgeWWWStart('bad-tok', 'TEST01'), /Wymagany aktualny PIN klanu/);
+  }
+
+  // False-badge/record fix + single history scan (1 read) on save
+  {
+    const hFail = createServerFixture({ initialHammers: 45000, throwPanelOnce: true });
+    const base = clone(hFail.ctx.forgeWWWStan('TEST01', '').current);
+    const saved = clone(hFail.ctx.forgeWWWZapis({ nick: 'TEST01', section: 'resources', fields: { 3: '46000' }, baseline: base, confirm: false, token: '' }));
+    assert.equal(saved.current[3], 46000);
+    assert.deepEqual(saved.effect.newBadges, []);
+    assert.equal(saved.effect.isNewStreakRecord, false);
+    assert.equal(hFail.getHistReads(), 1);
+
+    const hReal = createServerFixture({ initialHammers: 29000 });
+    const base2 = clone(hReal.ctx.forgeWWWStan('TEST01', '').current);
+    const saved2 = clone(hReal.ctx.forgeWWWZapis({ nick: 'TEST01', section: 'resources', fields: { 3: '31000' }, baseline: base2, confirm: false, token: '' }));
+    assert.ok(saved2.effect.newBadges.some(b => b.id === 'vault_hammers'));
+    assert.equal(hReal.getHistReads(), 1);
+  }
+
+  // P0: Two-tab nick preference race (bootstrap + post-PIN) & stable single-RPC path
+  const STATE_A = { current: { 3: 11111 }, confirmedAt: '2026-12-19' };
+  const STATE_B = { current: { 3: 99999 }, confirmedAt: '2026-12-20' };
+
+  // Stable A
+  {
+    const c = createClientFixture({ savedNick: 'TEST_A' });
+    c.calls.forgeWWWStart[0].resolve({ nicks: ['TEST_A', 'TEST_B'], state: STATE_A });
+    await c.flush();
+    assert.equal(c.$('nick').value, 'TEST_A');
+    assert.equal(c.calls.forgeWWWStan.length, 0);
+    assert.equal(c.$('submit').disabled, false);
+  }
+
+  // Race A -> B during bootstrap()
+  {
+    const c = createClientFixture({ savedNick: 'TEST_A' });
+    c.storage.set('forge-dkg-nick', 'TEST_B');
+    c.calls.forgeWWWStart[0].resolve({ nicks: ['TEST_A', 'TEST_B'], state: STATE_A });
+    await c.flush();
+    assert.equal(c.$('nick').value, 'TEST_B');
+    assert.equal(c.$('submit').disabled, true);
+    assert.equal(c.calls.forgeWWWStan.length, 1);
+    assert.deepEqual(c.calls.forgeWWWStan[0].args, ['TEST_B', 'tok-1']);
+  }
+
+  // Race A -> B during post-PIN start
+  {
+    const c = createClientFixture({ token: '', savedNick: 'TEST_A' });
+    c.calls.forgeWWWStart[0].reject(new Error('Wymagany aktualny PIN klanu.'));
+    await c.flush();
+    c.$('pin-input').value = '999999';
+    c.$('pin-form').onsubmit({ preventDefault() {} });
+    c.calls.forgeWWWLoguj[0].resolve({ ok: true, token: 'tok-2' });
+    await c.flush();
+    c.storage.set('forge-dkg-nick', 'TEST_B');
+    c.calls.forgeWWWStart[1].resolve({ nicks: ['TEST_A', 'TEST_B'], state: STATE_A });
+    await c.flush();
+    assert.equal(c.$('nick').value, 'TEST_B');
+    assert.equal(c.$('submit').disabled, true);
+    assert.deepEqual(c.calls.forgeWWWStan[0].args, ['TEST_B', 'tok-2']);
+    c.calls.forgeWWWStan[0].resolve(STATE_B);
+    await c.flush();
+    assert.equal(c.$('submit').disabled, false);
+  }
+
+  // Cleared preference A -> ""
+  {
+    const c = createClientFixture({ savedNick: 'TEST_A' });
+    c.storage.delete('forge-dkg-nick');
+    c.calls.forgeWWWStart[0].resolve({ nicks: ['TEST_A', 'TEST_B'], state: STATE_A });
+    await c.flush();
+    assert.equal(c.$('nick').value, '');
+    assert.equal(c.$('submit').disabled, true);
+    assert.equal(c.calls.forgeWWWStan.length, 0);
+  }
+
+  // Legacy array fallback & invalid state fallback
+  {
+    const c1 = createClientFixture({ savedNick: 'TEST_A' });
+    c1.calls.forgeWWWStart[0].resolve(['TEST_A', 'TEST_B']);
+    await c1.flush();
+    assert.equal(c1.calls.forgeWWWStan.length, 1);
+
+    const c2 = createClientFixture({ savedNick: 'TEST_A' });
+    c2.calls.forgeWWWStart[0].resolve({ nicks: ['TEST_A', 'TEST_B'], state: { confirmedAt: '2026-12-19' } });
+    await c2.flush();
+    assert.equal(c2.$('submit').disabled, true);
+    assert.equal(c2.calls.forgeWWWStan.length, 1);
+  }
+}
