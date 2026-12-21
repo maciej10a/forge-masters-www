@@ -1,0 +1,1893 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DeathKing · Panel Lidera</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #2f3445;
+  --panel: #3c4257;
+  --card: #f3efe6;
+  --ink: #24262e;
+  --muted: #626675;
+  --line: #1e2130;
+  --blue: #1f9bf0;
+  --gold: #f5b82e;
+  --green: #47c46a;
+  --green-dark: #21883f;
+  --red: #e2474b;
+  --orange: #e68a2e;
+  --discord: #5865f2;
+  --discord-dark: #434fd1;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+}
+header {
+  background: var(--panel);
+  color: #fff;
+  padding: 8px 10px 8px;
+  border-bottom: 3px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.head-inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+header h1 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: .1px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.env-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #3d2c08;
+  color: #ffd966;
+  border: 1.5px solid #f5b82e;
+  white-space: nowrap;
+}
+.env-badge.prd {
+  background: #143622;
+  color: #95f2ab;
+  border-color: #47c46a;
+}
+.logout-btn {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid #6b728e;
+  border-radius: 9px;
+  background: #272c3c;
+  color: #e4e7f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.logout-btn:hover { background: #32384c; }
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.tabs button {
+  min-height: 40px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 6px;
+  font: 700 13.5px/1.15 inherit;
+  background: #535a73;
+  color: #fff;
+  cursor: pointer;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+@media (max-width: 440px) {
+  .tabs button { font-size: 12px; padding: 6px 4px; }
+}
+@media (min-width: 640px) {
+  header { padding: 10px 14px 9px; }
+  header h1 { font-size: 19px; }
+  .logout-btn { width: 32px; min-width: 32px; height: 32px; }
+  .tabs button { min-height: 42px; font-size: 14px; }
+}
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+button:disabled { opacity: .58; cursor: default; }
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 12px 42px;
+}
+[hidden] { display: none !important; }
+
+/* Bramka PIN */
+.pin-wrap {
+  max-width: 460px;
+  margin: 28px auto;
+  padding: 0 12px;
+}
+.pin-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-left: 10px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+}
+.pin-card h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.pin-hint {
+  margin: 0 0 13px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.pin-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pin-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.pin-toggle {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.pin-submit {
+  width: 100%;
+  min-height: 48px;
+  font: 800 16px/1.2 inherit;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  background: var(--green);
+  color: #102415;
+  cursor: pointer;
+}
+.pin-err {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #a61c20;
+  overflow-wrap: anywhere;
+}
+.pin-err:empty { display: none; }
+
+/* Toolbar i stany */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  color: #d5d8e4;
+  font-size: 13px;
+}
+.btn-sec {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: #535a73;
+  color: #fff;
+  font: 700 13px/1.1 inherit;
+  cursor: pointer;
+}
+.btn-discord {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: var(--discord);
+  color: #fff;
+  font: 750 13px/1.15 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-discord:hover { background: var(--discord-dark); }
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.btn-discord.btn-important {
+  background: #c9343a;
+  color: #fff;
+}
+.btn-discord.btn-important:hover {
+  background: #a5242a;
+}
+.loading {
+  padding: 28px 14px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+}
+.err-box {
+  background: #fde8e8;
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--red);
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.err-box strong {
+  display: block;
+  color: #8f1d20;
+  margin-bottom: 4px;
+}
+.err-box p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #4a2022;
+}
+
+/* KPI i karty */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (min-width: 660px) {
+  .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.kpi {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-top: 5px solid var(--blue);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+.kpi.ok { border-top-color: var(--green); }
+.kpi.warn { border-top-color: var(--gold); }
+.kpi.orange { border-top-color: var(--orange); }
+.kpi.red { border-top-color: var(--red); }
+.kpi .n {
+  font-size: 21px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .l {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+}
+.card.border-ok { border-left: 9px solid var(--green); }
+.card.border-warn { border-left: 9px solid var(--gold); }
+.card.border-orange { border-left: 9px solid var(--orange); }
+.card.border-red { border-left: 9px solid var(--red); }
+.card.border-gold { border-left: 9px solid var(--gold); }
+.card.border-blue { border-left: 9px solid var(--blue); }
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.card-head h2, .card-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 850;
+}
+.card-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border: 1.5px solid #c6cad8;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.chip .meta {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.chip.late { border-color: #d69412; background: #fff8e6; }
+.chip.very-late { border-color: #e68a2e; background: #fff1e3; }
+.chip.critical { border-color: #e2474b; background: #fdecec; color: #7a1417; }
+.chip .noping {
+  font-size: 10px;
+  font-weight: 800;
+  background: #eceef4;
+  color: #525768;
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+.empty-note {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  margin: 4px 0 0;
+}
+
+/* Punkty i zasoby */
+.big-total {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 2px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.pgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 440px) {
+  .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 660px) {
+  .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pm {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.pm .cat {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #24262e;
+}
+.pm .pts {
+  font-size: 18px;
+  font-weight: 850;
+  margin: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.pm .sub {
+  font-size: 11.5px;
+  color: #3a3d48;
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 580px) {
+  .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.sm {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--fc);
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+.sm .n {
+  font-size: 18px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.sm .l {
+  font-size: 11.5px;
+  color: #24262e;
+  font-weight: 700;
+}
+.sm .all {
+  font-size: 11px;
+  color: #4d5160;
+  margin-top: 2px;
+}
+
+/* Trendy klanu (z DeathKing.html) */
+.me-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.me-chart-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sumy-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.me-svg-wrap {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 6px 4px;
+  overflow: hidden;
+}
+#trends-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#trends-cat-select, #trends-growth-select, #trends-pct-select, #trends-drop-select {
+  min-height: 40px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  max-width: 100%;
+}
+.me-hist-wrap {
+  margin-top: 10px;
+  max-height: 260px;
+  overflow: auto;
+  border: 1.5px solid #c9ccda;
+  border-radius: 10px;
+  background: #fff;
+}
+.me-hist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.me-hist th, .me-hist td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #ececf2;
+  text-align: right;
+  white-space: nowrap;
+}
+.me-hist th {
+  position: sticky;
+  top: 0;
+  background: #e9e7f2;
+  z-index: 1;
+}
+.me-hist th:first-child, .me-hist td:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.tr-res-line {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.delta-up { color: var(--green-dark); font-weight: 750; }
+.delta-down { color: var(--red); font-weight: 750; }
+.leader-foot {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 620px) {
+  .tr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tr-ov {
+  background: var(--ft);
+  border: 2px solid var(--line);
+  border-left: 7px solid var(--fc);
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+.tr-ov .o-lbl { font-size: 11.5px; font-weight: 800; color: #24262e; }
+.tr-ov .o-avg { font-size: 17px; font-weight: 850; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+.tr-ov .o-sub { font-size: 11px; color: #464a57; line-height: 1.3; }
+.rk-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px 2px;
+}
+.rk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid rgba(30, 33, 48, .12);
+}
+.rk-row:last-child { border-bottom: 0; }
+.rk-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rk-rank { min-width: 24px; text-align: center; font-weight: 850; font-size: 14px; }
+.rk-nick { font-weight: 750; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.rk-share {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #363946;
+  border: 1px solid rgba(30, 33, 48, .22);
+}
+.rk-val { font-weight: 850; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rk-empty { padding: 10px 4px; font-size: 13px; color: var(--muted); font-style: italic; }
+
+/* Modal Discord */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 20, 32, 0.74);
+}
+.modal-card {
+  width: min(540px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-left: 10px solid var(--discord);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .44);
+}
+.modal-card h2 {
+  margin: 0 0 6px;
+  font-size: 17.5px;
+  font-weight: 850;
+}
+.modal-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.dc-preview-wrap {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #313338;
+  color: #dbdee1;
+  font-size: 13px;
+  line-height: 1.42;
+  overflow-y: auto;
+  max-height: 48vh;
+}
+.dc-pings {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: #c9cdfb;
+  background: rgba(88, 101, 242, 0.22);
+  border-radius: 6px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.dc-embed {
+  background: #2b2d31;
+  border-left: 4px solid #f5b82e;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.dc-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 5px;
+}
+.dc-desc {
+  font-size: 13px;
+  color: #dbdee1;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.dc-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 460px) {
+  .dc-fields.has-inline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dc-field {
+  min-width: 0;
+}
+.dc-field.full {
+  grid-column: 1 / -1;
+}
+.dc-field-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.dc-field-val {
+  font-size: 12.5px;
+  color: #dbdee1;
+  overflow-wrap: anywhere;
+}
+.dc-code {
+  background: #1e1f22;
+  border: 1px solid #3f4147;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: #f2f3f5;
+}
+.dc-link {
+  color: #00a8fc;
+  font-weight: 700;
+}
+.dc-footer {
+  margin-top: 9px;
+  font-size: 11px;
+  color: #949ba4;
+}
+.modal-status {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.modal-status:empty { display: none; }
+.modal-status.ok { color: var(--green-dark); }
+.modal-status.err { color: #a61c20; }
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .modal-actions { grid-template-columns: 1fr; }
+}
+.modal-actions button {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font: 800 14.5px/1.2 inherit;
+  cursor: pointer;
+}
+.btn-cancel {
+  background: #535a73;
+  color: #fff;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="head-top">
+      <h1>DeathKing · Panel Lidera</h1>
+      <div class="head-actions">
+        <span id="env-badge" class="env-badge" hidden>TRYB TEST</span>
+        <button type="button" id="logout" class="logout-btn" title="Wyloguj" aria-label="Wyloguj" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav id="main-tabs" class="tabs" role="tablist" aria-label="Widoki panelu lidera" hidden>
+      <button type="button" id="tab-activity" role="tab" aria-pressed="true">📋 Aktywność</button>
+      <button type="button" id="tab-summary" role="tab" aria-pressed="false">💎 Punkty i zasoby</button>
+      <button type="button" id="tab-trends" role="tab" aria-pressed="false">📈 Trendy klanu</button>
+    </nav>
+  </div>
+</header>
+
+<section id="pin-gate" class="pin-wrap">
+  <form id="pin-form" class="pin-card">
+    <h2>Panel Lidera · DeathKing [DKG]</h2>
+    <p class="pin-hint">Wpisz PIN lidera, aby otworzyć statystyki aktywności, punkty, zasoby, trendy i wysyłkę powiadomień Discord.</p>
+    <div class="pin-row">
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN lidera">
+      <button type="button" id="pin-toggle" class="pin-toggle" aria-label="Pokaż lub ukryj PIN">👁️</button>
+    </div>
+    <button type="submit" id="pin-submit" class="pin-submit">Odblokuj panel</button>
+    <p id="pin-err" class="pin-err" role="alert"></p>
+  </form>
+</section>
+
+<main id="app-main" hidden>
+  <section id="activity-view">
+    <div class="toolbar">
+      <span id="dash-updated">Ładowanie danych…</span>
+      <button type="button" id="dash-refresh" class="btn-sec">↻ Odśwież</button>
+    </div>
+    <div id="dash-loading" class="loading" hidden>Wczytuję aktywność i podsumowanie klanu…</div>
+    <div id="dash-error" class="err-box" hidden>
+      <strong>Nie udało się wczytać danych lidera</strong>
+      <p id="dash-error-msg"></p>
+      <button type="button" id="dash-retry" class="btn-sec">Spróbuj ponownie</button>
+    </div>
+    <div id="activity-content" hidden>
+      <div id="activity-kpis" class="kpis"></div>
+
+      <article id="card-today" class="card border-ok">
+        <div class="card-head">
+          <div>
+            <h2>✅ Dzisiaj wpisali się</h2>
+            <p class="card-sub" id="today-sub"></p>
+          </div>
+        </div>
+        <div id="today-list" class="player-chips"></div>
+      </article>
+
+      <article id="card-not-today" class="card border-warn">
+        <div class="card-head">
+          <div>
+            <h2>⏳ Dzisiaj NIE wpisali się</h2>
+            <p class="card-sub" id="not-today-sub"></p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="notToday" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" id="btn-not-today-important" class="btn-discord btn-important" data-discord-kind="notToday" data-discord-channel="important" hidden>🚨 Wyślij na #najważniejsze-info</button>
+          </div>
+        </div>
+        <div id="not-today-list" class="player-chips"></div>
+      </article>
+
+      <article id="card-inactive3" class="card border-warn">
+        <div class="card-head">
+          <div>
+            <h2>⏰ Nie wpisali się przez 3+ dni</h2>
+            <p class="card-sub" id="inactive3-sub"></p>
+          </div>
+          <button type="button" class="btn-discord" data-discord-kind="inactive3">💬 Wyślij na Discord</button>
+        </div>
+        <div id="inactive3-list" class="player-chips"></div>
+      </article>
+
+      <article id="card-inactive5" class="card border-orange">
+        <div class="card-head">
+          <div>
+            <h2>⚠️ Nie wpisali się przez 5+ dni</h2>
+            <p class="card-sub" id="inactive5-sub"></p>
+          </div>
+          <button type="button" class="btn-discord" data-discord-kind="inactive5">💬 Wyślij na Discord</button>
+        </div>
+        <div id="inactive5-list" class="player-chips"></div>
+      </article>
+
+      <article id="card-inactive7" class="card border-red">
+        <div class="card-head">
+          <div>
+            <h2>🚨 Nie wpisali się przez 7+ dni</h2>
+            <p class="card-sub" id="inactive7-sub"></p>
+          </div>
+          <button type="button" class="btn-discord" data-discord-kind="inactive7">💬 Wyślij na Discord</button>
+        </div>
+        <div id="inactive7-list" class="player-chips"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="summary-view" hidden>
+    <div class="toolbar">
+      <span id="summary-updated">Dane z Panelu lidera i Zasobów graczy</span>
+      <button type="button" id="summary-refresh" class="btn-sec">↻ Odśwież</button>
+    </div>
+    <div id="summary-content" hidden>
+      <article id="card-points" class="card border-gold">
+        <div class="card-head">
+          <div>
+            <h2>🏆 Potencjał punktowy klanu</h2>
+            <p class="card-sub" id="points-sub"></p>
+          </div>
+          <button type="button" class="btn-discord" data-discord-kind="points">💬 Wyślij na Discord</button>
+        </div>
+        <div id="points-total" class="big-total"></div>
+        <div id="points-grid" class="pgrid"></div>
+      </article>
+
+      <article id="card-resources" class="card border-blue">
+        <div class="card-head">
+          <div>
+            <h2>📦 Liczby zasobów klanu</h2>
+            <p class="card-sub" id="resources-sub"></p>
+          </div>
+          <button type="button" class="btn-discord" data-discord-kind="resources">💬 Wyślij na Discord</button>
+        </div>
+        <div id="resources-grid" class="sgrid"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="trends-view" hidden>
+    <div class="toolbar">
+      <span id="trends-updated">Dane z Trendy zasobów i Historii wpisów</span>
+      <button type="button" id="trends-refresh" class="btn-sec">↻ Odśwież</button>
+    </div>
+    <div id="trends-loading" class="loading" hidden>Ładowanie trendów i statystyk klanu…</div>
+    <div id="trends-error" class="err-box" hidden>
+      <strong>Nie udało się wczytać trendów klanu</strong>
+      <p id="trends-error-msg"></p>
+      <button type="button" id="trends-retry" class="btn-sec">Spróbuj ponownie</button>
+    </div>
+    <div id="trends-content" hidden>
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>📈 Potencjał punktowy klanu · tydzień po tygodniu</h3>
+            <div class="me-chart-meta" id="trends-chart-meta"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="trends-cat-select" aria-label="Wybierz kategorię potencjału"></select>
+            <button type="button" class="btn-discord" data-discord-kind="trends">💬 Wyślij na Discord</button>
+          </div>
+        </div>
+        <div class="me-svg-wrap">
+          <svg id="trends-chart" viewBox="0 0 640 230" role="img" aria-label="Wykres potencjału punktowego klanu tydzień po tygodniu"></svg>
+        </div>
+        <div class="me-hist-wrap">
+          <table class="me-hist">
+            <thead id="trends-weekly-head">
+              <tr><th>Tydzień</th><th>Potencjał pkt</th><th>Zmiana</th></tr>
+            </thead>
+            <tbody id="trends-weekly-body"></tbody>
+          </table>
+        </div>
+        <p class="leader-foot" id="trends-weekly-note"></p>
+      </article>
+      <article class="card">
+        <h3>📊 Przekrój klanu — poziomy i bonusy Tech</h3>
+        <p class="sumy-note">Średnia, mediana i maksimum wśród aktywnych wpisów w bazie klanu.</p>
+        <div class="tr-grid" id="trends-overview"></div>
+      </article>
+      <article class="card">
+        <div class="me-chart-head">
+          <div>
+            <h3>🚀 Największe przyrosty (ostatnie 7 dni) · Top 5</h3>
+            <div class="sumy-note" style="margin:0">Suma zmian w Historii wpisów z ostatnich 7 dni</div>
+          </div>
+          <select id="trends-growth-select" aria-label="Wybierz zasób przyrostów"></select>
+        </div>
+        <ul class="rk-list" id="trends-growth-list"></ul>
+      </article>
+      <article class="card">
+        <div class="me-chart-head">
+          <div>
+            <h3>📈 Największy progres % (ostatnie 7 dni) · Top 5</h3>
+            <div class="sumy-note" id="trends-pct-note" style="margin:0">Wzrost procentowy w ostatnich 7 dniach</div>
+          </div>
+          <select id="trends-pct-select" aria-label="Wybierz zasób progresu procentowego"></select>
+        </div>
+        <ul class="rk-list" id="trends-pct-list"></ul>
+      </article>
+      <article class="card">
+        <div class="me-chart-head">
+          <div>
+            <h3>📉 Największe spadki (ostatnie 7 dni) · Top 5</h3>
+            <div class="sumy-note" style="margin:0">Suma zmian w Historii wpisów z ostatnich 7 dni</div>
+          </div>
+          <select id="trends-drop-select" aria-label="Wybierz zasób spadków"></select>
+        </div>
+        <ul class="rk-list" id="trends-drop-list"></ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<div id="discord-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="discord-modal-title" hidden>
+  <div class="modal-card">
+    <h2 id="discord-modal-title">Podgląd wiadomości Discord</h2>
+    <div id="discord-modal-meta" class="modal-meta"></div>
+    <div id="discord-modal-preview" class="dc-preview-wrap"></div>
+    <p id="discord-modal-status" class="modal-status" role="status" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button type="button" id="discord-send-btn" class="btn-discord">🚀 Wyślij na Discord</button>
+      <button type="button" id="discord-cancel-btn" class="btn-cancel">Zamknij</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = 'forge-dkg-leader-token';
+const SECTION_HSL = {
+  'Kuźnia': [212, 78],
+  'Zwierzaki': [28, 92],
+  'Umiejętności': [128, 52],
+  'Wierzchowce': [48, 95],
+  'Darowizny': [168, 48],
+  'Technologie': [268, 62],
+  'Łącznie': [45, 92]
+};
+const SECTION_ICON = {
+  'Kuźnia': '🔨',
+  'Zwierzaki': '🐾',
+  'Umiejętności': '📘',
+  'Wierzchowce': '🐎',
+  'Darowizny': '🧪',
+  'Technologie': '⚙️',
+  'Łącznie': '🏆'
+};
+const RESOURCE_LIST = [
+  [3, 'Młotki', 'Kuźnia'],
+  [7, 'Skorupki', 'Zwierzaki'],
+  [9, 'Zwierzaki do połączenia', 'Zwierzaki'],
+  [13, 'Kupony umiejętności', 'Umiejętności'],
+  [18, 'Klucze do wierzchowców', 'Wierzchowce'],
+  [21, 'Wierzchowce do połączenia', 'Wierzchowce'],
+  [24, 'Fiolki', 'Darowizny'],
+  [25, 'Kryształy', 'Darowizny']
+];
+const DISCORD_TITLES = {
+  notToday: 'Przypomnienie: brak dzisiejszego wpisu',
+  inactive3: 'Przypomnienie: brak wpisu 3+ dni',
+  inactive5: 'Przypomnienie: brak wpisu 5+ dni',
+  inactive7: 'Pilne przypomnienie: brak wpisu 7+ dni',
+  points: 'Potencjał punktowy klanu',
+  resources: 'Liczby zasobów klanu',
+  trends: 'Trendy tygodniowe klanu'
+};
+
+const $ = id => document.getElementById(id);
+const remote = typeof google !== 'undefined' && Boolean(google.script && google.script.run);
+const fmtInt = v => new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(Math.round(Number(v) || 0));
+const fmtNum = v => new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 }).format(Number(v) || 0);
+const fmtDelta = v => (v > 0 ? '+' : '') + fmtInt(v);
+const hsl = (section, l) => {
+  const [h, s] = SECTION_HSL[section] || [0, 0];
+  return 'hsl(' + h + ',' + s + '%,' + l + '%)';
+};
+const rankMedal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : String(r);
+const wpisWord = n => n === 1 ? ' wpis' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' wpisy' : ' wpisów');
+const dayWord = n => n === 1 ? 'dzień' : 'dni';
+
+let token = '';
+try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (_) {}
+let activeTab = 'activity';
+let dashData = null;
+let dashLoading = false;
+let dashError = '';
+let trendsData = null;
+let trendsLoading = false;
+let trendsError = '';
+let selectedTrendCat = 'total';
+let selectedGrowthCol = 3;
+let selectedPctCol = 3;
+let selectedDropCol = 3;
+let activeDiscordKind = '';
+let activeDiscordChannel = 'codziennik';
+let discordSending = false;
+
+function isAuthError(err) {
+  const msg = String((err && err.message) || err || '');
+  return /PIN|autoryzacj|sesja wygas/i.test(msg);
+}
+
+function demoDashboard() {
+  return {
+    env: 'TEST',
+    isMondayWar: true,
+    webhookConfigured: true,
+    updatedAt: '2026-12-21 15:40',
+    totalPlayers: 6,
+    today: [
+      { nick: 'Gracz_01', lastTime: '14:15', hasDiscordId: true },
+      { nick: 'Gracz_02', lastTime: '11:02', hasDiscordId: true }
+    ],
+    notToday: [
+      { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true },
+      { nick: 'Gracz_05', daysSince: 6, lastDate: '2026-12-15', hasDiscordId: true },
+      { nick: 'Gracz_04', daysSince: 4, lastDate: '2026-12-17', hasDiscordId: false },
+      { nick: 'Gracz_03', daysSince: 2, lastDate: '2026-12-19', hasDiscordId: true }
+    ],
+    inactive3: [
+      { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true },
+      { nick: 'Gracz_05', daysSince: 6, lastDate: '2026-12-15', hasDiscordId: true },
+      { nick: 'Gracz_04', daysSince: 4, lastDate: '2026-12-17', hasDiscordId: false }
+    ],
+    inactive5: [
+      { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true },
+      { nick: 'Gracz_05', daysSince: 6, lastDate: '2026-12-15', hasDiscordId: true }
+    ],
+    inactive7: [
+      { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true }
+    ],
+    summary: {
+      confirmedWeekText: 'Potwierdzono w tygodniu: 2/6',
+      totalPoints: 12450000,
+      categories: [
+        { section: 'Kuźnia', points: 1200000, top5Share: 0.35, items: [{ label: 'Młotki', value: 180000 }] },
+        { section: 'Umiejętności', points: 2450000, top5Share: 0.42, items: [{ label: 'Kupony', value: 320000 }] },
+        { section: 'Wierzchowce', points: 4800000, top5Share: 0.31, items: [{ label: 'Klucze', value: 125000 }, { label: 'Do połączenia', value: 240 }] },
+        { section: 'Zwierzaki', points: 3995000, top5Share: 0.38, items: [{ label: 'Skorupki', value: 94000 }, { label: 'Do połączenia', value: 1850 }] },
+        { section: 'Darowizny', points: 5000, top5Share: 0.51, items: [{ label: 'Fiolki', value: 1400 }, { label: 'Kryształy', value: 220 }] }
+      ],
+      allClanResources: { 3: 320000, 7: 165000, 9: 3100, 13: 540000, 18: 210000, 21: 420, 24: 2600, 25: 410 }
+    },
+    discordPreview: {
+      notToday: { content: '<@100000000000000006> <@100000000000000005> <@100000000000000003>', embeds: [{ title: '[TEST] ⏳ Dzisiaj jeszcze brak wpisu', color: 0xf5b82e, description: 'DEMO · Dzisiaj wpisało 2/6 graczy.', fields: [{ name: '📋 Brak dzisiejszego wpisu (4 / 6)', value: '`Gracz_06`, `Gracz_05`, `Gracz_04`, `Gracz_03`' }], footer: { text: 'DeathKing · DKG · Dzisiejsze przypomnienie' } }], mentionCount: 3, skippedNoPing: ['Gracz_04'] },
+      inactive3: { content: '<@100000000000000006> <@100000000000000005>', embeds: [{ title: '[TEST] ⏰ Przypomnienie · brak wpisu od 3+ dni', color: 0xf5b82e, description: 'DEMO · Brak wpisu 3+ dni: 3 os.', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 2, skippedNoPing: ['Gracz_04'] },
+      inactive5: { content: '<@100000000000000006> <@100000000000000005>', embeds: [{ title: '[TEST] ⚠️ Przypomnienie · brak wpisu od 5+ dni', color: 0xe68a2e, description: 'DEMO · Brak wpisu 5+ dni: 2 os.', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 2, skippedNoPing: [] },
+      inactive7: { content: '<@100000000000000006>', embeds: [{ title: '[TEST] 🚨 Przypomnienie · brak wpisu od 7+ dni', color: 0xe2474b, description: 'DEMO · Brak wpisu 7+ dni: 1 os.', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 1, skippedNoPing: [] },
+      points: { content: '', embeds: [{ title: '[TEST] 🏆 Potencjał punktowy klanu', color: 0xf5b82e, description: 'DEMO · Potencjał klanu: **12 450 000 pkt**', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 0, skippedNoPing: [] },
+      resources: { content: '', embeds: [{ title: '[TEST] 📦 Skarbiec klanu na dzisiaj', color: 0x1f9bf0, description: 'DEMO · Zasoby klanu', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 0, skippedNoPing: [] }
+    }
+  };
+}
+
+function demoTrends() {
+  return {
+    updatedAt: '2026-12-21 15:40',
+    weeklyNote: 'Dane podglądowe (tryb lokalny).',
+    weekly: [
+      { label: '14.12 · 4 os.', isCurrent: false, total: 11200000, categories: { 'Kuźnia': 1000000 }, resources: { 'Kuźnia': [{ label: 'Młotki', value: 150000 }] } },
+      { label: 'Bieżący · 2 os.', isCurrent: true, total: 12450000, categories: { 'Kuźnia': 1200000 }, resources: { 'Kuźnia': [{ label: 'Młotki', value: 180000 }] } }
+    ],
+    overview: [
+      { label: 'Kuźnia · poziom', section: 'Kuźnia', unit: '', count: 6, avg: 31.5, median: 32, max: 35, maxNick: 'Gracz_01' }
+    ],
+    growthByCol: { 3: [{ rank: 1, nick: 'Gracz_01', gain: 12000, entries: 3 }] },
+    pctGrowthByCol: { 3: [{ rank: 1, nick: 'Gracz_01', pct: 18.5, gain: 12000, baseVal: 65000, entries: 3 }] },
+    pctMinBaseByCol: { 3: 3000 },
+    dropByCol: { 3: [] },
+    discordPreview: {
+      trends: { content: '', embeds: [{ title: '[TEST] 📈 Trendy tygodniowe klanu', color: 0x1f9bf0, description: 'DEMO · 12 450 000 pkt (+1 250 000 pkt)', fields: [], footer: { text: 'DeathKing · DKG' } }], mentionCount: 0, skippedNoPing: [] }
+    }
+  };
+}
+
+function request(fn, ...args) {
+  if (!remote) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (fn === 'leaderWWWLoguj') return resolve({ ok: true, token: 'demo-token', env: 'TEST' });
+        if (fn === 'leaderWWWDashboard') return resolve(demoDashboard());
+        if (fn === 'leaderWWWTrendy') return resolve(demoTrends());
+        if (fn === 'leaderWWWSendDiscord') return resolve({ ok: true, sentChunks: 1, mentionCount: 0, channel: args[1] || 'codziennik' });
+        reject(new Error('Nieznana funkcja: ' + fn));
+      }, 150);
+    });
+  }
+  return new Promise((resolve, reject) => {
+    const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    if (fn === 'leaderWWWLoguj') runner.leaderWWWLoguj(args[0]);
+    else if (fn === 'leaderWWWDashboard') runner.leaderWWWDashboard(token);
+    else if (fn === 'leaderWWWTrendy') runner.leaderWWWTrendy(token);
+    else if (fn === 'leaderWWWSendDiscord') runner.leaderWWWSendDiscord(token, args[0], args[1] || 'codziennik');
+    else reject(new Error('Nieznana funkcja: ' + fn));
+  });
+}
+
+function lockApp(message) {
+  token = '';
+  try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+  dashData = null;
+  trendsData = null;
+  $('app-main').hidden = true;
+  $('main-tabs').hidden = true;
+  $('logout').hidden = true;
+  $('env-badge').hidden = true;
+  $('pin-gate').hidden = false;
+  $('pin-err').textContent = message || '';
+  $('pin-input').value = '';
+}
+
+function unlockApp(env) {
+  $('pin-gate').hidden = true;
+  $('app-main').hidden = false;
+  $('main-tabs').hidden = false;
+  $('logout').hidden = false;
+  updateEnvBadge(env);
+  setTab(activeTab);
+  loadDashboard(true);
+}
+
+function updateEnvBadge(env) {
+  const badge = $('env-badge');
+  const label = String(env || 'TEST').toUpperCase();
+  badge.textContent = label === 'PRD' ? 'PRD' : 'TRYB TEST';
+  badge.className = 'env-badge' + (label === 'PRD' ? ' prd' : '');
+  badge.hidden = false;
+}
+
+function setTab(next) {
+  activeTab = next;
+  $('tab-activity').setAttribute('aria-pressed', String(next === 'activity'));
+  $('tab-summary').setAttribute('aria-pressed', String(next === 'summary'));
+  $('tab-trends').setAttribute('aria-pressed', String(next === 'trends'));
+  $('activity-view').hidden = next !== 'activity';
+  $('summary-view').hidden = next !== 'summary';
+  $('trends-view').hidden = next !== 'trends';
+  if (next === 'trends' && !trendsData && !trendsLoading) loadTrends(false);
+}
+
+function renderPlayerChips(container, list, mode) {
+  container.replaceChildren();
+  if (!list || !list.length) {
+    const p = document.createElement('p');
+    p.className = 'empty-note';
+    p.textContent = mode === 'today' ? 'Nikt jeszcze dzisiaj nie wpisał danych.' : 'Brak graczy w tej grupie — świetna robota!';
+    container.append(p);
+    return;
+  }
+  list.forEach(item => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    if (mode === 'inactive3') chip.classList.add('late');
+    else if (mode === 'inactive5') chip.classList.add('very-late');
+    else if (mode === 'inactive7') chip.classList.add('critical');
+
+    const name = document.createElement('span');
+    name.textContent = item.nick;
+    chip.append(name);
+
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    if (mode === 'today') {
+      meta.textContent = item.lastTime || '';
+    } else {
+      meta.textContent = typeof item.daysSince === 'number' ? (item.daysSince + ' ' + dayWord(item.daysSince)) : 'brak wpisu';
+    }
+    if (meta.textContent) chip.append(meta);
+
+    if (mode !== 'today' && !item.hasDiscordId) {
+      const np = document.createElement('span');
+      np.className = 'noping';
+      np.textContent = 'bez DC ID';
+      chip.append(np);
+    }
+    container.append(chip);
+  });
+}
+
+function renderDashboard() {
+  const hasData = Boolean(dashData);
+  $('dash-loading').hidden = !dashLoading || hasData;
+  $('dash-error').hidden = !dashError || dashLoading;
+  $('dash-error-msg').textContent = dashError;
+  $('dash-refresh').disabled = dashLoading;
+  $('summary-refresh').disabled = dashLoading;
+  $('activity-content').hidden = !hasData;
+  $('summary-content').hidden = !hasData;
+  if (!hasData) return;
+
+  updateEnvBadge(dashData.env);
+  const stamp = 'Odczyt: ' + (dashData.updatedAt || '—') + (dashLoading ? ' · odświeżam…' : '');
+  $('dash-updated').textContent = stamp;
+  $('summary-updated').textContent = stamp;
+
+  const total = dashData.totalPlayers || 0;
+  const todayList = dashData.today || [];
+  const notTodayList = dashData.notToday || [];
+  const i3 = dashData.inactive3 || [];
+  const i5 = dashData.inactive5 || [];
+  const i7 = dashData.inactive7 || [];
+
+  const kpis = $('activity-kpis');
+  kpis.replaceChildren();
+  [
+    ['ok', todayList.length + '/' + total, 'Dzisiaj'],
+    ['warn', String(notTodayList.length), 'Brak dziś'],
+    ['warn', String(i3.length), '3+ dni bez wpisu'],
+    ['orange', String(i5.length), '5+ dni bez wpisu'],
+    ['red', String(i7.length), '7+ dni bez wpisu']
+  ].forEach(([cls, num, lbl]) => {
+    const box = document.createElement('div');
+    box.className = 'kpi ' + cls;
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = num;
+    const l = document.createElement('div');
+    l.className = 'l';
+    l.textContent = lbl;
+    box.append(n, l);
+    kpis.append(box);
+  });
+
+  $('today-sub').textContent = todayList.length + ' z ' + total + ' graczy uzupełniło dziś dane.';
+  $('not-today-sub').textContent = notTodayList.length + ' z ' + total + ' graczy nie wpisało jeszcze dziś danych.';
+  $('inactive3-sub').textContent = i3.length + ' graczy nie wpisało się od co najmniej 3 dni (łącznie z 5+ i 7+).';
+  $('inactive5-sub').textContent = i5.length + ' graczy nie wpisało się od co najmniej 5 dni (łącznie z 7+).';
+  $('inactive7-sub').textContent = i7.length + ' graczy nie wpisało się od co najmniej 7 dni.';
+
+  renderPlayerChips($('today-list'), todayList, 'today');
+  renderPlayerChips($('not-today-list'), notTodayList, 'inactive3');
+  $('btn-not-today-important').hidden = !dashData.isMondayWar;
+  renderPlayerChips($('inactive3-list'), i3, 'inactive3');
+  renderPlayerChips($('inactive5-list'), i5, 'inactive5');
+  renderPlayerChips($('inactive7-list'), i7, 'inactive7');
+
+  // Punkty i zasoby
+  const sum = dashData.summary || {};
+  $('points-sub').textContent = sum.confirmedWeekText || 'Bieżący tydzień · Panel lidera';
+  $('points-total').textContent = typeof sum.totalPoints === 'number' ? fmtInt(sum.totalPoints) + ' pkt' : 'Brak danych';
+
+  const pGrid = $('points-grid');
+  pGrid.replaceChildren();
+  const confirmedByLabel = {};
+  (sum.categories || []).forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'pm';
+    card.style.setProperty('--fc', hsl(cat.section, 68));
+    card.style.setProperty('--ft', hsl(cat.section, 96));
+    const title = document.createElement('div');
+    title.className = 'cat';
+    title.textContent = (SECTION_ICON[cat.section] || '') + ' ' + cat.section;
+    const pts = document.createElement('div');
+    pts.className = 'pts';
+    pts.textContent = typeof cat.points === 'number' ? fmtInt(cat.points) + ' pkt' : '—';
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = typeof cat.top5Share === 'number'
+      ? ('Udział Top 5: ' + Math.round(cat.top5Share * 100) + '%')
+      : 'Brak udziału Top 5';
+    card.append(title, pts, sub);
+    pGrid.append(card);
+    (cat.items || []).forEach(it => {
+      confirmedByLabel[cat.section + ':' + it.label] = it.value;
+    });
+  });
+
+  $('resources-sub').textContent = 'Potwierdzone w tygodniu (Panel lidera) · poniżej cały klan (' + total + ' os.)';
+  const rGrid = $('resources-grid');
+  rGrid.replaceChildren();
+  const allClan = sum.allClanResources || {};
+  const labelMap = {
+    3: 'Kuźnia:Młotki',
+    7: 'Zwierzaki:Skorupki',
+    9: 'Zwierzaki:Do połączenia',
+    13: 'Umiejętności:Kupony',
+    18: 'Wierzchowce:Klucze',
+    21: 'Wierzchowce:Do połączenia',
+    24: 'Darowizny:Fiolki',
+    25: 'Darowizny:Kryształy'
+  };
+  RESOURCE_LIST.forEach(([col, label, sec]) => {
+    const box = document.createElement('div');
+    box.className = 'sm';
+    box.style.setProperty('--fc', hsl(sec, 68));
+    box.style.setProperty('--ft', hsl(sec, 96));
+    const confVal = confirmedByLabel[labelMap[col]];
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = typeof confVal === 'number' ? fmtInt(confVal) : '—';
+    const l = document.createElement('div');
+    l.className = 'l';
+    l.textContent = (SECTION_ICON[sec] || '') + ' ' + label;
+    const all = document.createElement('div');
+    all.className = 'all';
+    all.textContent = 'Cały klan: ' + fmtInt(allClan[col] || 0);
+    box.append(n, l, all);
+    rGrid.append(box);
+  });
+}
+
+async function loadDashboard(force) {
+  if (dashLoading) return;
+  if (!force && dashData) {
+    renderDashboard();
+    return;
+  }
+  dashLoading = true;
+  dashError = '';
+  renderDashboard();
+  try {
+    const res = await request('leaderWWWDashboard');
+    if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
+    dashData = res;
+  } catch (err) {
+    if (isAuthError(err)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    dashError = (err && err.message) ? err.message : 'Nie udało się odczytać danych.';
+  } finally {
+    dashLoading = false;
+    renderDashboard();
+  }
+}
+
+function populateTrendsSelects() {
+  const catSel = $('trends-cat-select');
+  if (catSel && !catSel.options.length) {
+    catSel.add(new Option('🏆 Łączny potencjał klanu', 'total'));
+    ['Kuźnia', 'Umiejętności', 'Wierzchowce', 'Zwierzaki', 'Darowizny'].forEach(sec => {
+      catSel.add(new Option((SECTION_ICON[sec] || '') + ' ' + sec, sec));
+    });
+    catSel.value = selectedTrendCat;
+  }
+  [['trends-growth-select', selectedGrowthCol], ['trends-pct-select', selectedPctCol], ['trends-drop-select', selectedDropCol]].forEach(([id, val]) => {
+    const sel = $(id);
+    if (sel && !sel.options.length) {
+      RESOURCE_LIST.forEach(([col, lbl, sec]) => {
+        sel.add(new Option((SECTION_ICON[sec] || '') + ' ' + lbl, String(col)));
+      });
+      sel.value = String(val);
+    }
+  });
+}
+
+function renderTrendsView() {
+  const hasData = Boolean(trendsData);
+  $('trends-updated').textContent = hasData && trendsData.updatedAt
+    ? 'Trendy klanu · odczyt: ' + trendsData.updatedAt + (trendsLoading ? ' · odświeżam…' : '')
+    : 'Dane z Trendy zasobów i Historii wpisów';
+  $('trends-refresh').disabled = trendsLoading;
+  $('trends-loading').hidden = !trendsLoading || hasData;
+  $('trends-error').hidden = !trendsError || trendsLoading;
+  $('trends-error-msg').textContent = trendsError;
+  $('trends-content').hidden = !hasData;
+  if (!hasData) return;
+
+  populateTrendsSelects();
+  $('trends-cat-select').value = selectedTrendCat;
+  $('trends-growth-select').value = String(selectedGrowthCol);
+  $('trends-pct-select').value = String(selectedPctCol);
+  $('trends-drop-select').value = String(selectedDropCol);
+
+  const isTotal = selectedTrendCat === 'total';
+  const weekly = Array.isArray(trendsData.weekly) ? trendsData.weekly : [];
+  const pts = weekly.map(w => ({
+    label: w.label,
+    isCurrent: Boolean(w.isCurrent),
+    val: isTotal
+      ? (typeof w.total === 'number' ? w.total : null)
+      : (w.categories && typeof w.categories[selectedTrendCat] === 'number' ? w.categories[selectedTrendCat] : null),
+    resItems: (!isTotal && w.resources && Array.isArray(w.resources[selectedTrendCat])) ? w.resources[selectedTrendCat] : null
+  })).filter(p => p.val !== null);
+
+  const metaEl = $('trends-chart-meta');
+  if (pts.length >= 2) {
+    const prev = pts[pts.length - 2].val;
+    const last = pts[pts.length - 1].val;
+    const diff = last - prev;
+    const pct = prev > 0 ? new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(diff / prev) : '';
+    metaEl.textContent = 'Ostatni punkt: ' + fmtInt(last) + ' pkt (' + fmtDelta(diff) + (pct ? ' · ' + pct : '') + ' vs poprzedni)';
+  } else if (pts.length === 1) {
+    metaEl.textContent = 'Ostatni punkt: ' + fmtInt(pts[0].val) + ' pkt';
+  } else {
+    metaEl.textContent = 'Brak punktów do wyświetlenia.';
+  }
+
+  const svg = $('trends-chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.replaceChildren();
+  const W = 640, H = 230, padL = 78, padR = 26, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const el = (tag, attrs) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+  if (!pts.length) {
+    const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: '#626675', 'font-size': 14, 'font-weight': 600 });
+    t.textContent = 'Brak historycznych danych tygodniowych.';
+    svg.append(t);
+  } else {
+    const vals = pts.map(p => p.val);
+    let minV = Math.min(...vals), maxV = Math.max(...vals);
+    if (minV === maxV) {
+      const pad = Math.max(100, Math.round(Math.abs(maxV) * 0.1));
+      minV = Math.max(0, minV - pad);
+      maxV = maxV + pad;
+    } else {
+      const span = maxV - minV;
+      minV = Math.max(0, minV - span * 0.12);
+      maxV = maxV + span * 0.1;
+    }
+    const yOf = v => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+    const xOf = idx => pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW;
+    const secKey = isTotal ? 'Łącznie' : selectedTrendCat;
+    const strokeClr = hsl(secKey, 42);
+    const fillClr = hsl(secKey, 82);
+
+    for (let g = 0; g <= 4; g++) {
+      const frac = g / 4;
+      const y = padT + plotH * frac;
+      const tickVal = maxV - (maxV - minV) * frac;
+      svg.append(el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: g === 4 ? '#aeb4c5' : '#eceef4', 'stroke-width': 1 }));
+      const lbl = el('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: '#626675', 'font-size': 10.5, 'font-weight': 600 });
+      lbl.textContent = fmtInt(tickVal);
+      svg.append(lbl);
+    }
+
+    const coords = pts.map((p, i) => [xOf(i), yOf(p.val)]);
+    if (coords.length >= 2) {
+      const baseLineY = padT + plotH;
+      const areaD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ') +
+        ' L ' + coords[coords.length - 1][0].toFixed(1) + ' ' + baseLineY +
+        ' L ' + coords[0][0].toFixed(1) + ' ' + baseLineY + ' Z';
+      svg.append(el('path', { d: areaD, fill: fillClr, opacity: 0.42 }));
+      const lineD = 'M ' + coords.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L ');
+      svg.append(el('path', { d: lineD, fill: 'none', stroke: strokeClr, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    }
+    pts.forEach((p, idx) => {
+      const [cx, cy] = coords[idx];
+      const dot = el('circle', {
+        cx: cx.toFixed(1), cy: cy.toFixed(1), r: p.isCurrent ? 7 : 5.5,
+        fill: p.isCurrent ? '#f5b82e' : '#ffffff', stroke: strokeClr, 'stroke-width': 3
+      });
+      const ttl = document.createElementNS(NS, 'title');
+      ttl.textContent = p.label + ': ' + fmtInt(p.val) + ' pkt';
+      dot.append(ttl);
+      svg.append(dot);
+      const anchor = pts.length === 1 ? 'middle' : idx === 0 ? 'start' : idx === pts.length - 1 ? 'end' : 'middle';
+      const dt = el('text', { x: cx.toFixed(1), y: H - 10, 'text-anchor': anchor, fill: '#464a57', 'font-size': 11, 'font-weight': 650 });
+      dt.textContent = p.label.split(' · ')[0];
+      svg.append(dt);
+    });
+  }
+
+  const wHeadRow = document.createElement('tr');
+  (isTotal ? ['Tydzień', 'Potencjał pkt', 'Zmiana'] : ['Tydzień', 'Potencjał pkt', 'Zmiana pkt', 'Liczba zasobu', 'Zmiana zasobu']).forEach(txt => {
+    const th = document.createElement('th');
+    th.textContent = txt;
+    wHeadRow.append(th);
+  });
+  $('trends-weekly-head').replaceChildren(wHeadRow);
+
+  const wBody = $('trends-weekly-body');
+  wBody.replaceChildren();
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    const diff = i > 0 ? p.val - pts[i - 1].val : null;
+    const tr = document.createElement('tr');
+    const tdL = document.createElement('td');
+    tdL.textContent = p.label;
+    const tdV = document.createElement('td');
+    tdV.textContent = fmtInt(p.val) + ' pkt';
+    const tdD = document.createElement('td');
+    tdD.textContent = diff === null ? '—' : fmtDelta(diff);
+    if (diff !== null) tdD.className = diff > 0 ? 'delta-up' : diff < 0 ? 'delta-down' : '';
+    tr.append(tdL, tdV, tdD);
+    if (!isTotal) {
+      const tdRes = document.createElement('td');
+      const tdResD = document.createElement('td');
+      const curItems = p.resItems || [];
+      const prevItems = (i > 0 && pts[i - 1].resItems) ? pts[i - 1].resItems : null;
+      if (!curItems.length) {
+        tdRes.textContent = '—';
+        tdResD.textContent = '—';
+      } else {
+        curItems.forEach((it, idx) => {
+          const line = document.createElement('div');
+          line.className = 'tr-res-line';
+          const valTxt = typeof it.value === 'number' ? fmtInt(it.value) : '—';
+          line.textContent = curItems.length > 1 ? (it.label + ': ' + valTxt) : (valTxt + ' ' + it.label);
+          tdRes.append(line);
+          const dLine = document.createElement('div');
+          dLine.className = 'tr-res-line';
+          const prevIt = prevItems && prevItems[idx];
+          if (prevIt && typeof it.value === 'number' && typeof prevIt.value === 'number') {
+            const rd = it.value - prevIt.value;
+            if (rd > 0) dLine.classList.add('delta-up');
+            else if (rd < 0) dLine.classList.add('delta-down');
+            const txt = fmtDelta(rd);
+            dLine.textContent = curItems.length > 1 ? (it.label + ': ' + txt) : txt;
+          } else {
+            dLine.textContent = '—';
+          }
+          tdResD.append(dLine);
+        });
+      }
+      tr.append(tdRes, tdResD);
+    }
+    wBody.append(tr);
+  }
+  $('trends-weekly-note').textContent = trendsData.weeklyNote || '';
+
+  const ovBox = $('trends-overview');
+  ovBox.replaceChildren();
+  (trendsData.overview || []).forEach(ov => {
+    const card = document.createElement('div');
+    card.className = 'tr-ov';
+    card.style.setProperty('--fc', hsl(ov.section, 68));
+    card.style.setProperty('--ft', hsl(ov.section, 96));
+    const lbl = document.createElement('div');
+    lbl.className = 'o-lbl';
+    lbl.textContent = (SECTION_ICON[ov.section] || '') + ' ' + ov.label;
+    const avg = document.createElement('div');
+    avg.className = 'o-avg';
+    avg.textContent = typeof ov.avg === 'number' ? fmtNum(ov.avg) + ov.unit : 'brak';
+    const sub = document.createElement('div');
+    sub.className = 'o-sub';
+    sub.textContent = ov.count
+      ? 'Med: ' + fmtNum(ov.median) + ov.unit + ' · Max: ' + fmtNum(ov.max) + ov.unit + (ov.maxNick ? ' (' + ov.maxNick + ')' : '') + ' · n=' + ov.count
+      : 'Brak danych w bazie';
+    card.append(lbl, avg, sub);
+    ovBox.append(card);
+  });
+
+  const renderDeltaList = (listEl, mapByCol, col, emptyText, isDrop) => {
+    listEl.replaceChildren();
+    const rows = (mapByCol && Array.isArray(mapByCol[col])) ? mapByCol[col] : [];
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rk-empty';
+      empty.textContent = emptyText;
+      listEl.append(empty);
+      return;
+    }
+    rows.forEach((r, idx) => {
+      const li = document.createElement('li');
+      li.className = 'rk-row';
+      const left = document.createElement('div');
+      left.className = 'rk-left';
+      const rkEl = document.createElement('span');
+      rkEl.className = 'rk-rank';
+      rkEl.textContent = rankMedal(r.rank || idx + 1);
+      const nkEl = document.createElement('span');
+      nkEl.className = 'rk-nick';
+      nkEl.textContent = r.nick;
+      left.append(rkEl, nkEl);
+      const right = document.createElement('div');
+      right.className = 'rk-right';
+      const cntEl = document.createElement('span');
+      cntEl.className = 'rk-share';
+      cntEl.textContent = r.entries + wpisWord(r.entries);
+      const valEl = document.createElement('span');
+      valEl.className = 'rk-val ' + (isDrop ? 'delta-down' : 'delta-up');
+      valEl.textContent = (isDrop ? '-' : '+') + fmtInt(Math.abs(r.gain));
+      right.append(cntEl, valEl);
+      li.append(left, right);
+      listEl.append(li);
+    });
+  };
+  renderDeltaList($('trends-growth-list'), trendsData.growthByCol, selectedGrowthCol, 'Brak dodatnich przyrostów w ostatnich 7 dniach dla tego zasobu.', false);
+
+  const pctList = $('trends-pct-list');
+  pctList.replaceChildren();
+  const minBase = (trendsData.pctMinBaseByCol && trendsData.pctMinBaseByCol[selectedPctCol]) || 1;
+  $('trends-pct-note').textContent = 'Wzrost % z ostatnich 7 dni · próg bazowy min. ' + fmtInt(minBase);
+  const pctRows = (trendsData.pctGrowthByCol && Array.isArray(trendsData.pctGrowthByCol[selectedPctCol])) ? trendsData.pctGrowthByCol[selectedPctCol] : [];
+  if (!pctRows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rk-empty';
+    empty.textContent = 'Brak przyrostów spełniających próg bazowy w ostatnich 7 dniach.';
+    pctList.append(empty);
+  } else {
+    const fmtPct = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    pctRows.forEach((r, idx) => {
+      const li = document.createElement('li');
+      li.className = 'rk-row';
+      const left = document.createElement('div');
+      left.className = 'rk-left';
+      const rkEl = document.createElement('span');
+      rkEl.className = 'rk-rank';
+      rkEl.textContent = rankMedal(r.rank || idx + 1);
+      const nkEl = document.createElement('span');
+      nkEl.className = 'rk-nick';
+      nkEl.textContent = r.nick;
+      left.append(rkEl, nkEl);
+      const right = document.createElement('div');
+      right.className = 'rk-right';
+      const infoEl = document.createElement('span');
+      infoEl.className = 'rk-share';
+      infoEl.textContent = '+' + fmtInt(r.gain) + ' · ' + r.entries + wpisWord(r.entries);
+      const valEl = document.createElement('span');
+      valEl.className = 'rk-val delta-up';
+      valEl.textContent = '+' + fmtPct.format(r.pct) + '%';
+      right.append(infoEl, valEl);
+      li.append(left, right);
+      pctList.append(li);
+    });
+  }
+  renderDeltaList($('trends-drop-list'), trendsData.dropByCol, selectedDropCol, 'Brak spadków w ostatnich 7 dniach dla tego zasobu.', true);
+}
+
+async function loadTrends(force) {
+  if (trendsLoading) return;
+  if (!force && trendsData) {
+    renderTrendsView();
+    return;
+  }
+  trendsLoading = true;
+  trendsError = '';
+  renderTrendsView();
+  try {
+    const res = await request('leaderWWWTrendy');
+    if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
+    trendsData = res;
+  } catch (err) {
+    if (isAuthError(err)) {
+      lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
+      return;
+    }
+    trendsError = (err && err.message) ? err.message : 'Nie udało się odczytać trendów.';
+  } finally {
+    trendsLoading = false;
+    renderTrendsView();
+  }
+}
+
+function getPreview(kind) {
+  if (kind === 'trends') {
+    return trendsData && trendsData.discordPreview ? trendsData.discordPreview.trends : null;
+  }
+  return dashData && dashData.discordPreview ? dashData.discordPreview[kind] : null;
+}
+
+function renderDiscordMarkdown(container, text) {
+  const lines = String(text || '').split('\n');
+  const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\))/g;
+  lines.forEach((line, idx) => {
+    if (idx > 0) container.append(document.createElement('br'));
+    let last = 0;
+    let m;
+    tokenRe.lastIndex = 0;
+    while ((m = tokenRe.exec(line)) !== null) {
+      if (m.index > last) container.append(document.createTextNode(line.slice(last, m.index)));
+      const tok = m[0];
+      if (tok.startsWith('**') && tok.endsWith('**')) {
+        const el = document.createElement('strong');
+        el.textContent = tok.slice(2, -2);
+        container.append(el);
+      } else if (tok.startsWith('`') && tok.endsWith('`')) {
+        const el = document.createElement('code');
+        el.className = 'dc-code';
+        el.textContent = tok.slice(1, -1);
+        container.append(el);
+      } else if (tok.startsWith('[')) {
+        const lm = tok.match(/^\[([^\]]+)\]\(/);
+        const el = document.createElement('span');
+        el.className = 'dc-link';
+        el.textContent = lm ? lm[1] : tok;
+        container.append(el);
+      }
+      last = m.index + tok.length;
+    }
+    if (last < line.length) container.append(document.createTextNode(line.slice(last)));
+  });
+}
+
+function renderDiscordPreview(container, preview) {
+  container.replaceChildren();
+  if (!preview) {
+    container.textContent = 'Brak podglądu wiadomości.';
+    return;
+  }
+  if (preview.content) {
+    const pings = document.createElement('div');
+    pings.className = 'dc-pings';
+    pings.textContent = preview.content;
+    container.append(pings);
+  }
+  const embed = preview.embeds && preview.embeds[0];
+  if (!embed) return;
+  const card = document.createElement('div');
+  card.className = 'dc-embed';
+  if (typeof embed.color === 'number') {
+    card.style.borderLeftColor = '#' + embed.color.toString(16).padStart(6, '0');
+  }
+  if (embed.title) {
+    const t = document.createElement('div');
+    t.className = 'dc-title';
+    t.textContent = embed.title;
+    card.append(t);
+  }
+  if (embed.description) {
+    const d = document.createElement('div');
+    d.className = 'dc-desc';
+    renderDiscordMarkdown(d, embed.description);
+    card.append(d);
+  }
+  if (Array.isArray(embed.fields) && embed.fields.length) {
+    const wrap = document.createElement('div');
+    wrap.className = 'dc-fields' + (embed.fields.some(f => f.inline) ? ' has-inline' : '');
+    embed.fields.forEach(f => {
+      const box = document.createElement('div');
+      box.className = 'dc-field' + (f.inline ? ' inline' : ' full');
+      const nm = document.createElement('div');
+      nm.className = 'dc-field-name';
+      nm.textContent = f.name || '';
+      const vl = document.createElement('div');
+      vl.className = 'dc-field-val';
+      renderDiscordMarkdown(vl, f.value || '');
+      box.append(nm, vl);
+      wrap.append(box);
+    });
+    card.append(wrap);
+  }
+  if (embed.footer && embed.footer.text) {
+    const ft = document.createElement('div');
+    ft.className = 'dc-footer';
+    ft.textContent = embed.footer.text;
+    card.append(ft);
+  }
+  container.append(card);
+}
+
+function openDiscordModal(kind, channel) {
+  const preview = getPreview(kind);
+  activeDiscordKind = kind;
+  activeDiscordChannel = channel === 'important' ? 'important' : 'codziennik';
+  const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
+  $('discord-modal-title').textContent = 'Discord (' + chLabel + ') · ' + (DISCORD_TITLES[kind] || kind);
+  const envText = dashData && dashData.env === 'PRD' ? 'PRD' : 'TRYB TEST';
+  const parts = ['Kanał: ' + chLabel, 'Środowisko: ' + envText];
+  if (preview) {
+    parts.push('Oznaczeń <@ID>: ' + (preview.mentionCount || 0));
+    if (preview.skippedNoPing && preview.skippedNoPing.length) {
+      parts.push('Bez ID Discord: ' + preview.skippedNoPing.join(', '));
+    }
+  }
+  if (dashData && dashData.webhookConfigured === false) {
+    parts.push('⚠️ Webhook nie jest skonfigurowany w ScriptProperties');
+  }
+  $('discord-modal-meta').textContent = parts.join(' · ');
+  renderDiscordPreview($('discord-modal-preview'), preview);
+  $('discord-modal-status').textContent = '';
+  $('discord-modal-status').className = 'modal-status';
+  $('discord-send-btn').textContent = activeDiscordChannel === 'important' ? '🚨 Wyślij na #najważniejsze-info' : '🚀 Wyślij na #codziennik';
+  $('discord-send-btn').className = activeDiscordChannel === 'important' ? 'btn-discord btn-important' : 'btn-discord';
+  $('discord-send-btn').disabled = !preview || discordSending || (dashData && dashData.webhookConfigured === false);
+  $('discord-modal').hidden = false;
+}
+
+function closeDiscordModal() {
+  if (discordSending) return;
+  $('discord-modal').hidden = true;
+  activeDiscordKind = '';
+  activeDiscordChannel = 'codziennik';
+}
+
+async function sendDiscordMessage() {
+  if (!activeDiscordKind || discordSending) return;
+  discordSending = true;
+  $('discord-send-btn').disabled = true;
+  $('discord-cancel-btn').disabled = true;
+  $('discord-modal-status').className = 'modal-status';
+  const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
+  $('discord-modal-status').textContent = 'Wysyłam wiadomość na ' + chLabel + '…';
+  try {
+    const res = await request('leaderWWWSendDiscord', activeDiscordKind, activeDiscordChannel);
+    if (!res || res.error) throw new Error((res && res.error) || 'Wysyłka nie powiodła się.');
+    $('discord-modal-status').className = 'modal-status ok';
+    $('discord-modal-status').textContent = '✅ Wysłano na ' + chLabel + ' (' + (res.sentChunks || 1) + ' wiad.).';
+  } catch (err) {
+    if (isAuthError(err)) {
+      discordSending = false;
+      $('discord-cancel-btn').disabled = false;
+      closeDiscordModal();
+      lockApp('Sesja wygasła lub PIN został zmieniony.');
+      return;
+    }
+    $('discord-modal-status').className = 'modal-status err';
+    $('discord-modal-status').textContent = '❌ ' + ((err && err.message) || 'Błąd wysyłki na Discord.');
+    $('discord-send-btn').disabled = false;
+  } finally {
+    discordSending = false;
+    $('discord-cancel-btn').disabled = false;
+  }
+}
+
+$('pin-toggle').addEventListener('click', () => {
+  const inp = $('pin-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+$('pin-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('pin-err').textContent = '';
+  $('pin-submit').disabled = true;
+  try {
+    const res = await request('leaderWWWLoguj', $('pin-input').value);
+    if (!res || res.error) {
+      $('pin-err').textContent = (res && res.error) || 'Nieprawidłowy PIN lidera.';
+      return;
+    }
+    token = res.token || '';
+    try { localStorage.setItem(TOKEN_KEY, token); } catch (_) {}
+    unlockApp(res.env);
+  } catch (err) {
+    $('pin-err').textContent = (err && err.message) || 'Błąd logowania.';
+  } finally {
+    $('pin-submit').disabled = false;
+  }
+});
+$('logout').addEventListener('click', () => lockApp(''));
+$('tab-activity').addEventListener('click', () => setTab('activity'));
+$('tab-summary').addEventListener('click', () => setTab('summary'));
+$('tab-trends').addEventListener('click', () => setTab('trends'));
+$('dash-refresh').addEventListener('click', () => loadDashboard(true));
+$('dash-retry').addEventListener('click', () => loadDashboard(true));
+$('summary-refresh').addEventListener('click', () => loadDashboard(true));
+$('trends-refresh').addEventListener('click', () => loadTrends(true));
+$('trends-retry').addEventListener('click', () => loadTrends(true));
+$('trends-cat-select').addEventListener('change', e => { selectedTrendCat = e.target.value; renderTrendsView(); });
+$('trends-growth-select').addEventListener('change', e => { selectedGrowthCol = Number(e.target.value); renderTrendsView(); });
+$('trends-pct-select').addEventListener('change', e => { selectedPctCol = Number(e.target.value); renderTrendsView(); });
+$('trends-drop-select').addEventListener('change', e => { selectedDropCol = Number(e.target.value); renderTrendsView(); });
+$('discord-send-btn').addEventListener('click', sendDiscordMessage);
+$('discord-cancel-btn').addEventListener('click', closeDiscordModal);
+$('discord-modal').addEventListener('click', e => {
+  if (e.target === $('discord-modal')) closeDiscordModal();
+});
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-discord-kind]') : null;
+  if (btn) openDiscordModal(btn.getAttribute('data-discord-kind'), btn.getAttribute('data-discord-channel') || 'codziennik');
+});
+
+if (token || !remote) {
+  unlockApp('TEST');
+}
+</script>
+</body>
+</html>
