@@ -2737,7 +2737,7 @@ async function request(name, payload) {
       bestStreakDays: 3,
       achievements: [
         { id: 'war_ready', icon: '✅', title: 'Gotowy na wojnę', tier: 'bronze', unlocked: true, detail: 'Stan na bieżący tydzień zaliczony', nextHint: '' },
-        { id: 'streak', icon: '🔥', title: 'Seria na czas', tier: 'bronze', unlocked: true, detail: '2 tyg. z rzędu przed wojną', nextHint: 'Następny próg: 5 tyg. z rzędu (brakuje 3).' },
+        { id: 'streak', icon: '🔥', title: 'Seria na czas', tier: 'bronze', unlocked: true, detail: '2 tyg. z rzędu · Pon. od 01:00 do wt. przed 03:00', nextHint: 'Następny próg: 5 tyg. z rzędu (brakuje 3).' },
         { id: 'daily_streak', icon: '⚡', title: 'Seria dzienna', tier: 'silver', unlocked: true, detail: '3 dni z rzędu', nextHint: 'Następny próg: 7 dni z rzędu (brakuje 4).' },
         { id: 'clan_leader', icon: '👑', title: 'Lider klanu', tier: 'legend', unlocked: true, detail: '#1 w łącznym potencjale klanu', nextHint: '' },
         { id: 'early_bird', icon: '⏰', title: 'Ranny ptaszek', tier: 'locked', unlocked: false, detail: 'Jeszcze nie w tym tygodniu', nextHint: 'Wyślij wpis zasobów w poniedziałek przed 12:00 czasu polskiego.' }
@@ -2884,7 +2884,8 @@ async function request(name, payload) {
   localStorage.setItem('forge-dkg-demo', JSON.stringify(current));
   return {
     current,
-    confirmedAt: payload.confirm ? '2026-12-07' : '2026-12-07',
+    confirmedAt: '2026-12-07',
+    changed: updates.length > 0 || payload.confirm === true,
     message: payload.confirm ? 'Zapis testowy. Cały stan potwierdzony.' : 'Zapis testowy. Zaktualizowano podane pola.'
   };
 }
@@ -3491,13 +3492,14 @@ function renderRankingsView() {
   $('rankings-updated').textContent = isHof
     ? (clanData && clanData.updatedAt ? 'Hall of Fame · odczyt: ' + clanData.updatedAt : 'Dane z zakładki Hall of Fame')
     : (clanData && clanData.updatedAt ? 'Odczyt z Panelu lidera: ' + clanData.updatedAt : 'Dane z zakładki Panel lidera');
+  if (clanData && (clanDirty || clanError || clanLoading) && !isHof) $('rankings-updated').textContent += ' · poprzednie podsumowanie';
   $('rankings-refresh').disabled = clanLoading;
-  $('rankings-loading').hidden = !clanLoading;
+  $('rankings-loading').hidden = !clanLoading || Boolean(clanData);
   $('rankings-error').hidden = !clanError || clanLoading;
   $('rankings-error-msg').textContent = clanError;
   const leader = clanData && clanData.leaderSummary;
   const rankings = leader && Array.isArray(leader.rankings) ? leader.rankings : [];
-  const hasData = !clanLoading && !clanError && Boolean(clanData);
+  const hasData = Boolean(clanData);
   $('rankings-content').hidden = !hasData;
   if (!hasData) return;
 
@@ -3583,11 +3585,12 @@ function renderTrendsView() {
   $('clan-updated').textContent = trendsData && trendsData.updatedAt
     ? 'Trendy klanu · odczyt: ' + trendsData.updatedAt
     : 'Dane z Trendy zasobów i Historii wpisów';
+  if (trendsData && (trendsDirty || trendsError || trendsLoading)) $('clan-updated').textContent += trendsLoading ? ' · poprzednie dane, odświeżam…' : ' · poprzednie dane';
   $('clan-refresh').disabled = trendsLoading;
-  $('trends-loading').hidden = !trendsLoading;
+  $('trends-loading').hidden = !trendsLoading || Boolean(trendsData);
   $('trends-error').hidden = !trendsError || trendsLoading;
   $('trends-error-msg').textContent = trendsError;
-  const hasData = !trendsLoading && !trendsError && Boolean(trendsData);
+  const hasData = Boolean(trendsData);
   $('trends-content').hidden = !hasData;
   if (!hasData) return;
 
@@ -3915,11 +3918,12 @@ function renderClanView() {
     ? 'Odczyt z Zasobów graczy: ' + clanData.updatedAt
     : 'Dane z zakładki Zasoby graczy';
   $('clan-refresh').disabled = clanLoading;
-  $('clan-loading').hidden = !clanLoading;
+  $('clan-loading').hidden = !clanLoading || Boolean(clanData);
   $('clan-error').hidden = !clanError || clanLoading;
   $('clan-error-msg').textContent = clanError;
-  $('clan-content').hidden = clanLoading || Boolean(clanError) || !clanData;
-  if (!clanLoading && !clanError && clanData) {
+  if (clanData && (clanDirty || clanError || clanLoading)) $('clan-updated').textContent += ' · podsumowanie do odświeżenia';
+  $('clan-content').hidden = !clanData;
+  if (clanData) {
     renderClanTable();
   }
 }
@@ -4206,7 +4210,8 @@ function renderMeAchievements() {
   if (streakWeeks > 0) {
     const streakPill = document.createElement('span');
     streakPill.className = 'ach-streak-pill';
-    streakPill.textContent = '🔥 Seria: ' + streakWeeks + ' tyg.';
+    streakPill.textContent = '🔥 Seria tygodniowa: ' + streakWeeks + ' tyg.';
+    streakPill.title = 'Pon. od 01:00 do wt. przed 03:00, czasu polskiego';
     right.append(streakPill);
   }
   const streakDays = typeof meData.streakDays === 'number' ? meData.streakDays : 0;
@@ -4304,10 +4309,11 @@ function renderMeView() {
     ? 'Odczyt: ' + meData.updatedAt
     : 'Ostatnie 6 tygodni';
   $('me-empty').hidden = Boolean(nick) || meLoading;
-  $('me-loading').hidden = !meLoading;
+  $('me-loading').hidden = !meLoading || (Boolean(meData) && meData.nick === nick);
   $('me-error').hidden = !meError || meLoading || !nick;
   $('me-error-msg').textContent = meError;
-  const ready = !meLoading && !meError && Boolean(nick) && Boolean(meData) && meData.nick === nick;
+  const ready = Boolean(nick) && Boolean(meData) && meData.nick === nick;
+  if (ready && (meDirty || meError || meLoading)) $('me-updated').textContent += ' · statystyki do odświeżenia';
   $('me-content').hidden = !ready;
   if (!ready) return;
 
@@ -4327,7 +4333,7 @@ function renderMeView() {
     ? new Intl.NumberFormat('pl-PL', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rk.share)
     : 'brak';
   const d = daysSince(meData.confirmedAt);
-  const confSub = meData.confirmedWeek
+  const confSub = meDirty ? 'Status tygodnia do odświeżenia' : meData.confirmedWeek
     ? 'Potwierdzono w tym tygodniu'
     : 'Brak pełnego potw. w tym tyg.';
   const overallGapText = rk.overallAbove
@@ -4511,7 +4517,7 @@ async function loadMe(force = false) {
 
 function formatPulseText(p) {
   if (!p || typeof p.todayCount !== 'number') return '';
-  if (p.todayCount <= 0) return '👥 Dziś jeszcze nikt nie zaktualizował stanu — bądź pierwszy!';
+  if (p.todayCount <= 0) return '👥 Dziś jeszcze nikt się nie wpisał — bądź pierwszy!';
   const n = p.todayCount;
   const osWord = n === 1 ? ' osoba' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' osoby' : ' osób');
   const countPart = p.totalPlayers > 0 ? (n + '/' + p.totalPlayers + osWord) : (n + osWord);
@@ -4527,7 +4533,7 @@ function formatPulseText(p) {
     }
     tail = ' (ostatni: ' + p.lastNick + (when ? ' · ' + when : '') + ')';
   }
-  return '👥 Dziś zaktualizowało już ' + countPart + tail;
+  return '👥 Dziś wpisało się ' + countPart + tail;
 }
 
 function formatCompactPts(v) {
@@ -4793,43 +4799,66 @@ function openConfirmModal(info) {
   $('modal-full').focus();
 }
 
+function updateConfirmedViews(nick, response) {
+  // Update only the facts returned by the save. Aggregates still come from the server.
+  if (response.current && clanData && Array.isArray(clanData.players)) {
+    clanData = { ...clanData, players: clanData.players.map(p => p.nick === nick
+      ? { ...p, values: { ...p.values, ...response.current }, confirmedAt: response.confirmedAt }
+      : p) };
+  }
+  if (response.current && meData && meData.nick === nick) {
+    meData = { ...meData, current: { ...meData.current, ...response.current }, confirmedAt: response.confirmedAt };
+  }
+  clanDirty = meDirty = trendsDirty = true;
+  clanSeq++; meSeq++; trendsSeq++;
+  clanLoading = meLoading = trendsLoading = false;
+  clanError = meError = trendsError = '';
+}
+function refreshVisibleSummary() {
+  if (tab === 'clan') {
+    if (clanSubTab === 'trends') return loadTrends(false);
+    return loadClan(false);
+  }
+  if (tab === 'rankings' && rankingsSubTab !== 'hof') return loadClan(false);
+  if (tab === 'me') return loadMe(false);
+}
+
 async function executeSave(fields, confirm) {
   if (!state || busy || tab === 'clan' || tab === 'rankings' || tab === 'me') return;
+  const savedNick = $('nick').value;
+  const savedTab = tab;
+  const savedSession = sequence;
+  let needsRefresh = false;
   busy = true;
   message('Zapisuję…');
   $('submit').textContent = '⏳ Zapisuję…';
   sync();
   try {
     const response = await request('forgeWWWZapis', {
-      nick: $('nick').value,
-      section: tab,
+      nick: savedNick,
+      section: savedTab,
       fields,
       baseline: state.current,
-      confirm: tab === 'resources' && confirm === true
+      confirm: savedTab === 'resources' && confirm === true
     });
+    if (savedSession !== sequence || $('nick').value !== savedNick) return;
     if (isAuthError(response)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
       return;
     }
     if (response.error) throw Error(response.error);
     state = response;
-    drafts[tab] = {};
-    clanDirty = true;
-    clanSeq++;
-    clanLoading = false;
-    meDirty = true;
-    meSeq++;
-    meLoading = false;
-    trendsDirty = true;
-    trendsSeq++;
-    trendsLoading = false;
+    drafts[savedTab] = {};
+    needsRefresh = response.changed !== false;
+    if (needsRefresh) updateConfirmedViews(savedNick, response);
     const savedMessage = response.resourceFeedback || response.message;
     message(savedMessage, 'ok');
-    if (tab === 'resources') {
+    if (savedTab === 'resources') {
       if (response.effect) openEffectModal(response.effect, savedMessage);
-      loadTodayPulse();
+      if (needsRefresh) loadTodayPulse();
     }
   } catch (error) {
+    if (savedSession !== sequence || $('nick').value !== savedNick) return;
     if (isAuthError(error)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
       return;
@@ -4838,6 +4867,7 @@ async function executeSave(fields, confirm) {
   } finally {
     busy = false;
     render();
+    if (needsRefresh && savedSession === sequence) refreshVisibleSummary();
   }
 }
 
@@ -5034,6 +5064,9 @@ async function checkNewsAnnouncement() {
 
 let unlocked = false;
 function lockApp(errMsg = '') {
+  sequence++; clanSeq++; trendsSeq++; meSeq++;
+  clanLoading = meLoading = trendsLoading = false;
+  clanError = meError = trendsError = '';
   newsSeq++;
   pulseSeq++;
   todayPulseText = '';

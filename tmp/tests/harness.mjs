@@ -162,7 +162,7 @@ export function createPrdHarness({
   const hist = id => ({
     getSheetId: () => id,
     getLastRow: () => 1 + (id === 800101 ? histRows.length : 0),
-    getRange: () => ({ getValues: () => histRows }),
+    getRange: (r, c, h, w) => ({ getValues: () => id === 800101 && Number.isInteger(r) && Number.isInteger(h) ? histRows.slice(r - 2, r - 2 + h).map(row => row.slice(c - 1, c - 1 + w)) : histRows }),
   });
   let currentNewsText = newsText;
   const configSheet = {

@@ -2,6 +2,71 @@ import assert from 'node:assert/strict';
 import { createPrdHarness } from './harness.mjs';
 
 export function run() {
+  // Puls: 1000 ostatnich zdarzeń to zapas, nie gwarancja bez limitu.
+  {
+    const day = '2026-12-09';
+    const old = '2026-12-08';
+    const nicks = ['B4LON', ...Array.from({ length: 49 }, (_, i) => 'FIK-' + (i + 2))];
+    const event = (date, nick, clock = '02:00:00') => [date + ' ' + clock, date, nick, 'Młotki', 5, 6, 1, 'fixture'];
+    const runPuls = history => {
+      const { ctx, histRows } = createPrdHarness({ initialPin: '', nowIso: day + ' 08:00:00', extraNicks: nicks.slice(1) });
+      histRows.splice(0, histRows.length, ...history);
+      return ctx.forgeWWWPuls('');
+    };
+    const roster = nicks.map(nick => event(day, nick));
+    for (const n of [500, 501, 900, 1000]) {
+      const repeated = Array.from({ length: n - 50 }, (_, i) => event(day, nicks[1 + i % 49].toLowerCase()));
+      const result = runPuls([...roster, ...repeated]);
+      assert.equal(result.todayCount, 50, 'Puls przy ' + n + ' zdarzeniach');
+      assert.equal(result.totalPlayers, 50);
+    }
+    const mixed = runPuls([
+      event(day, nicks[0], '02:00:00'),
+      ...Array.from({ length: 930 }, () => event(old, 'TYLKO-WCZORAJ')),
+      event(day, nicks[1], '02:04:00'),
+      event(day, nicks[0].toLowerCase(), '02:01:00'),
+    ]);
+    assert.equal(mixed.todayCount, 2);
+    assert.equal(mixed.lastNick, nicks[1]);
+    assert.equal(mixed.lastTime, '02:04');
+    assert.equal(runPuls([event(old, nicks[0])]).todayCount, 0);
+  }
+  // Punktualna seria: okno wojny jest w czasie lokalnym arkusza, [pon. 01:00, wt. 03:00).
+  {
+    const mon = '2026-12-07 ';
+    const tue = '2026-12-08 ';
+    const confirm = ts => [ts, ts.slice(0, 10), 'B4LON', 'Potwierdzenie całego stanu', '', ts.slice(0, 10), '', ts];
+    const resources = ['Młotki', 'Skorupki', 'Zwierzaki i jaja do połączenia', 'Kupony umiejętności', 'Klucze do wierzchowców'];
+    const entries = (ts, names) => names.map(name => [ts, ts.slice(0, 10), 'B4LON', name, 5, 6, 1, ts]);
+    const profile = (nowIso, events) => {
+      const { ctx, histRows } = createPrdHarness({ initialPin: '', nowIso });
+      histRows.splice(0, histRows.length, ...events);
+      return ctx.forgeWWWJa('B4LON', '');
+    };
+    for (const [ts, valid] of [
+      ['2026-12-06 23:59:59', false],
+      [mon + '00:00:00', false], [mon + '00:59:59', false],
+      [mon + '01:00:00', true], [tue + '02:59:59', true], [tue + '03:00:00', false],
+    ]) {
+      const p = profile(tue + '04:00:00', [confirm(ts)]);
+      assert.equal(p.streakWeeks, valid ? 1 : 0, 'Seria tygodniowa: ' + ts);
+      assert.equal(p.daysWithEntries, 1, 'Nie zmienia się dzienna aktywność: ' + ts);
+    }
+    assert.equal(profile(tue + '04:00:00', entries(mon + '01:00:00', resources)).streakWeeks, 1);
+    assert.equal(profile(tue + '04:00:00', entries(mon + '00:59:59', resources)).streakWeeks, 0);
+    assert.equal(profile(tue + '04:00:00', entries(mon + '01:00:00', [...resources.slice(0, 4), resources[0]])).streakWeeks, 0);
+    assert.equal(profile(tue + '04:00:00', [...entries(mon + '00:59:59', [resources[0]]), ...entries(mon + '01:00:00', resources.slice(1))]).streakWeeks, 0);
+    const lockedLabel = profile(tue + '04:00:00', []).achievements.find(a => a.id === 'streak');
+    assert.match(lockedLabel.nextHint, /pon\. 01:00 do wt\. przed 03:00/);
+    const prev = confirm('2026-11-30 01:00:00');
+    assert.equal(profile(mon + '00:59:59', [prev, confirm(mon + '00:58:00')]).streakWeeks, 1);
+    assert.equal(profile(mon + '01:01:00', [prev, confirm(mon + '01:00:00')]).streakWeeks, 2);
+    assert.equal(profile(tue + '03:00:00', [prev]).streakWeeks, 0);
+    for (const [m,now] of [['2026-03-30','2026-03-31 04:00:00'], ['2026-10-26','2026-10-27 04:00:00']]) {
+      assert.equal(profile(now, [confirm(m + ' 00:59:59')]).streakWeeks, 0);
+      assert.equal(profile(now, [confirm(m + ' 01:00:00')]).streakWeeks, 1);
+    }
+  }
   // 1. Baseline forgeWWWJa profile & all 24 achievements
   {
     const h = createPrdHarness({ initialPin: '' });

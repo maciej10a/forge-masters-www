@@ -9,6 +9,7 @@ export function run() {
   const ctx = vm.createContext({});
   vm.runInContext(prdGs, ctx);
   const html = ctx.forgeWWWHtml_();
+  assert.ok(html.includes('Seria tygodniowa:') && html.includes('Pon. od 01:00 do wt. przed 03:00'), 'Streak wording must match the weekly boundary');
 
   assert.ok(!html.includes('Kopia testowa'), 'HTML must not contain Kopia testowa');
   assert.ok(!html.includes('id="confirm-wrap"'), 'Old checkbox confirm-wrap must be removed');
@@ -191,18 +192,18 @@ export function run() {
   assert.ok(pulseMatch, 'formatPulseText helper must exist in client JS');
   const pulseCtx = vm.createContext({});
   vm.runInContext(pulseMatch[0], pulseCtx);
-  assert.match(pulseCtx.formatPulseText({ todayCount: 0, totalPlayers: 50 }), /nikt nie zaktualizował/);
+  assert.match(pulseCtx.formatPulseText({ todayCount: 0, totalPlayers: 50 }), /nikt się nie wpisał/);
   assert.equal(
     pulseCtx.formatPulseText({ todayCount: 1, totalPlayers: 50, lastNick: 'Test', minutesAgo: 0 }),
-    '👥 Dziś zaktualizowało już 1/50 osoba (ostatni: Test · przed chwilą)',
+    '👥 Dziś wpisało się 1/50 osoba (ostatni: Test · przed chwilą)',
   );
   assert.equal(
     pulseCtx.formatPulseText({ todayCount: 23, totalPlayers: 50, lastNick: 'Kuszerosky', minutesAgo: 12 }),
-    '👥 Dziś zaktualizowało już 23/50 osoby (ostatni: Kuszerosky · 12 min temu)',
+    '👥 Dziś wpisało się 23/50 osoby (ostatni: Kuszerosky · 12 min temu)',
   );
   assert.equal(
     pulseCtx.formatPulseText({ todayCount: 26, totalPlayers: 50, lastNick: 'Screez', minutesAgo: 120, lastTime: '15:10' }),
-    '👥 Dziś zaktualizowało już 26/50 osób (ostatni: Screez · o 15:10)',
+    '👥 Dziś wpisało się 26/50 osób (ostatni: Screez · o 15:10)',
   );
 
   // Pure helpers: formatCompactPts & buildGoalLines
