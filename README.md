@@ -1,4 +1,4 @@
-﻿# Forge Masters · DeathKing WWW (PRD Wersja 32 · 21.12.2026)
+﻿# Forge Masters · DeathKing WWW (PRD Wersja 33 · 21.12.2026)
 
 Formularz WWW oraz panel statystyk dla klanu **DeathKing · DKG** oparty na Google Sheets i Google Apps Script. Kod w repozytorium jest zanonimizowany pod kątem publicznego GitHuba (wszystkie prywatne ID arkuszy, linki wdrożeń, e-maile, webhooki, prywatne ID graczy i PIN-y zostały zastąpione placeholderami).
 
@@ -6,7 +6,9 @@ Formularz WWW oraz panel statystyk dla klanu **DeathKing · DKG** oparty na Goog
 
 ---
 
-## Główne funkcje (stan PRD Wersja 32 · 21.12.2026)
+## Główne funkcje (stan PRD Wersja 33 · 21.12.2026)
+
+- **Płynne odświeżanie i spójność (Wersja 33 · PR #5)** — odczyt punktów efektu zapisu z `totalPoints`, **Puls dzienny** z ostatnich 1000 wpisów, granica serii tygodniowej od pon. 01:00 do wt. przed 03:00, rozróżnienie `valuesChanged` / `historyRecorded` oraz zachowanie poprzednich widoków w trakcie odświeżania.
 
 - **Edycja świąteczna (v29–v31)** — świąteczna skórka v8 (lampki, bombki, choinki, padający śnieg z przełącznikiem `❄️`), osadzona melodyjka MP3 przy rozpakowaniu prezentu, prezent z życzeniami pokazywany przy pierwszym wejściu w przeglądarce oraz ponowne otwarcie przyciskiem `🎄 Wesołych Świąt!` w nagłówku.
 
@@ -56,7 +58,7 @@ Formularz WWW oraz panel statystyk dla klanu **DeathKing · DKG** oparty na Goog
 - `CLAUDE.md` — skrót wskazujący na `AGENTS.md` i dokumenty handover.
 - [Roadmapa](docs/ROADMAP.md) — uzgodnione tematy do późniejszego sprawdzenia.
 - `docs/CONVERSATION_HANDOVER.md` — aktualny stan, ustalone zasady i backlog na następny czat.
-- `docs/PROJECT_HISTORY.md` — chronologia zmian od startera do PRD Wersja 31 (z późniejszą poprawką okna 01:00 w Wersji 32).
+- `docs/PROJECT_HISTORY.md` — chronologia zmian od startera do PRD Wersja 33.
 - `outputs/forge-www/DeathKing.html` — źródło interfejsu WWW.
 - `outputs/forge-www/ForgeWWW.gs` — backend Google Apps Script + osadzony HTML w `forgeWWWHtml_()`.
 - `tmp/run-tests.mjs` — modułowy runner testów (`node:vm`, bez połączenia z Google).
