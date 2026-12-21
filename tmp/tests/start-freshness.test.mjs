@@ -269,6 +269,107 @@ export async function run() {
     const clan = await run({clanContribution:{confirmedCount:49,confirmedTotal:50}});
     assert.equal(clan.visible,true); assert.match(clan.content,/49\/50/); assert.doesNotMatch(clan.content,/brakuje|w tym tygodniu/);
   }
+
+  // Post-save continuity: trusted fields appear immediately, summaries stay server-owned.
+  {
+    const c = createClientFixture();
+    const run = script => vm.runInNewContext(script, c.sandbox);
+    const count = key => c.calls[key].length;
+    const base = {current:{3:400},confirmedAt:'2026-12-19'};
+    c.calls.forgeWWWStart[0].resolve({nicks:['TEST_A','TEST_B'],state:base});
+    await c.flush();
+    run(`clanData = {players:[{nick:'TEST_A',values:{3:400,7:500},confirmedAt:'2026-12-19'},{nick:'TEST_B',values:{3:900}}],leaderSummary:{totalPoints:7},updatedAt:'PREV'};
+      meData = {nick:'TEST_A',current:{3:400},confirmedAt:'2026-12-19',ranking:{overallRank:5}};
+      trendsData = {updatedAt:'PREV',weekly:[]}; clanDirty = trendsDirty = meDirty = false;`);
+    const save = run('executeSave({3:"450"}, false)');
+    c.calls.forgeWWWZapis.at(-1).resolve({current:{3:450},confirmedAt:'2026-12-20',changed:true,message:'Zapisano.'});
+    await save;
+    assert.equal(run('clanData.players[0].values[3]'),450);
+    assert.equal(run('clanData.players[0].values[7]'),500);
+    assert.equal(run('clanData.players[1].values[3]'),900);
+    assert.equal(run('clanData.leaderSummary.totalPoints'),7);
+    assert.equal(run('meData.current[3]'),450);
+    assert.equal(run('meData.ranking.overallRank'),5);
+    assert.deepEqual(['forgeWWWKlan','forgeWWWTrendy','forgeWWWJa'].map(count),[0,0,0]);
+
+    c.$('clan').onclick();
+    assert.equal(count('forgeWWWKlan'),1);
+    assert.equal(c.$('clan-content').hidden,false);
+    assert.match(c.$('clan-updated').textContent,/do odświeżenia/);
+    c.$('rankings').onclick();
+    assert.equal(count('forgeWWWKlan'),1);
+    assert.equal(c.$('rankings-content').hidden,false);
+    c.calls.forgeWWWKlan.at(-1).resolve({players:[],leaderSummary:{totalPoints:8},updatedAt:'NEW'});
+    await c.flush();
+    assert.equal(run('clanData.leaderSummary.totalPoints'),8);
+    assert.doesNotMatch(c.$('rankings-updated').textContent,/poprzednie/);
+
+    c.$('clan').onclick();
+    c.$('clan-sub-trends').onclick();
+    assert.equal(count('forgeWWWTrendy'),1);
+    assert.equal(c.$('trends-content').hidden,false);
+    assert.equal(c.$('trends-loading').hidden,true);
+    assert.match(c.$('clan-updated').textContent,/poprzednie.*odświeżam/);
+    c.$('resources').onclick();
+    const saveAgain = run('executeSave({3:"451"}, false)');
+    c.calls.forgeWWWZapis.at(-1).resolve({current:{3:451},confirmedAt:'2026-12-20',changed:true,message:'Zapisano.'});
+    await saveAgain;
+    assert.equal(count('forgeWWWTrendy'),1);
+    c.$('clan').onclick();
+    assert.equal(count('forgeWWWTrendy'),2);
+    c.calls.forgeWWWTrendy[0].resolve({updatedAt:'STALE',weekly:[]});
+    await c.flush();
+    assert.equal(run('trendsData.updatedAt'),'PREV');
+    c.calls.forgeWWWTrendy[1].resolve({updatedAt:'FRESH',weekly:[]});
+    await c.flush();
+    assert.equal(run('trendsData.updatedAt'),'FRESH');
+
+    c.$('resources').onclick();
+    const pulseCount = count('forgeWWWPuls');
+    const noop = run('executeSave({3:"451"}, false)');
+    c.calls.forgeWWWZapis.at(-1).resolve({current:{3:451},confirmedAt:'2026-12-20',changed:false,message:'Bez zmian.'});
+    await noop;
+    assert.equal(run('trendsDirty'),false);
+    assert.equal(count('forgeWWWPuls'),pulseCount);
+
+    const whileLeaving = run('executeSave({3:"452"}, false)');
+    run("tab='clan'; clanSubTab='trends';");
+    c.calls.forgeWWWZapis.at(-1).resolve({current:{3:452},confirmedAt:'2026-12-20',changed:true,message:'Zapisano.'});
+    await whileLeaving;
+    assert.equal(count('forgeWWWTrendy'),3);
+    c.calls.forgeWWWTrendy.at(-1).reject(new Error('Test odczytu'));
+    await c.flush();
+    assert.equal(c.$('trends-content').hidden,false);
+    assert.equal(c.$('trends-error').hidden,false);
+    assert.match(c.$('clan-updated').textContent,/poprzednie/);
+
+    c.$('resources').onclick();
+    const duringLogout = run('executeSave({3:"453"}, false)');
+    run('lockApp()');
+    c.calls.forgeWWWZapis.at(-1).resolve({current:{3:453},confirmedAt:'2026-12-20',changed:true,message:'Zapisano.'});
+    await duringLogout;
+    assert.equal(run('state'),null);
+    assert.equal(run('clanData'),null);
+  }
+
+  // Distinguish resource changes, activity-only writes and explicit confirmation.
+  {
+    for (const [amount, confirm, valuesChanged] of [['45000',false,false],['45001',false,true],['45000',true,false]]) {
+      const sf = createServerFixture({initialHammers:45000});
+      const baseline = clone(sf.ctx.forgeWWWStan('TEST01','').current);
+      const result = clone(sf.ctx.forgeWWWZapis({nick:'TEST01',section:'resources',fields:{3:amount},baseline,confirm,token:''}));
+      assert.equal(result.error,undefined);
+      assert.equal(result.current[3],Number(amount));
+      assert.equal(result.valuesChanged,valuesChanged);
+      assert.equal(result.historyRecorded,true);
+      assert.equal(result.effect.pointsDelta,valuesChanged ? 10 : 0);
+      assert.equal(result.changed,true);
+      if (confirm) assert.match(result.resourceFeedback,/potwierdzony/);
+      else if (valuesChanged) assert.match(result.resourceFeedback,/zmienione pola/);
+      else assert.match(result.resourceFeedback,/Odnotowano wpis\. Wartości bez zmian/);
+    }
+  }
+
   // P1: Optional state failure in forgeWWWStart falls back to state:null, while real errors still throw
   {
     const badHdr = createServerFixture({ badHeader: true });

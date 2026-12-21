@@ -52,6 +52,7 @@ Formularz WWW oraz panel statystyk dla klanu **DeathKing · DKG** oparty na Goog
 
 - `AGENTS.md` — reguły dla agentów AI, architektura i standardy weryfikacji.
 - `CLAUDE.md` — skrót wskazujący na `AGENTS.md` i dokumenty handover.
+- [Roadmapa](docs/ROADMAP.md) — uzgodnione tematy do późniejszego sprawdzenia.
 - `docs/CONVERSATION_HANDOVER.md` — aktualny stan, ustalone zasady i backlog na następny czat.
 - `docs/PROJECT_HISTORY.md` — chronologia zmian od startera do PRD Wersja 26.
 - `outputs/forge-www/DeathKing.html` — źródło interfejsu WWW.
