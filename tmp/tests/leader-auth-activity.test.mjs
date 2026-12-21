@@ -54,7 +54,7 @@ export async function run() {
   // 4. Discord previews: no `today`, pings on `notToday`/`inactive*`, zero pings on `points`/`resources`
   assert.equal(dash.discordPreview.today, undefined);
   const pNot = dash.discordPreview.notToday;
-  assert.equal(pNot.mentionCount, 3); // 07, 05/06 deduped, 03
+  assert.equal(pNot.mentionCount, 5); // war window: nobody has 5/8 yet; 05/06 deduped, 04 has no ID
   assert.deepEqual(Array.from(pNot.skippedNoPing), ['Gracz_04']);
   assert.ok(pNot.content.includes('<@100000000000000007>'));
   assert.ok(pNot.content.includes('<@100000000000000003>'));
@@ -65,8 +65,8 @@ export async function run() {
   const inlineFields = pNot.embeds[0].fields.filter(f => f.inline);
   assert.equal(inlineFields.length, 3);
   assert.equal(inlineFields[0].name, '📊 Gotowość klanu');
-  assert.ok(inlineFields[0].value.includes('2 / 7') && inlineFields[0].value.includes('29%'));
-  assert.ok(inlineFields[0].value.includes('🟩') && inlineFields[0].value.includes('⬜'));
+  assert.ok(inlineFields[0].value.includes('0 / 7') && inlineFields[0].value.includes('0%'));
+  assert.ok(inlineFields[0].value.includes('⬜'.repeat(10)));
   assert.equal(inlineFields[1].name, '🏆 Obecny potencjał');
   assert.ok(inlineFields[1].value.includes('1 160 220 pkt'));
   assert.equal(inlineFields[2].name, '⏰ Koniec okna');

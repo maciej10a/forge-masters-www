@@ -59,10 +59,10 @@ export default {
       }, 500);
     }
 
-    // Force safe mentions even if caller omits allowed_mentions.
+    // Always override caller-supplied allowed_mentions: user pings only.
     const forwardPayload = {
       ...discordPayload,
-      allowed_mentions: discordPayload.allowed_mentions || { parse: ["users"] },
+      allowed_mentions: { parse: ["users"] },
     };
     const discordUrl = webhookUrl + (webhookUrl.includes("?") ? "&" : "?") + "wait=true";
 

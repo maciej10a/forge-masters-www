@@ -205,7 +205,56 @@ export async function run() {
     globalThis.fetch = origFetch;
   }
 
-  // 10. Chunk splitting for long messages
+  // 10. Worker overrides unsafe allowed_mentions from caller
+  try {
+    let body = null;
+    globalThis.fetch = async (_url, init) => { body = JSON.parse(init.body); return new Response('{"id":"1"}', { status: 200 }); };
+    await workerMod.default.fetch(
+      new Request('https://relay.example.test/send', {
+        method: 'POST',
+        headers: { 'X-Relay-Secret': 's' },
+        body: JSON.stringify({ content: '@everyone', allowed_mentions: { parse: ['everyone', 'roles'] } }),
+      }),
+      { RELAY_SECRET: 's', DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/FAKE' }
+    );
+    assert.deepEqual(body.allowed_mentions, { parse: ['users'] });
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  // 11. War window (Mon 01:00 - Tue <03:00) pings only players who are not ready
+  const names = ['Młotki', 'Skorupki', 'Zwierzaki i jaja do połączenia', 'Kupony umiejętności', 'Klucze do wierzchowców'];
+  const entry = (ts, nick, name) => [ts, ts.slice(0, 10), nick, name, 1, 2, 1];
+  const warHist = [
+    entry('2026-12-21 20:00:00', 'Gracz_01', 'Potwierdzenie całego stanu'),
+    ...names.map(n => entry('2026-12-21 21:00:00', 'Gracz_02', n)),
+    ...names.slice(0, 4).map(n => entry('2026-12-21 21:00:00', 'Gracz_03', n)),
+    entry('2026-12-21 21:05:00', 'Gracz_03', 'Młotki'),
+    entry('2026-12-21 00:30:00', 'Gracz_05', 'Potwierdzenie całego stanu'),
+  ];
+  const at = nowIso => {
+    const w = createLeaderHarness({ nowIso, histRows: warHist });
+    const dash = w.api.leaderWWWDashboard(w.login().token);
+    return { dash, msg: dash.discordPreview.notToday };
+  };
+  const ping = n => '<@10000000000000000' + n + '>';
+
+  for (const nowIso of ['2026-12-21 22:00:00', '2026-12-22 02:59:00']) {
+    const { dash, msg } = at(nowIso);
+    assert.equal(dash.isMondayWar, true, nowIso);
+    assert.ok(!msg.content.includes(ping(1)), 'confirmed player must not be pinged');
+    assert.ok(!msg.content.includes(ping(2)), 'player with 5/8 must not be pinged');
+    assert.ok(msg.content.includes(ping(3)), 'player with 4/8 must be pinged');
+    assert.ok(msg.content.includes(ping(5)), 'entry before 01:00 does not count');
+    assert.equal(dash.notReady.length, 5);
+    assert.equal(dash.notReady.find(p => p.nick === 'Gracz_03').warCount, 4);
+    assert.ok(msg.embeds[0].fields[0].value.startsWith('**2 / 7**'));
+  }
+  assert.equal(at('2026-12-21 00:59:00').dash.isMondayWar, false);
+  assert.equal(at('2026-12-21 01:00:00').dash.isMondayWar, true);
+  assert.equal(at('2026-12-22 03:00:00').dash.isMondayWar, false);
+
+  // 12. Chunk splitting for long messages
   const chunks = h.api.leaderWWWSplitChunks_(Array.from({ length: 120 }, (_, i) => `Wiersz testowy numer ${i}`).join('\n'), 200);
   assert.ok(chunks.length > 5);
   assert.ok(chunks.every(c => c.length <= 200));

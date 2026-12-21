@@ -800,7 +800,7 @@ main {
       <article id="card-not-today" class="card border-warn">
         <div class="card-head">
           <div>
-            <h2>⏳ Dzisiaj NIE wpisali się</h2>
+            <h2 id="not-today-title">⏳ Dzisiaj NIE wpisali się</h2>
             <p class="card-sub" id="not-today-sub"></p>
           </div>
           <div class="btn-group">
@@ -1057,6 +1057,12 @@ function demoDashboard() {
       { nick: 'Gracz_04', daysSince: 4, lastDate: '2026-12-17', hasDiscordId: false },
       { nick: 'Gracz_03', daysSince: 2, lastDate: '2026-12-19', hasDiscordId: true }
     ],
+    notReady: [
+      { nick: 'Gracz_03', warCount: 0, hasDiscordId: true },
+      { nick: 'Gracz_04', warCount: 0, hasDiscordId: false },
+      { nick: 'Gracz_05', warCount: 0, hasDiscordId: true },
+      { nick: 'Gracz_06', warCount: 0, hasDiscordId: true }
+    ],
     inactive3: [
       { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true },
       { nick: 'Gracz_05', daysSince: 6, lastDate: '2026-12-15', hasDiscordId: true },
@@ -1190,7 +1196,7 @@ function renderPlayerChips(container, list, mode) {
   list.forEach(item => {
     const chip = document.createElement('span');
     chip.className = 'chip';
-    if (mode === 'inactive3') chip.classList.add('late');
+    if (mode === 'inactive3' || mode === 'war') chip.classList.add('late');
     else if (mode === 'inactive5') chip.classList.add('very-late');
     else if (mode === 'inactive7') chip.classList.add('critical');
 
@@ -1202,6 +1208,8 @@ function renderPlayerChips(container, list, mode) {
     meta.className = 'meta';
     if (mode === 'today') {
       meta.textContent = item.lastTime || '';
+    } else if (mode === 'war') {
+      meta.textContent = item.warCount + '/8';
     } else {
       meta.textContent = typeof item.daysSince === 'number' ? (item.daysSince + ' ' + dayWord(item.daysSince)) : 'brak wpisu';
     }
@@ -1262,13 +1270,18 @@ function renderDashboard() {
   });
 
   $('today-sub').textContent = todayList.length + ' z ' + total + ' graczy uzupełniło dziś dane.';
-  $('not-today-sub').textContent = notTodayList.length + ' z ' + total + ' graczy nie wpisało jeszcze dziś danych.';
+  const war = Boolean(dashData.isMondayWar);
+  const notReadyList = dashData.notReady || [];
+  $('not-today-title').textContent = war ? '⚔️ Jeszcze niegotowi przed wojną' : '⏳ Dzisiaj NIE wpisali się';
+  $('not-today-sub').textContent = war
+    ? notReadyList.length + ' z ' + total + ' graczy bez potwierdzenia i z mniej niż 5/8 zasobów od pon. 01:00.'
+    : notTodayList.length + ' z ' + total + ' graczy nie wpisało jeszcze dziś danych.';
   $('inactive3-sub').textContent = i3.length + ' graczy nie wpisało się od co najmniej 3 dni (łącznie z 5+ i 7+).';
   $('inactive5-sub').textContent = i5.length + ' graczy nie wpisało się od co najmniej 5 dni (łącznie z 7+).';
   $('inactive7-sub').textContent = i7.length + ' graczy nie wpisało się od co najmniej 7 dni.';
 
   renderPlayerChips($('today-list'), todayList, 'today');
-  renderPlayerChips($('not-today-list'), notTodayList, 'inactive3');
+  renderPlayerChips($('not-today-list'), war ? notReadyList : notTodayList, war ? 'war' : 'inactive3');
   $('btn-not-today-important').hidden = !dashData.isMondayWar;
   renderPlayerChips($('inactive3-list'), i3, 'inactive3');
   renderPlayerChips($('inactive5-list'), i5, 'inactive5');
@@ -1780,7 +1793,10 @@ function openDiscordModal(kind, channel) {
   activeDiscordKind = kind;
   activeDiscordChannel = channel === 'important' ? 'important' : 'codziennik';
   const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
-  $('discord-modal-title').textContent = 'Discord (' + chLabel + ') · ' + (DISCORD_TITLES[kind] || kind);
+  const title = kind === 'notToday' && dashData && dashData.isMondayWar
+    ? 'Przypomnienie przed wojną: brak gotowości'
+    : (DISCORD_TITLES[kind] || kind);
+  $('discord-modal-title').textContent = 'Discord (' + chLabel + ') · ' + title;
   const envText = dashData && dashData.env === 'PRD' ? 'PRD' : 'TRYB TEST';
   const parts = ['Kanał: ' + chLabel, 'Środowisko: ' + envText];
   if (preview) {
