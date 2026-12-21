@@ -177,6 +177,30 @@ export function run() {
     assert.equal(emptyPuls.isMondayWindow, false);
     assert.equal(emptyPuls.goal, null);
 
+    // Monday 00:59 -> BEFORE 01:00 window starts -> goal: null (do not show previous week)
+    const hMonEarly = createPrdHarness({ initialPin: '', nowIso: '2026-12-07 00:59:00' });
+    const monEarlyPuls = JSON.parse(JSON.stringify(hMonEarly.ctx.forgeWWWPuls('')));
+    assert.equal(monEarlyPuls.isMondayWindow, false);
+    assert.equal(monEarlyPuls.goal, null);
+
+    // Monday 01:00 -> exact start of Monday window -> goal populated
+    const hMon01 = createPrdHarness({ initialPin: '', nowIso: '2026-12-07 01:00:00' });
+    const mon01Puls = JSON.parse(JSON.stringify(hMon01.ctx.forgeWWWPuls('')));
+    assert.equal(mon01Puls.isMondayWindow, true);
+    assert.ok(mon01Puls.goal);
+
+    // Tuesday 02:59 -> last minute inside window -> goal populated
+    const hTueLast = createPrdHarness({ initialPin: '', nowIso: '2026-12-08 02:59:00' });
+    const tueLastPuls = JSON.parse(JSON.stringify(hTueLast.ctx.forgeWWWPuls('')));
+    assert.equal(tueLastPuls.isMondayWindow, true);
+    assert.ok(tueLastPuls.goal);
+
+    // Tuesday 03:00 -> exact end of Monday window -> goal: null
+    const hTue03 = createPrdHarness({ initialPin: '', nowIso: '2026-12-08 03:00:00' });
+    const tue03Puls = JSON.parse(JSON.stringify(hTue03.ctx.forgeWWWPuls('')));
+    assert.equal(tue03Puls.isMondayWindow, false);
+    assert.equal(tue03Puls.goal, null);
+
     // Tuesday 03:05 -> outside Monday window -> goal: null
     const hTueLate = createPrdHarness({ initialPin: '', nowIso: '2026-12-08 03:05:00' });
     const tueLatePuls = JSON.parse(JSON.stringify(hTueLate.ctx.forgeWWWPuls('')));
