@@ -66,7 +66,7 @@ Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (b
   - `RELAY_SECRET` — zgodny z `FORGE_LEADER_DISCORD_RELAY_SECRET`
 - **Ustalone zachowanie powiadomień Discord**:
   - `✅ Dzisiaj wpisali się` — bez przycisku wysyłki (nie pingujemy aktywnych).
-  - `⏳ Dzisiaj NIE wpisali się` — realne pingi `<@ID>` nad embedem; w poniedziałek (`pon. 00:00 – wt. przed 03:00 CET`) automatyczny **layout przedwojenny** z paskiem gotowości i dwa przyciski: **`#codziennik`** oraz **`#najważniejsze-info`**.
+  - `⏳ Dzisiaj NIE wpisali się` — realne pingi `<@ID>` nad embedem; w oknie `pon. 01:00 – wt. przed 03:00` czasu polskiego pingi dostają tylko osoby niegotowe (bez pełnego potwierdzenia i z mniej niż 5/8 zasobów od początku okna) i działa automatyczny **layout przedwojenny** z paskiem gotowości i dwa przyciski: **`#codziennik`** oraz **`#najważniejsze-info`**.
   - `3+ / 5+ / 7+ dni` — pingi `<@ID>` nad embedem (z deduplikacją alt-kont i pomijaniem pustych ID).
   - `points`, `resources`, `trends` — bogate embedy **bez pingów**.
 - **Przed przejściem na PRD aplikacji lidera**:
