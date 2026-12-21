@@ -45,3 +45,10 @@ Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW a�
   - `#1`: dodano `forgeWWWEfektZapisu_` podpięty do `forgeWWWZapis` oraz modal **„Efekt Twojego zapisu”** (`#effect-modal`) po zapisie zasobów.
 - **Operacje na produkcji (poza kodem w repo)**: zaktualizowano komunikat w `Konfiguracja formularza!A15` pod funkcje v26, wykonano rotację `FORGE_WWW_PIN` w `ScriptProperties` (bez ujawniania wartości), wysłano piątkowy raport dziennego pulsu na kanał klanowy Discord oraz przeprowadzono rotację 2 wpisów w rosterze arkusza z zachowaniem formuł.
 - **Poza zakresem tego repo**: prywatny draft skórki świątecznej (`christmas-draft/`) oraz roboczy przewodnik PDF (odłożona poprawa zrzutów ekranu i układu jednokolumnowego pod telefon).
+
+## Etap 8 — Szybszy start, feedback po zapisie i świąteczna edycja (PRD Wersje 27–31)
+- **PR #1 (`1cdd6fa` / merge `81c80b6`)**: połączony odczyt startowy `forgeWWWStart(token, savedNick)`, poprawki P0/P1 startu, poprawka fałszywych odznak/rekordu przy braku `beforeJa`, pojedynczy skan `Historia wpisów` przy zapisie zasobów oraz poprawka świeżości widoków po zapisie.
+- **PR #2 (`33aab9f` / merge `ca31d88`, PRD Wersja 28)**: rozbudowany feedback po zapisie zasobów klanowych (bez skórki).
+- **Wersja 29**: wdrożenie świątecznej skórki v8 (zielono-złoty nagłówek, naprzemienne zielone/czerwone zakładki, lampki, czapka Mikołaja, kołyszące się bombki, choinki na przycisku `Zapisz`, padający śnieg `54` płatki z `❄️` toggle, dopasowanie mobilne `<=639px`), osadzona melodyjka MP3 (`playGiftMelody` / `<audio id="gift-melody">`, bez zewnętrznych zależności sieciowych) oraz zaktualizowane życzenia.
+- **Wersja 30**: automatyczne jednorazowe otwarcie prezentu przy pierwszym wejściu w przeglądarce (`hasOpenedGift()` + `if (IS_XMAS && !hasOpenedGift()) openGiftModal()`), zapamiętywane po rozpakowaniu i zamknięciu w `localStorage`.
+- **Wersja 31**: doprecyzowana wskazówka w życzeniach o ponownym otwarciu przyciskiem `„🎄 Wesołych Świąt!”` w nagłówku (backend bez zmian względem `ca31d88`).
