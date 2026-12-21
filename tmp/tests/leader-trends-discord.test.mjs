@@ -254,6 +254,61 @@ export async function run() {
   assert.equal(at('2026-12-21 01:00:00').dash.isMondayWar, true);
   assert.equal(at('2026-12-22 03:00:00').dash.isMondayWar, false);
 
+  // Wpis dodany po otwarciu panelu: wysyłka liczy listę od nowa i nie pinguje tej osoby.
+  {
+    const hist = [];
+    const late = createLeaderHarness({ nowIso: '2026-12-21 20:00:00', histRows: hist });
+    const tok = late.login().token;
+    const before = late.api.leaderWWWDashboard(tok);
+    assert.ok(before.notReady.some(x => x.nick === 'Gracz_03'));
+    hist.push(['2026-12-21 19:59:00', '2026-12-21', 'Gracz_03', 'Potwierdzenie całego stanu', '', '2026-12-21', '']);
+    const sent = late.api.leaderWWWSendDiscord(tok, 'notToday');
+    assert.equal(sent.ok, true);
+    const content = late.fetchCalls.map(c => c.payload.content || '').join(' ');
+    assert.ok(content.includes('<@100000000000000001>'));
+    assert.ok(!content.includes('<@100000000000000003>'), 'player who just confirmed must not be pinged');
+  }
+
+  // Poniedziałkowy wzór na #najważniejsze-info.
+  {
+    const icon = 'https://example.test/icon.png';
+    const mon = createLeaderHarness({
+      nowIso: '2026-12-21 20:00:00', botAvatarUrl: icon, relayUrl: 'https://relay.example.test/send', relaySecret: 's',
+      histRows: [
+        ['2026-12-21 10:00:00', '2026-12-21', 'Gracz_01', 'Młotki', 100, 600, 500],
+        ['2026-12-21 11:00:00', '2026-12-21', 'Gracz_02', 'Kryształy', 50, 20, -30],
+        ['2026-12-19 11:00:00', '2026-12-19', 'Gracz_03', 'Młotki', 0, 999, 999],
+      ],
+    });
+    const tok = mon.login().token;
+    const preview = mon.api.leaderWWWDashboard(tok).discordPreview.notTodayImportant;
+    assert.equal(mon.api.leaderWWWSendDiscord(tok, 'notToday', 'important').ok, true);
+    const payload = mon.fetchCalls[0].payload;
+    assert.equal(payload.channel, 'important');
+    assert.equal(payload.username, 'DeathKing · DKG');
+    assert.equal(payload.avatar_url, icon);
+    assert.equal(payload.content, preview.content);
+    assert.ok(payload.content.startsWith('🔔 **Jeszcze bez wpisu w tym oknie (5 slotów / 4 os.):**'));
+    assert.ok(!payload.content.includes('<@100000000000000001>'), 'player with an entry is not pinged');
+    assert.equal(payload.content.split('<@100000000000000005>').length, 2, 'shared Discord ID pinged once');
+    const embed = payload.embeds[0];
+    assert.ok(embed.title.endsWith('📊 Gotowość przed wtorkową wojną · Poniedziałek (21.12)'));
+    assert.equal(embed.footer.text, 'DeathKing · DKG · Gotowość przed wojną');
+    assert.equal(embed.footer.icon_url, icon);
+    assert.ok(embed.fields[0].name.startsWith('👥 Dzisiaj uzupełnili (2 / 7 · 29%)'));
+    assert.ok(embed.fields[1].value.includes('🔨 **+500** Młotków'));
+    assert.ok(embed.fields[1].value.includes('💎 **-30** Kryształów'));
+
+    // Nazwa i ikonka bota w każdym typie wiadomości.
+    for (const kind of ['notToday', 'inactive3', 'inactive5', 'inactive7', 'points', 'resources', 'trends']) {
+      const before = mon.fetchCalls.length;
+      assert.equal(mon.api.leaderWWWSendDiscord(tok, kind).ok, true, kind);
+      const sent = mon.fetchCalls.slice(before).map(c => c.payload);
+      assert.ok(sent.every(p => p.username === 'DeathKing · DKG' && p.avatar_url === icon), kind);
+      assert.equal(sent.at(-1).embeds[0].footer.icon_url, icon, kind);
+    }
+  }
+
   // 12. Chunk splitting for long messages
   const chunks = h.api.leaderWWWSplitChunks_(Array.from({ length: 120 }, (_, i) => `Wiersz testowy numer ${i}`).join('\n'), 200);
   assert.ok(chunks.length > 5);

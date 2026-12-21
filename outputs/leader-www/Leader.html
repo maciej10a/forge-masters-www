@@ -1788,8 +1788,47 @@ function renderDiscordPreview(container, preview) {
   container.append(card);
 }
 
-function openDiscordModal(kind, channel) {
-  const preview = getPreview(kind);
+let discordOpenSeq = 0;
+
+// Świeży odczyt arkusza przed podglądem: ktoś mógł się wpisać po otwarciu panelu.
+async function openDiscordModal(kind, channel) {
+  if (discordSending) return;
+  const seq = ++discordOpenSeq;
+  activeDiscordKind = '';
+  $('discord-modal-title').textContent = 'Discord';
+  $('discord-modal-meta').textContent = '';
+  $('discord-modal-preview').replaceChildren();
+  $('discord-modal-status').className = 'modal-status';
+  $('discord-modal-status').textContent = 'Odświeżam listę graczy…';
+  $('discord-send-btn').disabled = true;
+  $('discord-modal').hidden = false;
+
+  if (kind !== 'trends') {
+    try {
+      const res = await request('leaderWWWDashboard');
+      if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
+      if (seq !== discordOpenSeq) return;
+      dashData = res;
+      renderDashboard();
+    } catch (err) {
+      if (seq !== discordOpenSeq) return;
+      if (isAuthError(err)) {
+        closeDiscordModal();
+        lockApp('Sesja wygasła lub PIN został zmieniony.');
+        return;
+      }
+      $('discord-modal-status').className = 'modal-status err';
+      $('discord-modal-status').textContent = '❌ Nie udało się odświeżyć listy. Zamknij i spróbuj ponownie.';
+      return;
+    }
+  }
+  showDiscordPreview(kind, channel);
+}
+
+function showDiscordPreview(kind, channel) {
+  // „Ważne” ma w oknie przedwojennym osobny wzór wiadomości.
+  const important = kind === 'notToday' && channel === 'important' && dashData && dashData.discordPreview;
+  const preview = (important && dashData.discordPreview.notTodayImportant) || getPreview(kind);
   activeDiscordKind = kind;
   activeDiscordChannel = channel === 'important' ? 'important' : 'codziennik';
   const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
@@ -1815,11 +1854,11 @@ function openDiscordModal(kind, channel) {
   $('discord-send-btn').textContent = activeDiscordChannel === 'important' ? '🚨 Wyślij na #najważniejsze-info' : '🚀 Wyślij na #codziennik';
   $('discord-send-btn').className = activeDiscordChannel === 'important' ? 'btn-discord btn-important' : 'btn-discord';
   $('discord-send-btn').disabled = !preview || discordSending || (dashData && dashData.webhookConfigured === false);
-  $('discord-modal').hidden = false;
 }
 
 function closeDiscordModal() {
   if (discordSending) return;
+  discordOpenSeq++;
   $('discord-modal').hidden = true;
   activeDiscordKind = '';
   activeDiscordChannel = 'codziennik';
@@ -1837,7 +1876,8 @@ async function sendDiscordMessage() {
     const res = await request('leaderWWWSendDiscord', activeDiscordKind, activeDiscordChannel);
     if (!res || res.error) throw new Error((res && res.error) || 'Wysyłka nie powiodła się.');
     $('discord-modal-status').className = 'modal-status ok';
-    $('discord-modal-status').textContent = '✅ Wysłano na ' + chLabel + ' (' + (res.sentChunks || 1) + ' wiad.).';
+    // Serwer liczy listę od nowa przy wysyłce, więc liczba oznaczeń może być mniejsza niż w podglądzie.
+    $('discord-modal-status').textContent = '✅ Wysłano na ' + chLabel + ' (' + (res.sentChunks || 1) + ' wiad., oznaczeń: ' + (res.mentionCount || 0) + ').';
   } catch (err) {
     if (isAuthError(err)) {
       discordSending = false;

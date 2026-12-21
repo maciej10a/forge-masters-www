@@ -43,7 +43,7 @@ Repozytorium (`main` po PR #5, `a858f7b`) w pełni odpowiada działającej produ
 
 ---
 
-## 3. Aplikacja Lidera — stan po Etapie 9 (TEST Wersja 9, kod w `main` @ `f865384`)
+## 3. Aplikacja Lidera — stan na 22.12.2026 (TEST Wersja 12)
 
 Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (bez ingerencji w produkcyjny `ForgeWWW.gs` v33), na razie na prywatnej kopii arkusza **TEST**:
 
@@ -52,6 +52,20 @@ Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (b
   - `outputs/leader-www/LeaderWWW.gs` — standalone backend Apps Script z osadzonym `Leader.html`.
   - `outputs/leader-www/discord-relay-worker.js` — lekki darmowy Cloudflare Worker relay (`POST /send`, `X-Relay-Secret`, routing 2 kanałów Discord, `?wait=true`).
   - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita testowa aplikacji lidera (**3/3 PASSED**).
+### Stan TEST i Workera (22.12.2026)
+
+- TEST **Wersja 12**: dwa pliki w edytorze, `Kod.gs` (`LeaderWWW.gs` bez `leaderWWWHtml_()`, `doGet` czyta `createHtmlOutputFromFile("Leader")`) i `Leader.html`. Cofnięcie: Wersja 11 (odświeżanie listy), 10 (`a4864fe`) lub 9 (`b873d2e`).
+- Worker zaktualizowany ręcznie przez właściciela do wersji z `a4864fe` (wcześniej działał starszy, jednokanałowy kod spoza repo). Wdrożonego kodu nie zweryfikowano przez API (brak uprawnień konektora).
+- Potwierdzone przez właściciela: widok `⚔️ Jeszcze niegotowi przed wojną` oraz dostarczenie wiadomości „Punkty” na testowy `#codziennik`.
+- **Niesprawdzone**: kanał `#najważniejsze-info`, pingi do niegotowych, liczniki `x/8`.
+- Na czas testów `DISCORD_WEBHOOK_IMPORTANT_URL` może mieć ten sam webhook co `DISCORD_WEBHOOK_URL`; docelowe webhooki właściciel poda po udanych testach (ustawia je w Secrets, nigdy w repo).
+- **W TEST od Wersji 11**: przed podglądem wiadomości Discord panel pobiera świeże dane (przycisk wysyłki zablokowany do czasu odczytu). Sama wysyłka już wcześniej liczyła listę od nowa po stronie serwera. Zachowania po zalogowaniu w Wersji 11 jeszcze nie potwierdzono.
+- Wysyłka kodu do TEST: `clasp` 3.4.1 w folderze `forge-clasp` w profilu użytkownika, poza repo (`clasp pull` i porównanie przed `clasp push`).
+- **W TEST od Wersji 12** (działania po zalogowaniu i wysyłki jeszcze nie potwierdzono): osobny poniedziałkowy wzór właściciela dla `#najważniejsze-info` (`Gotowość przed wtorkową wojną`): pingi **tylko dla graczy bez żadnego wpisu** od pon. 01:00, ruch w skarbcu = netto z kolumny G wg daty poniedziałku. `#codziennik` bez zmian (wszyscy niegotowi). Nazwa bota `DeathKing · DKG` jest w kodzie; ikonka z `FORGE_LEADER_BOT_AVATAR_URL` (wariant PNG, URL nie w repo).
+- **Do zrobienia (propozycja, bez decyzji właściciela)**: brać gotowość, listę i potencjał (`L10`) z zakładki `Gotowość przed wojną` (układ PRD i TEST zgodny w sprawdzonych nagłówkach i formułach; okno od pon. 00:00, a panel liczy od 01:00; niepusta `C5` = inny tydzień, wtedy nie wysyłać).
+- Na razie wysyłka tylko przez testowy webhook w Cloudflare; kopia TEST arkusza ma inne dane niż PRD, a pingi są prawdziwe.
+- Testy Panelu padają na kopii roboczej z CRLF (`core.autocrlf=true`); uruchamiaj je na plikach z LF.
+
 - **Klucze konfiguracji (`ScriptProperties` projektu Apps Script lidera)**:
   - `FORGE_LEADER_SHEET_ID` — ID arkusza (`TEST` lub docelowo `PRD`)
   - `FORGE_LEADER_PIN` (+ auto-generowane `FORGE_LEADER_SALT`)

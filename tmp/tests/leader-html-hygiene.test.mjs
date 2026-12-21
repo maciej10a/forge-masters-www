@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { leaderGs, leaderHtml } from './leader-harness.mjs';
 
 export async function run() {
+  await runDiscordRefresh();
   // 1. Embedded HTML matches Leader.html 1:1
   const embedded = vm.runInNewContext(leaderGs + '\nleaderWWWHtml_()');
   assert.equal(embedded, leaderHtml, 'leaderWWWHtml_() must match outputs/leader-www/Leader.html exactly');
@@ -39,4 +40,47 @@ export async function run() {
     assert.ok(!/cdn\.discordapp\.com/i.test(text), `${label} must not hardcode Discord CDN avatar URL`);
     assert.ok(!/@gmail\.com/i.test(text), `${label} must not contain personal email addresses`);
   }
+}
+
+// Podgląd Discord musi najpierw pobrać świeżą listę, a przycisk wysyłki czeka na wynik.
+async function runDiscordRefresh() {
+  const js = leaderHtml.replace(/\r\n/g, '\n').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const code = js.slice(js.indexOf('let discordOpenSeq'), js.indexOf('async function sendDiscordMessage'));
+  const els = {};
+  const $ = id => (els[id] ||= { textContent: '', className: '', disabled: false, hidden: true, replaceChildren() {} });
+  const pending = [];
+  const shown = [];
+  const ctx = {
+    $, DISCORD_TITLES: {}, discordSending: false, activeDiscordKind: '', activeDiscordChannel: 'codziennik',
+    dashData: { discordPreview: { notToday: { mentionCount: 2 } } },
+    request: fn => new Promise((resolve, reject) => pending.push({ fn, resolve, reject })),
+    renderDashboard() {}, isAuthError: () => false, lockApp() {},
+    renderDiscordPreview: (_el, p) => shown.push(p.mentionCount),
+  };
+  ctx.getPreview = kind => ctx.dashData.discordPreview[kind];
+  vm.createContext(ctx);
+  vm.runInContext(code, ctx);
+  const fresh = n => ({ discordPreview: { notToday: { mentionCount: n } } });
+
+  const open = ctx.openDiscordModal('notToday', 'codziennik');
+  assert.equal(pending[0].fn, 'leaderWWWDashboard');
+  assert.equal($('discord-send-btn').disabled, true, 'send blocked while refreshing');
+  assert.deepEqual(shown, [], 'stale preview must not be shown');
+  pending[0].resolve(fresh(1));
+  await open;
+  assert.deepEqual(shown, [1]);
+  assert.equal($('discord-send-btn').disabled, false);
+
+  const failed = ctx.openDiscordModal('notToday', 'codziennik');
+  pending[1].reject(new Error('offline'));
+  await failed;
+  assert.equal($('discord-send-btn').disabled, true, 'send stays blocked when refresh fails');
+  assert.equal(ctx.activeDiscordKind, '');
+
+  const cancelled = ctx.openDiscordModal('notToday', 'codziennik');
+  ctx.closeDiscordModal();
+  pending[2].resolve(fresh(5));
+  await cancelled;
+  assert.equal($('discord-modal').hidden, true, 'closed modal must stay closed');
+  assert.deepEqual(shown, [1]);
 }
