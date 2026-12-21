@@ -43,20 +43,46 @@ Repozytorium (`main` po PR #5, `a858f7b`) w pełni odpowiada działającej produ
 
 ---
 
-## 3. Punkt startowy dla kolejnego czatu — nowy formularz: aplikacja lidera
+## 3. Aplikacja Lidera — stan po Etapie 9 (TEST Wersja 9, kod w `main` @ `f865384`)
 
-Kolejna sesja skupi się na **nowym formularzu — aplikacji lidera**. Przed rozpoczęciem implementacji warto ustalić:
-1. Czy aplikacja lidera ma być **osobnym projektem Apps Script / osobnym `/exec`**, czy wydzielonym widokiem/trybem (z osobnym PIN-em lub rolą w `ScriptProperties`) korzystającym z tego samego arkusza `Zasoby klanowe v.2`.
-2. Zakres funkcji (np. zarządzanie rosterem z zachowaniem formuł, wpisywanie wyników `Hall of Fame`, zarządzanie komunikatem `Konfiguracja formularza!A15`, podgląd `Błędne aktualizacje`, gotowość przed wojną, akcje Discord/podsumowania).
-3. Zasady autoryzacji i izolacji — **najpierw prywatna kopia TEST na fikcyjnych danych**, potem decyzja o PRD.
+Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (bez ingerencji w produkcyjny `ForgeWWW.gs` v33), na razie na prywatnej kopii arkusza **TEST**:
+
+- **Pliki w repo**:
+  - `outputs/leader-www/Leader.html` — UI klienta (zero `innerHTML`, 3 zakładki: `📋 Aktywność`, `💎 Punkty i zasoby`, `📈 Trendy klanu`, ciemny podgląd Discord Embedów w modalu).
+  - `outputs/leader-www/LeaderWWW.gs` — standalone backend Apps Script z osadzonym `Leader.html`.
+  - `outputs/leader-www/discord-relay-worker.js` — lekki darmowy Cloudflare Worker relay (`POST /send`, `X-Relay-Secret`, routing 2 kanałów Discord, `?wait=true`).
+  - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita testowa aplikacji lidera (**3/3 PASSED**).
+- **Klucze konfiguracji (`ScriptProperties` projektu Apps Script lidera)**:
+  - `FORGE_LEADER_SHEET_ID` — ID arkusza (`TEST` lub docelowo `PRD`)
+  - `FORGE_LEADER_PIN` (+ auto-generowane `FORGE_LEADER_SALT`)
+  - `FORGE_LEADER_ENV` — `TEST` albo `PRD`
+  - `FORGE_LEADER_PLAYER_FORM_URL` — opcjonalny klikalny link `/exec` do **formularza graczy** (PRD v33)
+  - `FORGE_LEADER_BOT_AVATAR_URL` — opcjonalna ikona bota (awatar webhooka + ikonka w stopce embeda)
+  - `FORGE_LEADER_DISCORD_RELAY_URL` + `FORGE_LEADER_DISCORD_RELAY_SECRET` — wysyłka przez Cloudflare Worker (omija `HTTP 429` ze wspólnego IP Google)
+  - `FORGE_LEADER_DISCORD_WEBHOOK` / `FORGE_LEADER_DISCORD_WEBHOOK_IMPORTANT` — opcjonalny fallback bezpośredni (bez relay)
+- **Secrets w Cloudflare Workerze**:
+  - `DISCORD_WEBHOOK_URL` — kanał `#codziennik`
+  - `DISCORD_WEBHOOK_IMPORTANT_URL` — kanał `#najważniejsze-info`
+  - `RELAY_SECRET` — zgodny z `FORGE_LEADER_DISCORD_RELAY_SECRET`
+- **Ustalone zachowanie powiadomień Discord**:
+  - `✅ Dzisiaj wpisali się` — bez przycisku wysyłki (nie pingujemy aktywnych).
+  - `⏳ Dzisiaj NIE wpisali się` — realne pingi `<@ID>` nad embedem; w poniedziałek (`pon. 00:00 – wt. przed 03:00 CET`) automatyczny **layout przedwojenny** z paskiem gotowości i dwa przyciski: **`#codziennik`** oraz **`#najważniejsze-info`**.
+  - `3+ / 5+ / 7+ dni` — pingi `<@ID>` nad embedem (z deduplikacją alt-kont i pomijaniem pustych ID).
+  - `points`, `resources`, `trends` — bogate embedy **bez pingów**.
+- **Przed przejściem na PRD aplikacji lidera**:
+  1. W `Secrets` Cloudflare Workera podmienić `DISCORD_WEBHOOK_URL` i `DISCORD_WEBHOOK_IMPORTANT_URL` na docelowe kanały klanowe oraz wygenerować świeży `RELAY_SECRET`.
+  2. Utworzyć osobny projekt Apps Script PRD (lub zaktualizować docelowy) z `FORGE_LEADER_SHEET_ID` arkusza PRD, silnym `FORGE_LEADER_PIN`, `FORGE_LEADER_ENV=PRD` i świeżym `FORGE_LEADER_DISCORD_RELAY_SECRET`.
+  3. Rozważyć przyszłe rozszerzenia: zarządzanie rosterem z ochroną formuł, wpisy `Hall of Fame`, podgląd `Błędne aktualizacje`, edycja `Konfiguracja formularza!A15`.
 
 ---
 
 ## 4. Checklista na start nowej rozmowy
 
-1. Sprawdź repozytorium i uruchom testy lokalne:
+1. Sprawdź repozytorium i uruchom obie suity testów lokalnych:
    ```bash
    node tmp/run-tests.mjs
+   node tmp/run-leader-tests.mjs
    ```
 2. Przeczytaj [`AGENTS.md`](../AGENTS.md) przed zmianami w kodzie lub testach.
 3. Nie mieszaj zmian aplikacji lidera z bieżącym produkcyjnym `ForgeWWW.gs` (`Wersja 33`) bez jawnego zatwierdzenia zakresu.
+4. Przy dużych wklejeniach do Monaco w Apps Script pamiętaj, że subagent bez `Ctrl+V` może być wolny — do ręcznych podmian używaj **Zarządzaj wdrożeniami → Edytuj (ołówek) → Nowa wersja** (ten sam `/exec`), żeby nie tworzyć duplikatów wdrożeń.

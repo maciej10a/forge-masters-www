@@ -54,3 +54,22 @@ Chronologiczny, zanonimizowany zapis prac wykonanych od startu formularza WWW a�
 - **Wersja 31**: doprecyzowana wskazówka w życzeniach o ponownym otwarciu przyciskiem `„🎄 Wesołych Świąt!”` w nagłówku (backend bez zmian względem `ca31d88`).
 - **PR #4 (`41d8f87` / merge `1aab1a1`, PRD Wersja 32 · 21.12.2026, 00:16 CET)**: przesunięcie okna widoczności poniedziałkowego paska gotowości `#goal-bar` z pon. 00:00 na **pon. 01:00 – wt. przed 03:00** czasu polskiego.
 - **PR #5 (merge `a858f7b`, PRD Wersja 33 · 21.12.2026, 15:07 CET)**: poprawiony odczyt punktów efektu zapisu (`totalPoints` zamiast `overallPoints`), zwiększony zakres dziennego Pulsu z 500 do **1000** ostatnich wpisów, ujednolicona granica serii tygodniowej **pon. 01:00 – wt. przed 03:00**, rozróżnienie `valuesChanged` / `historyRecorded` oraz płynne odświeżanie widoków z zachowaniem poprzednich danych.
+
+## Etap 9 — Aplikacja Lidera (osobny projekt Apps Script, TEST Wersja 9) i Cloudflare Worker relay
+- **Architektura**: wydzielony, samodzielny projekt Apps Script + osobny `/exec` (`outputs/leader-www/LeaderWWW.gs` + `outputs/leader-www/Leader.html`), bez ingerencji w produkcyjny formularz graczy (`PRD Wersja 33`). Wszystkie ID, PIN, link formularza graczy, ikona bota i klucze relay przechowywane wyłącznie w `ScriptProperties`.
+- **Zakres UI (`Leader.html`, zero `innerHTML`)**:
+  - **Bramka PIN lidera** (`FORGE_LEADER_PIN` + `FORGE_LEADER_SALT`, `SHA-256`, rate-limit 10 prób / 60 s, pigułka środowiska `TRYB TEST` / `PRD`).
+  - **Zakładka `📋 Aktywność`**: kafle KPI (`Dzisiaj`, `Brak dziś`, `3+ dni`, `5+ dni`, `7+ dni`) oraz listy graczy: `✅ Dzisiaj wpisali się` (z godziną, bez przycisku Discord), `⏳ Dzisiaj NIE wpisali się`, `⏰ 3+ dni`, `⚠️ 5+ dni`, `🚨 7+ dni` (z liczbą dni i znacznikiem `bez DC ID`).
+  - **Zakładka `💎 Punkty i zasoby`**: łączny potencjał punktowy + 5 kategorii z udziałem Top 5 (`Panel lidera`) oraz 8 zasobów klanu (potwierdzone w tygodniu + suma całego klanu).
+  - **Zakładka `📈 Trendy klanu`**: wykres SVG i tabela tygodni z liczbami i zmianami zasobów, przekrój Tech/poziomów oraz Top 5 przyrostów, progresu % i spadków z 7 dni.
+- **Integracja Discord Embeds**:
+  - Wszystkie wysyłki przerobione na bogate **Discord Embedy** w stylu `DeathKing · DKG` z ciemnym podglądem wizualnym w modalu (własny bezpieczny parser DOM `renderDiscordMarkdown`, bez `innerHTML`).
+  - Zasada pingów: **zero pingów** dla podsumowań (`points`, `resources`, `trends`), realne `<@USER_ID>` nad embedem wyłącznie dla nieaktywnych (`notToday`, `inactive3`, `inactive5`, `inactive7`) z deduplikacją alt-kont i pomijaniem graczy bez ID Discord.
+  - Opcjonalny klikalny link **`Formularz DeathKing`** (`FORGE_LEADER_PLAYER_FORM_URL`) oraz awatar bota i ikonka w stopce (`FORGE_LEADER_BOT_AVATAR_URL`).
+  - **Osobny layout poniedziałkowy** (`isMondayWar`: poniedziałek + wtorek przed `03:00 CET`) dla `notToday`: `⚔️ Przypomnienie przed wojną · poniedziałek`, pasek gotowości `🟩`/`⬜`, obecny potencjał i koniec okna (`Wtorek 03:00 CET`).
+  - **Dwa kanały Discord**: na poniedziałki karta `⏳ Dzisiaj NIE wpisali się` pokazuje dwa przyciski — **`💬 Wyślij na #codziennik`** (`channel="codziennik"`) oraz **`🚨 Wyślij na #najważniejsze-info`** (`channel="important"`).
+- **Obejście `HTTP 429` ze wspólnego IP Google Apps Script**:
+  - Dodano auto-retry w GAS (`leaderWWWFetchDiscord_` z obsługą `retry_after` / `Retry-After`) oraz zdiagnozowano blokadę Cloudflare (~3415 s) na współdzieloną pulę IP Google.
+  - Zbudowano i wdrożono lekki darmowy **Cloudflare Worker relay** (`outputs/leader-www/discord-relay-worker.js`): `GAS → Worker (/send z X-Relay-Secret) → Discord (?wait=true)`, routing na `DISCORD_WEBHOOK_URL` (`#codziennik`) oraz `DISCORD_WEBHOOK_IMPORTANT_URL` (`#najważniejsze-info`), wymuszanie `allowed_mentions: { parse: ["users"] }` i zwracanie `id` wiadomości.
+- **Testy i weryfikacja**: dodano modułową suitę `node tmp/run-leader-tests.mjs` (**3/3 PASSED**: `leader-auth-activity`, `leader-trends-discord`, `leader-html-hygiene`) wraz z testami jednostkowymi Workera; istniejąca suita aplikacji graczy nadal przechodzi **5/5 PASSED**. Commit kodu: `f865384`.
+- **Wdrożenie testowe**: na prywatnej kopii arkusza TEST działa samodzielny projekt Apps Script (**Wersja 9**, ten sam link `/exec`) zweryfikowany na żywo bez błędów w konsoli oraz z potwierdzoną wysyłką testową przez Cloudflare Worker bez `HTTP 429`.
