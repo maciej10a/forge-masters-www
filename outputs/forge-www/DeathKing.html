@@ -2737,7 +2737,7 @@ async function request(name, payload) {
       bestStreakDays: 3,
       achievements: [
         { id: 'war_ready', icon: '✅', title: 'Gotowy na wojnę', tier: 'bronze', unlocked: true, detail: 'Stan na bieżący tydzień zaliczony', nextHint: '' },
-        { id: 'streak', icon: '🔥', title: 'Seria na czas', tier: 'bronze', unlocked: true, detail: '2 tyg. z rzędu przed wojną', nextHint: 'Następny próg: 5 tyg. z rzędu (brakuje 3).' },
+        { id: 'streak', icon: '🔥', title: 'Seria na czas', tier: 'bronze', unlocked: true, detail: '2 tyg. z rzędu · Pon. od 01:00 do wt. przed 03:00', nextHint: 'Następny próg: 5 tyg. z rzędu (brakuje 3).' },
         { id: 'daily_streak', icon: '⚡', title: 'Seria dzienna', tier: 'silver', unlocked: true, detail: '3 dni z rzędu', nextHint: 'Następny próg: 7 dni z rzędu (brakuje 4).' },
         { id: 'clan_leader', icon: '👑', title: 'Lider klanu', tier: 'legend', unlocked: true, detail: '#1 w łącznym potencjale klanu', nextHint: '' },
         { id: 'early_bird', icon: '⏰', title: 'Ranny ptaszek', tier: 'locked', unlocked: false, detail: 'Jeszcze nie w tym tygodniu', nextHint: 'Wyślij wpis zasobów w poniedziałek przed 12:00 czasu polskiego.' }
@@ -4210,7 +4210,8 @@ function renderMeAchievements() {
   if (streakWeeks > 0) {
     const streakPill = document.createElement('span');
     streakPill.className = 'ach-streak-pill';
-    streakPill.textContent = '🔥 Seria: ' + streakWeeks + ' tyg.';
+    streakPill.textContent = '🔥 Seria tygodniowa: ' + streakWeeks + ' tyg.';
+    streakPill.title = 'Pon. od 01:00 do wt. przed 03:00, czasu polskiego';
     right.append(streakPill);
   }
   const streakDays = typeof meData.streakDays === 'number' ? meData.streakDays : 0;
@@ -4516,7 +4517,7 @@ async function loadMe(force = false) {
 
 function formatPulseText(p) {
   if (!p || typeof p.todayCount !== 'number') return '';
-  if (p.todayCount <= 0) return '👥 Dziś jeszcze nikt nie zaktualizował stanu — bądź pierwszy!';
+  if (p.todayCount <= 0) return '👥 Dziś jeszcze nikt się nie wpisał — bądź pierwszy!';
   const n = p.todayCount;
   const osWord = n === 1 ? ' osoba' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' osoby' : ' osób');
   const countPart = p.totalPlayers > 0 ? (n + '/' + p.totalPlayers + osWord) : (n + osWord);
@@ -4532,7 +4533,7 @@ function formatPulseText(p) {
     }
     tail = ' (ostatni: ' + p.lastNick + (when ? ' · ' + when : '') + ')';
   }
-  return '👥 Dziś zaktualizowało już ' + countPart + tail;
+  return '👥 Dziś wpisało się ' + countPart + tail;
 }
 
 function formatCompactPts(v) {
