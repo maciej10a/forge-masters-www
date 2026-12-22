@@ -75,6 +75,8 @@ export async function run() {
     assert.deepEqual([by.get('Gracz_01').count, by.get('Gracz_01').confirmed], [2, false]);
     assert.deepEqual([by.get('Gracz_02').count, by.get('Gracz_02').confirmed], [0, true]);
   }
+  assert.ok(dash.lastUpdates.every(u => u.daysSince === null || u.daysSince >= 0));
+  assert.ok(dash.lastUpdates.some(u => u.daysSince === 9));
   const nicks = Array.from(dash.lastUpdates, u => u.nick);
   assert.deepEqual(nicks, nicks.slice().sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' })));
 

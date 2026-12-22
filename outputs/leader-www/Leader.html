@@ -533,6 +533,14 @@ main {
 .me-hist-wrap.updates-wrap {
   max-height: none;
 }
+/* Kolory wieku wpisu jak w arkuszu (formatowanie warunkowe „Zasoby graczy”). */
+.age-0 { background: #87cf69; }
+.age-1 { background: #c7f0d0; }
+.age-2 { background: #ffd2a3; }
+.age-3 { background: #fff1a3; }
+.age-4 { background: #ffb9bd; }
+.age-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+.age-legend span { padding: 3px 8px; border: 1px solid #c9ccda; border-radius: 8px; }
 .tr-res-line {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -817,6 +825,13 @@ main {
             <p class="card-sub">Wszyscy gracze alfabetycznie. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali.</p>
           </div>
         </div>
+        <div class="age-legend" aria-label="Legenda kolorów: ile dni od ostatniego wpisu">
+          <span class="age-0">Dzisiaj</span>
+          <span class="age-1">1 dzień temu</span>
+          <span class="age-2">2 dni temu</span>
+          <span class="age-3">3 dni temu</span>
+          <span class="age-4">4 dni i więcej</span>
+        </div>
         <div class="me-hist-wrap updates-wrap">
           <table class="me-hist">
             <thead><tr><th>Gracz</th><th>Ostatnio</th><th>Cały stan</th><th>Zasoby</th></tr></thead>
@@ -1085,12 +1100,12 @@ function demoDashboard() {
     updatedAt: '2026-12-21 15:40',
     totalPlayers: 6,
     lastUpdates: [
-      { nick: 'Gracz_01', lastDate: '2026-12-21', lastTime: '14:15', count: 7, confirmed: false },
-      { nick: 'Gracz_02', lastDate: '2026-12-21', lastTime: '11:02', count: 1, confirmed: false },
-      { nick: 'Gracz_03', lastDate: '2026-12-19', lastTime: '20:40', count: 8, confirmed: true },
-      { nick: 'Gracz_04', lastDate: '2026-12-17', lastTime: '09:00', count: 3, confirmed: false },
-      { nick: 'Gracz_05', lastDate: '2026-12-15', lastTime: '18:05', count: 8, confirmed: true },
-      { nick: 'Gracz_06', lastDate: '', lastTime: '', count: null, confirmed: null }
+      { nick: 'Gracz_01', lastDate: '2026-12-21', lastTime: '14:15', count: 7, confirmed: false, daysSince: 0 },
+      { nick: 'Gracz_02', lastDate: '2026-12-21', lastTime: '11:02', count: 1, confirmed: false, daysSince: 0 },
+      { nick: 'Gracz_03', lastDate: '2026-12-19', lastTime: '20:40', count: 8, confirmed: true, daysSince: 2 },
+      { nick: 'Gracz_04', lastDate: '2026-12-17', lastTime: '09:00', count: 3, confirmed: false, daysSince: 4 },
+      { nick: 'Gracz_05', lastDate: '2026-12-15', lastTime: '18:05', count: 8, confirmed: true, daysSince: 6 },
+      { nick: 'Gracz_06', lastDate: '', lastTime: '', count: null, confirmed: null, daysSince: null }
     ],
     today: [
       { nick: 'Gracz_01', lastTime: '14:15', hasDiscordId: true },
@@ -1283,8 +1298,10 @@ function renderLastUpdates(list) {
       ? p.lastDate.slice(8, 10) + '.' + p.lastDate.slice(5, 7) + (p.lastTime ? ' ' + p.lastTime : '')
       : 'brak';
     const full = p.confirmed === null ? '—' : p.confirmed ? '✅' : '❌';
-    [p.nick, when, full, p.count === null ? '—' : p.count + '/8'].forEach(text => {
+    const age = typeof p.daysSince === 'number' ? 'age-' + Math.min(p.daysSince, 4) : '';
+    [p.nick, when, full, p.count === null ? '—' : p.count + '/8'].forEach((text, col) => {
       const td = document.createElement('td');
+      if (age && col < 2) td.className = age;
       td.textContent = text;
       tr.append(td);
     });
