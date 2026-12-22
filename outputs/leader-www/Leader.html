@@ -541,7 +541,9 @@ main {
 .age-4 { background: #ffb9bd; }
 .me-hist th button { border: 0; background: none; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
 .age-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
-.age-legend span { padding: 3px 8px; border: 1px solid #c9ccda; border-radius: 8px; }
+.age-legend button { padding: 6px 10px; border: 2px solid #c9ccda; border-radius: 8px; font: inherit; cursor: pointer; }
+.age-legend button[aria-pressed="true"] { border-color: #1f2430; font-weight: 700; }
+.age-count { margin-top: 6px; font-size: 12px; }
 .tr-res-line {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -823,16 +825,17 @@ main {
         <div class="card-head">
           <div>
             <h2>🕒 Ostatnie aktualizacje</h2>
-            <p class="card-sub">Wszyscy gracze. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali. Listę można sortować: kliknij nagłówek kolumny, drugie kliknięcie odwraca kolejność.</p>
+            <p class="card-sub">Wszyscy gracze. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali. Listę można sortować: kliknij nagłówek kolumny, drugie kliknięcie odwraca kolejność. Można też filtrować: kliknij kolor, a drugie kliknięcie przywróci wszystkich.</p>
           </div>
         </div>
-        <div class="age-legend" aria-label="Legenda kolorów: ile dni od ostatniego wpisu">
-          <span class="age-0">Dzisiaj</span>
-          <span class="age-1">1 dzień temu</span>
-          <span class="age-2">2 dni temu</span>
-          <span class="age-3">3 dni temu</span>
-          <span class="age-4">4 dni i więcej</span>
+        <div class="age-legend" role="group" aria-label="Filtr i legenda kolorów: ile dni od ostatniego wpisu">
+          <button type="button" class="age-0" data-age="0" aria-pressed="false">Dzisiaj</button>
+          <button type="button" class="age-1" data-age="1" aria-pressed="false">1 dzień temu</button>
+          <button type="button" class="age-2" data-age="2" aria-pressed="false">2 dni temu</button>
+          <button type="button" class="age-3" data-age="3" aria-pressed="false">3 dni temu</button>
+          <button type="button" class="age-4" data-age="4" aria-pressed="false">4 dni i więcej</button>
         </div>
+        <div class="age-count" id="age-count" aria-live="polite"></div>
         <div class="me-hist-wrap updates-wrap">
           <table class="me-hist">
             <thead><tr><th><button type="button" data-sort="name">Gracz ▲</button></th><th><button type="button" data-sort="last">Ostatnio</button></th><th><button type="button" data-sort="full">Cały stan</button></th><th><button type="button" data-sort="count">Zasoby</button></th></tr></thead>
@@ -1311,10 +1314,16 @@ function sortUpdates(list) {
   });
 }
 
+// Filtr po kolorze: null = wszyscy. Gracze bez żadnego wpisu nie mają koloru.
+let updatesAge = null;
+const ageOf = p => typeof p.daysSince === 'number' ? Math.min(p.daysSince, 4) : null;
+
 function renderLastUpdates(list) {
   const body = $('last-updates-body');
   body.textContent = '';
-  sortUpdates(list).forEach(p => {
+  const shown = updatesAge === null ? list : list.filter(p => ageOf(p) === updatesAge);
+  $('age-count').textContent = updatesAge === null ? '' : 'Pokazano ' + shown.length + ' z ' + list.length + ' graczy.';
+  sortUpdates(shown).forEach(p => {
     const tr = document.createElement('tr');
     const when = p.lastDate
       ? p.lastDate.slice(8, 10) + '.' + p.lastDate.slice(5, 7) + (p.lastTime ? ' ' + p.lastTime : '')
@@ -2024,6 +2033,12 @@ $('pin-form').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', () => lockApp(''));
 $('tab-activity').addEventListener('click', () => setTab('activity'));
+document.querySelectorAll('[data-age]').forEach(btn => btn.addEventListener('click', () => {
+  const age = Number(btn.getAttribute('data-age'));
+  updatesAge = updatesAge === age ? null : age;
+  document.querySelectorAll('[data-age]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-age')) === updatesAge)));
+  renderLastUpdates((dashData && dashData.lastUpdates) || []);
+}));
 document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
   const key = btn.getAttribute('data-sort');
   updatesSort = { key, dir: updatesSort.key === key ? -updatesSort.dir : SORT_COLUMNS[key].first };
