@@ -805,14 +805,24 @@ function leaderWWWPobierzBaze_(plik) {
 }
 
 function leaderWWWDashboard(token) {
+  // Pomiar czasu kroków: same milisekundy, bez danych graczy. Widoczne w „Uruchomienia”.
+  const czasy = [];
+  let ostatni = Date.now();
+  const krok = nazwa => { const teraz = Date.now(); czasy.push(nazwa + "=" + (teraz - ostatni)); ostatni = teraz; };
   leaderWWWAutoryzuj_(token);
+  krok("auth");
   const plik = leaderWWWPlik_();
   const strefa = plik.getSpreadsheetTimeZone();
   const env = leaderWWWEnv_();
+  krok("otwarcie");
   const bazaVals = leaderWWWPobierzBaze_(plik);
+  krok("gracze");
   const discordMap = leaderWWWDiscordMap_(plik);
+  krok("discord");
   const activity = leaderWWWAktywnosc_(plik, bazaVals, discordMap, strefa);
+  krok("historia");
   const summary = leaderWWWPanelSummary_(plik, bazaVals);
+  krok("panel");
   const dateInfo = leaderWWWDataPl_(strefa);
   const ctx = {
     env,
@@ -828,6 +838,9 @@ function leaderWWWDashboard(token) {
   ["notToday", "inactive3", "inactive5", "inactive7", "points", "resources"].forEach(k => {
     discordPreview[k] = leaderWWWZbudujDiscord_(k, ctx);
   });
+
+  krok("wiadomosci");
+  console.log("czasy ms: " + czasy.join(" "));
 
   return {
     env,
