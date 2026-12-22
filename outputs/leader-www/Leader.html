@@ -1023,6 +1023,8 @@ main {
 
 <script>
 const TOKEN_KEY = 'forge-dkg-leader-token';
+const CACHE_KEY = 'forge-dkg-leader-dash';
+const CACHE_MAX_MS = 24 * 60 * 60 * 1000;
 const SECTION_HSL = {
   'Kuźnia': [212, 78],
   'Zwierzaki': [28, 92],
@@ -1205,7 +1207,27 @@ function request(fn, ...args) {
   });
 }
 
+// Ostatni odczyt trzymany w przeglądarce, żeby tabele były od razu po wejściu.
+// Bez podglądów Discorda (zawierają ID graczy); wysyłka i tak pobiera świeże dane.
+function saveDashCache(data) {
+  if ($('app-main').hidden) return;
+  try {
+    const { discordPreview, ...rest } = data;
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: rest }));
+  } catch (_) {}
+}
+
+function readDashCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    return c && c.data && Date.now() - c.savedAt < CACHE_MAX_MS ? c.data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function lockApp(message) {
+  try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
   token = '';
   try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
   dashData = null;
@@ -1473,6 +1495,7 @@ async function loadDashboard(force) {
     renderDashboard();
     return;
   }
+  if (!dashData) dashData = readDashCache();
   dashLoading = true;
   dashError = '';
   renderDashboard();
@@ -1480,6 +1503,7 @@ async function loadDashboard(force) {
     const res = await request('leaderWWWDashboard');
     if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
     dashData = res;
+    saveDashCache(res);
   } catch (err) {
     if (isAuthError(err)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
@@ -1924,6 +1948,7 @@ async function openDiscordModal(kind, channel) {
       if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
       if (seq !== discordOpenSeq) return;
       dashData = res;
+      saveDashCache(res);
       renderDashboard();
     } catch (err) {
       if (seq !== discordOpenSeq) return;

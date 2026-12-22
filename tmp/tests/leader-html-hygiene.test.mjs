@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { leaderGs, leaderHtml } from './leader-harness.mjs';
 
 export async function run() {
+  runDashCache();
   await runDiscordRefresh();
   // 1. Embedded HTML matches Leader.html 1:1
   const embedded = vm.runInNewContext(leaderGs + '\nleaderWWWHtml_()');
@@ -48,6 +49,33 @@ export async function run() {
   }
 }
 
+// Pamięć w przeglądarce: bez podglądów Discorda, ważna dobę, nie zapisuje po wylogowaniu.
+function runDashCache() {
+  const js = leaderHtml.replace(/\r\n/g, '\n').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const code = js.slice(js.indexOf('function saveDashCache'), js.indexOf('function lockApp'));
+  const store = new Map();
+  const app = { hidden: false };
+  const ctx = {
+    CACHE_KEY: 'k', CACHE_MAX_MS: 1000, $: () => app, Date, JSON,
+    localStorage: { setItem: (k, v) => store.set(k, v), getItem: k => store.get(k) ?? null },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(code, ctx);
+
+  ctx.saveDashCache({ totalPlayers: 3, discordPreview: { notToday: { content: '<@1>' } } });
+  assert.ok(!store.get('k').includes('<@1>'), 'Discord preview must not be stored');
+  assert.equal(ctx.readDashCache().totalPlayers, 3);
+
+  store.set('k', JSON.stringify({ savedAt: Date.now() - 5000, data: { totalPlayers: 3 } }));
+  assert.equal(ctx.readDashCache(), null, 'expired cache is ignored');
+
+  store.clear();
+  app.hidden = true;
+  ctx.saveDashCache({ totalPlayers: 3 });
+  assert.equal(store.size, 0, 'nothing is stored after logout');
+  assert.ok(js.includes('localStorage.removeItem(CACHE_KEY)'), 'logout clears the cache');
+}
+
 // Podgląd Discord musi najpierw pobrać świeżą listę, a przycisk wysyłki czeka na wynik.
 async function runDiscordRefresh() {
   const js = leaderHtml.replace(/\r\n/g, '\n').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -60,7 +88,7 @@ async function runDiscordRefresh() {
     $, DISCORD_TITLES: {}, discordSending: false, activeDiscordKind: '', activeDiscordChannel: 'codziennik',
     dashData: { discordPreview: { notToday: { mentionCount: 2 } } },
     request: fn => new Promise((resolve, reject) => pending.push({ fn, resolve, reject })),
-    renderDashboard() {}, isAuthError: () => false, lockApp() {},
+    renderDashboard() {}, saveDashCache() {}, isAuthError: () => false, lockApp() {},
     renderDiscordPreview: (_el, p) => shown.push(p.mentionCount),
   };
   ctx.getPreview = kind => ctx.dashData.discordPreview[kind];
