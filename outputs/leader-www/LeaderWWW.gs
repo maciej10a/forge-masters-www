@@ -9,6 +9,7 @@ const LEADER_RELAY_SECRET_KEY = "FORGE_LEADER_DISCORD_RELAY_SECRET";
 const LEADER_ENV_KEY = "FORGE_LEADER_ENV";
 const LEADER_PLAYER_FORM_URL_KEY = "FORGE_LEADER_PLAYER_FORM_URL";
 const LEADER_BOT_AVATAR_URL_KEY = "FORGE_LEADER_BOT_AVATAR_URL";
+const LEADER_PINGS_KEY = "FORGE_LEADER_PINGS";
 const LEADER_PIN_FAILS_KEY = "forge_leader_pin_fails";
 
 const LEADER_DISCORD_KINDS = ["notToday", "inactive3", "inactive5", "inactive7", "points", "resources", "trends"];
@@ -505,7 +506,16 @@ function leaderWWWAktywnosc_(plik, bazaVals, discordMap, strefa) {
   };
 }
 
+// Oznaczenia: na PRD wyłączone, dopóki FORGE_LEADER_PINGS=on; w TEST włączone, chyba że "off".
+function leaderWWWPingi_() {
+  const raw = String(PropertiesService.getScriptProperties().getProperty(LEADER_PINGS_KEY) || "").trim().toLowerCase();
+  if (raw === "on") return true;
+  if (raw === "off") return false;
+  return leaderWWWEnv_() !== "PRD";
+}
+
 function leaderWWWMentions_(list) {
+  const pingi = leaderWWWPingi_();
   const seenIds = {};
   const mentions = [];
   const skippedNoPing = [];
@@ -514,13 +524,13 @@ function leaderWWWMentions_(list) {
     if (p.discordId) {
       if (!seenIds[p.discordId]) {
         seenIds[p.discordId] = true;
-        mentions.push("<@" + p.discordId + ">");
+        mentions.push(pingi ? "<@" + p.discordId + ">" : "@" + p.nick);
       }
     } else {
       skippedNoPing.push(p.nick);
     }
   }
-  return { mentions, mentionCount: mentions.length, skippedNoPing };
+  return { mentions, mentionCount: pingi ? mentions.length : 0, persons: mentions.length, skippedNoPing };
 }
 
 function leaderWWWZbudujDiscord_(kind, ctx) {
@@ -559,7 +569,7 @@ function leaderWWWZbudujDiscord_(kind, ctx) {
     const activity = ctx.activity || {};
     const allMissing = activity.missingRaw || [];
     const missing = withId(allMissing);
-    const { mentions, mentionCount, skippedNoPing } = leaderWWWMentions_(missing);
+    const { mentions, mentionCount, persons: uniquePersons, skippedNoPing } = leaderWWWMentions_(missing);
     const done = Math.max(0, total - allMissing.length);
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const points = (ctx.summary || {}).totalPoints;
@@ -598,7 +608,7 @@ function leaderWWWZbudujDiscord_(kind, ctx) {
       ],
       "Gotowość przed wojną"
     );
-    const persons = mentionCount + skippedNoPing.length;
+    const persons = uniquePersons + skippedNoPing.length;
     const content = mentions.length
       ? "🔔 **Jeszcze bez wpisu w tym oknie (" + missing.length + " slotów / " + persons + " os.):**\n" + mentions.join(" ")
       : "";

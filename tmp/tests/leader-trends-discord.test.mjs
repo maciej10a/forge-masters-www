@@ -322,6 +322,22 @@ export async function run() {
     }
   }
 
+  // Na PRD bez FORGE_LEADER_PINGS=on wiadomość idzie zwykłym tekstem, bez oznaczeń.
+  {
+    const send = (env, flag) => {
+      const x = createLeaderHarness({ env, relayUrl: 'https://relay.example.test/send', relaySecret: 's' });
+      if (flag) x.props.set('FORGE_LEADER_PINGS', flag);
+      const tok = x.login().token;
+      for (const kind of ['notToday', 'inactive3', 'inactive5', 'inactive7']) {
+        assert.equal(x.api.leaderWWWSendDiscord(tok, kind, 'important').ok, true, kind);
+      }
+      return x.fetchCalls.map(c => JSON.stringify(c.payload));
+    };
+    assert.ok(send('PRD').every(p => !p.includes('<@') && p.includes('@Gracz_')));
+    assert.ok(send('PRD', 'on').every(p => p.includes('<@')));
+    assert.ok(send('TEST', 'off').every(p => !p.includes('<@')));
+  }
+
   // 12. Chunk splitting for long messages
   const chunks = h.api.leaderWWWSplitChunks_(Array.from({ length: 120 }, (_, i) => `Wiersz testowy numer ${i}`).join('\n'), 200);
   assert.ok(chunks.length > 5);
