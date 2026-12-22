@@ -100,11 +100,12 @@ header h1 {
 .logout-btn:hover { background: #32384c; }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin-top: 8px;
 }
 .tabs button {
+  grid-column: span 2;
   min-height: 40px;
   border: 2px solid var(--line);
   border-radius: 10px;
@@ -113,6 +114,9 @@ header h1 {
   background: #535a73;
   color: #fff;
   cursor: pointer;
+}
+.tabs button:nth-child(n+4) {
+  grid-column: span 3;
 }
 .tabs button[aria-pressed="true"] {
   background: var(--blue);
@@ -526,6 +530,20 @@ main {
   text-align: left;
   font-weight: 600;
 }
+.me-hist-wrap.updates-wrap {
+  max-height: none;
+}
+/* Kolory wieku wpisu jak w arkuszu (formatowanie warunkowe „Zasoby graczy”). */
+.age-0 { background: #87cf69; }
+.age-1 { background: #c7f0d0; }
+.age-2 { background: #ffd2a3; }
+.age-3 { background: #fff1a3; }
+.age-4 { background: #ffb9bd; }
+.me-hist th button { border: 0; background: none; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.age-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+.age-legend button { padding: 6px 10px; border: 2px solid #c9ccda; border-radius: 8px; font: inherit; cursor: pointer; }
+.age-legend button[aria-pressed="true"] { border-color: #1f2430; font-weight: 700; }
+.age-count { margin-top: 6px; font-size: 12px; }
 .tr-res-line {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -753,6 +771,8 @@ main {
     </div>
     <nav id="main-tabs" class="tabs" role="tablist" aria-label="Widoki panelu lidera" hidden>
       <button type="button" id="tab-activity" role="tab" aria-pressed="true">📋 Aktywność</button>
+      <button type="button" id="tab-updates" role="tab" aria-pressed="false">🕒 Wpisy</button>
+      <button type="button" id="tab-messages" role="tab" aria-pressed="false">💬 Wiadomości</button>
       <button type="button" id="tab-summary" role="tab" aria-pressed="false">💎 Punkty i zasoby</button>
       <button type="button" id="tab-trends" role="tab" aria-pressed="false">📈 Trendy klanu</button>
     </nav>
@@ -785,6 +805,7 @@ main {
       <button type="button" id="dash-retry" class="btn-sec">Spróbuj ponownie</button>
     </div>
     <div id="activity-content" hidden>
+      <div id="pane-activity">
       <div id="activity-kpis" class="kpis"></div>
 
       <article id="card-today" class="card border-ok">
@@ -797,15 +818,43 @@ main {
         <div id="today-list" class="player-chips"></div>
       </article>
 
+      </div>
+
+      <div id="pane-updates" hidden>
+      <article id="card-last-updates" class="card">
+        <div class="card-head">
+          <div>
+            <h2>🕒 Ostatnie aktualizacje</h2>
+            <p class="card-sub">Wszyscy gracze. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali. Listę można sortować: kliknij nagłówek kolumny, drugie kliknięcie odwraca kolejność. Można też filtrować: kliknij kolor, a drugie kliknięcie przywróci wszystkich.</p>
+          </div>
+        </div>
+        <div class="age-legend" role="group" aria-label="Filtr i legenda kolorów: ile dni od ostatniego wpisu">
+          <button type="button" class="age-0" data-age="0" aria-pressed="false">Dzisiaj</button>
+          <button type="button" class="age-1" data-age="1" aria-pressed="false">1 dzień temu</button>
+          <button type="button" class="age-2" data-age="2" aria-pressed="false">2 dni temu</button>
+          <button type="button" class="age-3" data-age="3" aria-pressed="false">3 dni temu</button>
+          <button type="button" class="age-4" data-age="4" aria-pressed="false">4 dni i więcej</button>
+        </div>
+        <div class="age-count" id="age-count" aria-live="polite"></div>
+        <div class="me-hist-wrap updates-wrap">
+          <table class="me-hist">
+            <thead><tr><th><button type="button" data-sort="name">Gracz ▲</button></th><th><button type="button" data-sort="last">Ostatnio</button></th><th><button type="button" data-sort="full">Cały stan</button></th><th><button type="button" data-sort="count">Zasoby</button></th></tr></thead>
+            <tbody id="last-updates-body"></tbody>
+          </table>
+        </div>
+      </article>
+      </div>
+
+      <div id="pane-messages" hidden>
       <article id="card-not-today" class="card border-warn">
         <div class="card-head">
           <div>
-            <h2>⏳ Dzisiaj NIE wpisali się</h2>
+            <h2 id="not-today-title">⏳ Dzisiaj NIE wpisali się</h2>
             <p class="card-sub" id="not-today-sub"></p>
           </div>
           <div class="btn-group">
             <button type="button" class="btn-discord" data-discord-kind="notToday" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
-            <button type="button" id="btn-not-today-important" class="btn-discord btn-important" data-discord-kind="notToday" data-discord-channel="important" hidden>🚨 Wyślij na #najważniejsze-info</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="notToday" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
           </div>
         </div>
         <div id="not-today-list" class="player-chips"></div>
@@ -817,7 +866,10 @@ main {
             <h2>⏰ Nie wpisali się przez 3+ dni</h2>
             <p class="card-sub" id="inactive3-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive3">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive3" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive3" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive3-list" class="player-chips"></div>
       </article>
@@ -828,7 +880,10 @@ main {
             <h2>⚠️ Nie wpisali się przez 5+ dni</h2>
             <p class="card-sub" id="inactive5-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive5">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive5" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive5" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive5-list" class="player-chips"></div>
       </article>
@@ -839,10 +894,14 @@ main {
             <h2>🚨 Nie wpisali się przez 7+ dni</h2>
             <p class="card-sub" id="inactive7-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive7">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive7" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive7" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive7-list" class="player-chips"></div>
       </article>
+      </div>
     </div>
   </section>
 
@@ -858,7 +917,6 @@ main {
             <h2>🏆 Potencjał punktowy klanu</h2>
             <p class="card-sub" id="points-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="points">💬 Wyślij na Discord</button>
         </div>
         <div id="points-total" class="big-total"></div>
         <div id="points-grid" class="pgrid"></div>
@@ -870,7 +928,6 @@ main {
             <h2>📦 Liczby zasobów klanu</h2>
             <p class="card-sub" id="resources-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="resources">💬 Wyślij na Discord</button>
         </div>
         <div id="resources-grid" class="sgrid"></div>
       </article>
@@ -897,7 +954,6 @@ main {
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <select id="trends-cat-select" aria-label="Wybierz kategorię potencjału"></select>
-            <button type="button" class="btn-discord" data-discord-kind="trends">💬 Wyślij na Discord</button>
           </div>
         </div>
         <div class="me-svg-wrap">
@@ -967,6 +1023,8 @@ main {
 
 <script>
 const TOKEN_KEY = 'forge-dkg-leader-token';
+const CACHE_KEY = 'forge-dkg-leader-dash';
+const CACHE_MAX_MS = 24 * 60 * 60 * 1000;
 const SECTION_HSL = {
   'Kuźnia': [212, 78],
   'Zwierzaki': [28, 92],
@@ -1047,6 +1105,14 @@ function demoDashboard() {
     webhookConfigured: true,
     updatedAt: '2026-12-21 15:40',
     totalPlayers: 6,
+    lastUpdates: [
+      { nick: 'Gracz_01', lastDate: '2026-12-21', lastTime: '14:15', count: 7, confirmed: false, daysSince: 0 },
+      { nick: 'Gracz_02', lastDate: '2026-12-21', lastTime: '11:02', count: 1, confirmed: false, daysSince: 0 },
+      { nick: 'Gracz_03', lastDate: '2026-12-19', lastTime: '20:40', count: 8, confirmed: true, daysSince: 2 },
+      { nick: 'Gracz_04', lastDate: '2026-12-17', lastTime: '09:00', count: 3, confirmed: false, daysSince: 4 },
+      { nick: 'Gracz_05', lastDate: '2026-12-15', lastTime: '18:05', count: 8, confirmed: true, daysSince: 6 },
+      { nick: 'Gracz_06', lastDate: '', lastTime: '', count: null, confirmed: null, daysSince: null }
+    ],
     today: [
       { nick: 'Gracz_01', lastTime: '14:15', hasDiscordId: true },
       { nick: 'Gracz_02', lastTime: '11:02', hasDiscordId: true }
@@ -1056,6 +1122,12 @@ function demoDashboard() {
       { nick: 'Gracz_05', daysSince: 6, lastDate: '2026-12-15', hasDiscordId: true },
       { nick: 'Gracz_04', daysSince: 4, lastDate: '2026-12-17', hasDiscordId: false },
       { nick: 'Gracz_03', daysSince: 2, lastDate: '2026-12-19', hasDiscordId: true }
+    ],
+    notReady: [
+      { nick: 'Gracz_03', warCount: 0, hasDiscordId: true },
+      { nick: 'Gracz_04', warCount: 0, hasDiscordId: false },
+      { nick: 'Gracz_05', warCount: 0, hasDiscordId: true },
+      { nick: 'Gracz_06', warCount: 0, hasDiscordId: true }
     ],
     inactive3: [
       { nick: 'Gracz_06', daysSince: 9, lastDate: '2026-12-12', hasDiscordId: true },
@@ -1135,7 +1207,27 @@ function request(fn, ...args) {
   });
 }
 
+// Ostatni odczyt trzymany w przeglądarce, żeby tabele były od razu po wejściu.
+// Bez podglądów Discorda (zawierają ID graczy); wysyłka i tak pobiera świeże dane.
+function saveDashCache(data) {
+  if ($('app-main').hidden) return;
+  try {
+    const { discordPreview, ...rest } = data;
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: rest }));
+  } catch (_) {}
+}
+
+function readDashCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    return c && c.data && Date.now() - c.savedAt < CACHE_MAX_MS ? c.data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function lockApp(message) {
+  try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
   token = '';
   try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
   dashData = null;
@@ -1170,9 +1262,13 @@ function updateEnvBadge(env) {
 function setTab(next) {
   activeTab = next;
   $('tab-activity').setAttribute('aria-pressed', String(next === 'activity'));
+  $('tab-updates').setAttribute('aria-pressed', String(next === 'updates'));
+  $('tab-messages').setAttribute('aria-pressed', String(next === 'messages'));
   $('tab-summary').setAttribute('aria-pressed', String(next === 'summary'));
   $('tab-trends').setAttribute('aria-pressed', String(next === 'trends'));
-  $('activity-view').hidden = next !== 'activity';
+  // Aktywność, Wpisy i Wiadomości dzielą odświeżanie oraz stany ładowania.
+  $('activity-view').hidden = !['activity', 'updates', 'messages'].includes(next);
+  ['activity', 'updates', 'messages'].forEach(name => { $('pane-' + name).hidden = next !== name; });
   $('summary-view').hidden = next !== 'summary';
   $('trends-view').hidden = next !== 'trends';
   if (next === 'trends' && !trendsData && !trendsLoading) loadTrends(false);
@@ -1190,7 +1286,7 @@ function renderPlayerChips(container, list, mode) {
   list.forEach(item => {
     const chip = document.createElement('span');
     chip.className = 'chip';
-    if (mode === 'inactive3') chip.classList.add('late');
+    if (mode === 'inactive3' || mode === 'war') chip.classList.add('late');
     else if (mode === 'inactive5') chip.classList.add('very-late');
     else if (mode === 'inactive7') chip.classList.add('critical');
 
@@ -1202,6 +1298,8 @@ function renderPlayerChips(container, list, mode) {
     meta.className = 'meta';
     if (mode === 'today') {
       meta.textContent = item.lastTime || '';
+    } else if (mode === 'war') {
+      meta.textContent = item.warCount + '/8';
     } else {
       meta.textContent = typeof item.daysSince === 'number' ? (item.daysSince + ' ' + dayWord(item.daysSince)) : 'brak wpisu';
     }
@@ -1214,6 +1312,53 @@ function renderPlayerChips(container, list, mode) {
       chip.append(np);
     }
     container.append(chip);
+  });
+}
+
+// Pierwsze kliknięcie: A–Z, najnowsze, potwierdzone, najwięcej zasobów; kolejne odwraca.
+const SORT_COLUMNS = {
+  name: { label: 'Gracz', first: 1, value: p => p.nick.toLowerCase() },
+  last: { label: 'Ostatnio', first: -1, value: p => p.lastDate ? p.lastDate + ' ' + (p.lastTime || '') : null },
+  full: { label: 'Cały stan', first: -1, value: p => p.confirmed === null ? null : Number(p.confirmed) },
+  count: { label: 'Zasoby', first: -1, value: p => p.count }
+};
+let updatesSort = { key: 'name', dir: 1 };
+
+// Brak danych zawsze na końcu; przy remisie zostaje kolejność alfabetyczna.
+function sortUpdates(list) {
+  const value = SORT_COLUMNS[updatesSort.key].value;
+  return list.slice().sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || y === null) return x === y ? 0 : (x === null ? 1 : -1);
+    if (x === y) return 0;
+    const cmp = typeof x === 'string' ? x.localeCompare(y, 'pl') : x - y;
+    return cmp * updatesSort.dir;
+  });
+}
+
+// Filtr po kolorze: null = wszyscy. Gracze bez żadnego wpisu nie mają koloru.
+let updatesAge = null;
+const ageOf = p => typeof p.daysSince === 'number' ? Math.min(p.daysSince, 4) : null;
+
+function renderLastUpdates(list) {
+  const body = $('last-updates-body');
+  body.textContent = '';
+  const shown = updatesAge === null ? list : list.filter(p => ageOf(p) === updatesAge);
+  $('age-count').textContent = updatesAge === null ? '' : 'Pokazano ' + shown.length + ' z ' + list.length + ' graczy.';
+  sortUpdates(shown).forEach(p => {
+    const tr = document.createElement('tr');
+    const when = p.lastDate
+      ? p.lastDate.slice(8, 10) + '.' + p.lastDate.slice(5, 7) + (p.lastTime ? ' ' + p.lastTime : '')
+      : 'brak';
+    const full = p.confirmed === null ? '—' : p.confirmed ? '✅' : '❌';
+    const age = typeof p.daysSince === 'number' ? 'age-' + Math.min(p.daysSince, 4) : '';
+    [p.nick, when, full, p.count === null ? '—' : p.count + '/8'].forEach((text, col) => {
+      const td = document.createElement('td');
+      if (age && col < 2) td.className = age;
+      td.textContent = text;
+      tr.append(td);
+    });
+    body.append(tr);
   });
 }
 
@@ -1262,14 +1407,19 @@ function renderDashboard() {
   });
 
   $('today-sub').textContent = todayList.length + ' z ' + total + ' graczy uzupełniło dziś dane.';
-  $('not-today-sub').textContent = notTodayList.length + ' z ' + total + ' graczy nie wpisało jeszcze dziś danych.';
+  const war = Boolean(dashData.isMondayWar);
+  const notReadyList = dashData.notReady || [];
+  $('not-today-title').textContent = war ? '⚔️ Jeszcze niegotowi przed wojną' : '⏳ Dzisiaj NIE wpisali się';
+  $('not-today-sub').textContent = war
+    ? notReadyList.length + ' z ' + total + ' graczy bez potwierdzenia i z mniej niż 5/8 zasobów od pon. 01:00.'
+    : notTodayList.length + ' z ' + total + ' graczy nie wpisało jeszcze dziś danych.';
   $('inactive3-sub').textContent = i3.length + ' graczy nie wpisało się od co najmniej 3 dni (łącznie z 5+ i 7+).';
   $('inactive5-sub').textContent = i5.length + ' graczy nie wpisało się od co najmniej 5 dni (łącznie z 7+).';
   $('inactive7-sub').textContent = i7.length + ' graczy nie wpisało się od co najmniej 7 dni.';
 
+  renderLastUpdates(dashData.lastUpdates || []);
   renderPlayerChips($('today-list'), todayList, 'today');
-  renderPlayerChips($('not-today-list'), notTodayList, 'inactive3');
-  $('btn-not-today-important').hidden = !dashData.isMondayWar;
+  renderPlayerChips($('not-today-list'), war ? notReadyList : notTodayList, war ? 'war' : 'inactive3');
   renderPlayerChips($('inactive3-list'), i3, 'inactive3');
   renderPlayerChips($('inactive5-list'), i5, 'inactive5');
   renderPlayerChips($('inactive7-list'), i7, 'inactive7');
@@ -1345,6 +1495,7 @@ async function loadDashboard(force) {
     renderDashboard();
     return;
   }
+  if (!dashData) dashData = readDashCache();
   dashLoading = true;
   dashError = '';
   renderDashboard();
@@ -1352,6 +1503,7 @@ async function loadDashboard(force) {
     const res = await request('leaderWWWDashboard');
     if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
     dashData = res;
+    saveDashCache(res);
   } catch (err) {
     if (isAuthError(err)) {
       lockApp('Sesja wygasła lub PIN został zmieniony. Wpisz aktualny PIN.');
@@ -1775,12 +1927,53 @@ function renderDiscordPreview(container, preview) {
   container.append(card);
 }
 
-function openDiscordModal(kind, channel) {
+let discordOpenSeq = 0;
+
+// Świeży odczyt arkusza przed podglądem: ktoś mógł się wpisać po otwarciu panelu.
+async function openDiscordModal(kind, channel) {
+  if (discordSending) return;
+  const seq = ++discordOpenSeq;
+  activeDiscordKind = '';
+  $('discord-modal-title').textContent = 'Discord';
+  $('discord-modal-meta').textContent = '';
+  $('discord-modal-preview').replaceChildren();
+  $('discord-modal-status').className = 'modal-status';
+  $('discord-modal-status').textContent = 'Odświeżam listę graczy…';
+  $('discord-send-btn').disabled = true;
+  $('discord-modal').hidden = false;
+
+  if (kind !== 'trends') {
+    try {
+      const res = await request('leaderWWWDashboard');
+      if (!res || res.error) throw new Error((res && res.error) || 'Nieprawidłowa odpowiedź serwera.');
+      if (seq !== discordOpenSeq) return;
+      dashData = res;
+      saveDashCache(res);
+      renderDashboard();
+    } catch (err) {
+      if (seq !== discordOpenSeq) return;
+      if (isAuthError(err)) {
+        closeDiscordModal();
+        lockApp('Sesja wygasła lub PIN został zmieniony.');
+        return;
+      }
+      $('discord-modal-status').className = 'modal-status err';
+      $('discord-modal-status').textContent = '❌ Nie udało się odświeżyć listy. Zamknij i spróbuj ponownie.';
+      return;
+    }
+  }
+  showDiscordPreview(kind, channel);
+}
+
+function showDiscordPreview(kind, channel) {
   const preview = getPreview(kind);
   activeDiscordKind = kind;
   activeDiscordChannel = channel === 'important' ? 'important' : 'codziennik';
   const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
-  $('discord-modal-title').textContent = 'Discord (' + chLabel + ') · ' + (DISCORD_TITLES[kind] || kind);
+  const title = kind === 'notToday' && dashData && dashData.isMondayWar
+    ? 'Przypomnienie przed wojną: brak gotowości'
+    : (DISCORD_TITLES[kind] || kind);
+  $('discord-modal-title').textContent = 'Discord (' + chLabel + ') · ' + title;
   const envText = dashData && dashData.env === 'PRD' ? 'PRD' : 'TRYB TEST';
   const parts = ['Kanał: ' + chLabel, 'Środowisko: ' + envText];
   if (preview) {
@@ -1799,11 +1992,11 @@ function openDiscordModal(kind, channel) {
   $('discord-send-btn').textContent = activeDiscordChannel === 'important' ? '🚨 Wyślij na #najważniejsze-info' : '🚀 Wyślij na #codziennik';
   $('discord-send-btn').className = activeDiscordChannel === 'important' ? 'btn-discord btn-important' : 'btn-discord';
   $('discord-send-btn').disabled = !preview || discordSending || (dashData && dashData.webhookConfigured === false);
-  $('discord-modal').hidden = false;
 }
 
 function closeDiscordModal() {
   if (discordSending) return;
+  discordOpenSeq++;
   $('discord-modal').hidden = true;
   activeDiscordKind = '';
   activeDiscordChannel = 'codziennik';
@@ -1821,7 +2014,8 @@ async function sendDiscordMessage() {
     const res = await request('leaderWWWSendDiscord', activeDiscordKind, activeDiscordChannel);
     if (!res || res.error) throw new Error((res && res.error) || 'Wysyłka nie powiodła się.');
     $('discord-modal-status').className = 'modal-status ok';
-    $('discord-modal-status').textContent = '✅ Wysłano na ' + chLabel + ' (' + (res.sentChunks || 1) + ' wiad.).';
+    // Serwer liczy listę od nowa przy wysyłce, więc liczba oznaczeń może być mniejsza niż w podglądzie.
+    $('discord-modal-status').textContent = '✅ Wysłano na ' + chLabel + ' (' + (res.sentChunks || 1) + ' wiad., oznaczeń: ' + (res.mentionCount || 0) + ').';
   } catch (err) {
     if (isAuthError(err)) {
       discordSending = false;
@@ -1864,6 +2058,23 @@ $('pin-form').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', () => lockApp(''));
 $('tab-activity').addEventListener('click', () => setTab('activity'));
+document.querySelectorAll('[data-age]').forEach(btn => btn.addEventListener('click', () => {
+  const age = Number(btn.getAttribute('data-age'));
+  updatesAge = updatesAge === age ? null : age;
+  document.querySelectorAll('[data-age]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-age')) === updatesAge)));
+  renderLastUpdates((dashData && dashData.lastUpdates) || []);
+}));
+document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
+  const key = btn.getAttribute('data-sort');
+  updatesSort = { key, dir: updatesSort.key === key ? -updatesSort.dir : SORT_COLUMNS[key].first };
+  document.querySelectorAll('[data-sort]').forEach(b => {
+    const k = b.getAttribute('data-sort');
+    b.textContent = SORT_COLUMNS[k].label + (k === key ? (updatesSort.dir === 1 ? ' ▲' : ' ▼') : '');
+  });
+  renderLastUpdates((dashData && dashData.lastUpdates) || []);
+}));
+$('tab-updates').addEventListener('click', () => setTab('updates'));
+$('tab-messages').addEventListener('click', () => setTab('messages'));
 $('tab-summary').addEventListener('click', () => setTab('summary'));
 $('tab-trends').addEventListener('click', () => setTab('trends'));
 $('dash-refresh').addEventListener('click', () => loadDashboard(true));
