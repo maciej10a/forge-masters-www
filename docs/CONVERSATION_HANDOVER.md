@@ -6,7 +6,7 @@ Ten dokument zbiera najważniejszy kontekst z dotychczasowej współpracy, aby k
 
 ## 1. Gdzie jesteśmy teraz (stan produkcyjny: PRD Wersja 33 · 21.12.2026)
 
-Repozytorium (`main` po PR #5, `a858f7b`) w pełni odpowiada działającej produkcji **PRD Wersja 33 (`21.12.2026, 15:07 CET`)** na tym samym linku `/exec` (`Ja` / `Każdy`, strefa `Europe/Warsaw`, rollback: `Wersja 32`):
+Formularz graczy w repozytorium (stan po PR #5, `a858f7b`) odpowiada działającej produkcji **PRD Wersja 33 (`21.12.2026, 15:07 CET`)** na tym samym linku `/exec` (`Ja` / `Każdy`, strefa `Europe/Warsaw`, rollback: `Wersja 32`):
 
 - **Kod aplikacji (`outputs/forge-www/ForgeWWW.gs` + `DeathKing.html`)**:
   - Kompletny formularz 4-zakładkowy (`Zasoby`, `Poziomy i bonusy`, `Cały klan`, `Rankingi`) + profil gracza (`👤`).
@@ -43,40 +43,39 @@ Repozytorium (`main` po PR #5, `a858f7b`) w pełni odpowiada działającej produ
 
 ---
 
-## 3. Aplikacja Lidera — stan na 22.12.2026 (MVP w TEST, Wersja 19)
+## 3. Aplikacja Lidera — stan na 22.12.2026 (działa na PRD)
 
-Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (bez ingerencji w produkcyjny `ForgeWWW.gs`), na razie na prywatnej kopii arkusza **TEST**:
+Panel Lidera to **osobna aplikacja** (bez zmian w `ForgeWWW.gs`). Od 22.12.2026 działa na arkuszu PRD, w projekcie Apps Script **powiązanym z tym arkuszem** (`PRD · DeathKing Panel Lidera (przy arkuszu)`, obok projektu formularza graczy). Kod panelu scalono w PR #7 (`12c614f`); w dniu scalenia wdrożony `Kod.gs` i `Leader.html` były z nim identyczne.
 
+- **Dlaczego projekt przy arkuszu:** wcześniejszy projekt samodzielny pokazywał właścicielowi z kilkoma kontami Google błąd Dysku (w adresie pojawiało się `/u/1/`). Przyczyny nie ustalono; jego wdrożenie usunięto.
 - **Pliki w repo**:
   - `outputs/leader-www/Leader.html` — UI klienta (zero `innerHTML`).
-  - `outputs/leader-www/LeaderWWW.gs` — backend Apps Script z osadzonym `Leader.html`.
+  - `outputs/leader-www/LeaderWWW.gs` — backend z osadzonym `Leader.html`.
   - `outputs/leader-www/discord-relay-worker.js` — Cloudflare Worker relay (`POST /send`, `X-Relay-Secret`, 2 kanały).
-  - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita Panelu (3/3). Pada na kopii roboczej z CRLF (`core.autocrlf=true`); uruchamiaj na plikach z LF.
+  - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita Panelu (3/3). Pada na kopii roboczej z CRLF; uruchamiaj na plikach z LF.
 
-### Co jest w MVP
+### Co działa
 
-- **Zakładki**: `Aktywność` (liczniki, „Dzisiaj wpisali się”), `Wpisy` (stała tabela alfabetyczna: ostatni wpis, `Cały stan` ✅/❌, faktycznie wpisane zasoby x/8 z dnia ostatniego wpisu), `Wiadomości`, `Punkty i zasoby`, `Trendy klanu`.
-- **Wiadomości**: przyciski tylko przy przypomnieniach o wpisach (dzisiaj, 3+, 5+, 7+ dni), każde na `#codziennik` i `#najważniejsze-info`. Przyciski punktów, zasobów i trendów usunięte (backend został).
-- **Poniedziałek (okno wojenne pon. 01:00 – wt. 03:00)**, ta sama wiadomość na oba kanały: oznaczenia nad kartą **tylko dla graczy bez żadnego wpisu** w oknie; w karcie gotowość klanu (potwierdzenie lub 5/8) z paskiem, „Dzisiaj uzupełnili”, lista nicków bez wpisu, ruch w skarbcu z daty poniedziałku.
-- **Inne dni**: zwykłe „brak dzisiejszego wpisu”, bez gotowości i skarbca.
-- Gracze bez ID Discord nie trafiają na listy w wiadomościach (w panelu nadal ich widać).
-- Przed podglądem wiadomości panel pobiera świeże dane; serwer i tak liczy listę przy wysyłce.
-- W TEST tytuł dostaje numer `【n】` do zgłaszania poprawek.
+- **Zakładki**: `Aktywność`, `Wpisy`, `Wiadomości`, `Punkty i zasoby`, `Trendy klanu`.
+- **Wpisy**: ostatni wpis, `Cały stan` ✅/❌, zasoby x/8; sortowanie po kolumnach, kolory wieku wpisu z legendą, która filtruje listę.
+- **Ostatni odczyt** jest trzymany w `localStorage` (do 24 h) i pokazywany przed odświeżeniem.
+- **Wiadomości**: przypomnienia (dzisiaj, 3+, 5+, 7+ dni) na `#codziennik` albo `#najważniejsze-info`; przed podglądem panel pobiera świeże dane.
+- **Poniedziałek (pon. 01:00 – wt. 03:00)**: gotowość klanu, lista bez wpisu i ruch w skarbcu; oznaczani tylko gracze bez wpisu. Poza oknem zwykłe „brak dzisiejszego wpisu”.
+- Gracze bez ID Discord nie trafiają na listy w wiadomościach.
 
-### Stan TEST i następne kroki
+### Stan i następne kroki
 
-- TEST **Wersja 19**: `Kod.gs` (`LeaderWWW.gs` bez `leaderWWWHtml_()`, `doGet` czyta `createHtmlOutputFromFile("Leader")`) i `Leader.html`. Wysyłka kodu: `clasp` w folderze poza repo (`clasp pull` i porównanie przed `clasp push`).
-- Worker zaktualizowany ręcznie przez właściciela; wdrożonego kodu nie weryfikowano przez API.
-- Panel potwierdził wysyłki na oba kanały; wyglądu na Discordzie (w tym ikonki bota) agent nie widział.
-- **Plan właściciela**: PR → wdrożenie Panelu na arkusz PRD z **testowym** webhookiem na serwerze Discord klanu → testy → na samym końcu docelowe webhooki (wpisuje właściciel, nigdy w repo).
-- Pingi są prawdziwe także przez testowy webhook; kopia TEST ma inne dane niż PRD.
-- Pomysł bez decyzji: czytać gotowość i potencjał z zakładki `Gotowość przed wojną` (okno od pon. 00:00, panel liczy od 01:00).
+- PRD: `FORGE_LEADER_ENV=PRD`, `FORGE_LEADER_PINGS=on`. Właściciel podmienił webhooki w Workerze PRD na docelowe (typ Secret). **Każda wysyłka z panelu pinguje prawdziwych graczy.** Wysyłki po podmianie agent nie weryfikował.
+- TEST (osobna kopia arkusza) został na Wersji 19, bez zmian z końcówki PR #7.
+- Wdraża tylko właściciel lub agent za jego osobną zgodą: `clasp` z folderu poza repo, `clasp pull` i porównanie przed `clasp push`, potem aktualizacja istniejącego wdrożenia (ten sam `/exec`). W Apps Script backend to `LeaderWWW.gs` bez `leaderWWWHtml_()`, a `doGet` czyta `createHtmlOutputFromFile("Leader")`.
+- Otwarte: test przypomnienia poza oknem wojennym, opcjonalny `FORGE_LEADER_PLAYER_FORM_URL`, ewentualnie czytanie tylko świeżej części historii (pobranie danych na PRD trwało ok. 2,7–3,9 s).
 
 - **Klucze konfiguracji (`ScriptProperties` projektu Apps Script lidera)**:
   - `FORGE_LEADER_SHEET_ID` — ID arkusza (`TEST` lub docelowo `PRD`)
   - `FORGE_LEADER_PIN` (+ auto-generowane `FORGE_LEADER_SALT`)
   - `FORGE_LEADER_ENV` — `TEST` albo `PRD`
   - `FORGE_LEADER_PLAYER_FORM_URL` — opcjonalny klikalny link `/exec` do **formularza graczy** (PRD v33)
+  - `FORGE_LEADER_PINGS` — `off` wyłącza oznaczenia graczy, `on` włącza
   - `FORGE_LEADER_BOT_AVATAR_URL` — opcjonalna ikona bota (awatar webhooka + ikonka w stopce embeda)
   - `FORGE_LEADER_DISCORD_RELAY_URL` + `FORGE_LEADER_DISCORD_RELAY_SECRET` — wysyłka przez Cloudflare Worker (omija `HTTP 429` ze wspólnego IP Google)
   - `FORGE_LEADER_DISCORD_WEBHOOK` / `FORGE_LEADER_DISCORD_WEBHOOK_IMPORTANT` — opcjonalny fallback bezpośredni (bez relay)
@@ -84,10 +83,6 @@ Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (b
   - `DISCORD_WEBHOOK_URL` — kanał `#codziennik`
   - `DISCORD_WEBHOOK_IMPORTANT_URL` — kanał `#najważniejsze-info`
   - `RELAY_SECRET` — zgodny z `FORGE_LEADER_DISCORD_RELAY_SECRET`
-- **Przed przejściem na PRD aplikacji lidera**:
-  1. W `Secrets` Cloudflare Workera podmienić `DISCORD_WEBHOOK_URL` i `DISCORD_WEBHOOK_IMPORTANT_URL` na docelowe kanały klanowe oraz wygenerować świeży `RELAY_SECRET`.
-  2. Utworzyć osobny projekt Apps Script PRD (lub zaktualizować docelowy) z `FORGE_LEADER_SHEET_ID` arkusza PRD, silnym `FORGE_LEADER_PIN`, `FORGE_LEADER_ENV=PRD` i świeżym `FORGE_LEADER_DISCORD_RELAY_SECRET`.
-  3. Rozważyć przyszłe rozszerzenia: zarządzanie rosterem z ochroną formuł, wpisy `Hall of Fame`, podgląd `Błędne aktualizacje`, edycja `Konfiguracja formularza!A15`.
 
 ---
 
