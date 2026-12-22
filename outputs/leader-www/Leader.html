@@ -539,6 +539,7 @@ main {
 .age-2 { background: #ffd2a3; }
 .age-3 { background: #fff1a3; }
 .age-4 { background: #ffb9bd; }
+.me-hist th button { border: 0; background: none; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
 .age-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
 .age-legend span { padding: 3px 8px; border: 1px solid #c9ccda; border-radius: 8px; }
 .tr-res-line {
@@ -822,7 +823,7 @@ main {
         <div class="card-head">
           <div>
             <h2>🕒 Ostatnie aktualizacje</h2>
-            <p class="card-sub">Wszyscy gracze alfabetycznie. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali.</p>
+            <p class="card-sub">Wszyscy gracze. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali. Listę można sortować: kliknij nagłówek kolumny, drugie kliknięcie odwraca kolejność.</p>
           </div>
         </div>
         <div class="age-legend" aria-label="Legenda kolorów: ile dni od ostatniego wpisu">
@@ -834,7 +835,7 @@ main {
         </div>
         <div class="me-hist-wrap updates-wrap">
           <table class="me-hist">
-            <thead><tr><th>Gracz</th><th>Ostatnio</th><th>Cały stan</th><th>Zasoby</th></tr></thead>
+            <thead><tr><th><button type="button" data-sort="name">Gracz ▲</button></th><th><button type="button" data-sort="last">Ostatnio</button></th><th><button type="button" data-sort="full">Cały stan</button></th><th><button type="button" data-sort="count">Zasoby</button></th></tr></thead>
             <tbody id="last-updates-body"></tbody>
           </table>
         </div>
@@ -1289,10 +1290,31 @@ function renderPlayerChips(container, list, mode) {
   });
 }
 
+// Pierwsze kliknięcie: A–Z, najnowsze, potwierdzone, najwięcej zasobów; kolejne odwraca.
+const SORT_COLUMNS = {
+  name: { label: 'Gracz', first: 1, value: p => p.nick.toLowerCase() },
+  last: { label: 'Ostatnio', first: -1, value: p => p.lastDate ? p.lastDate + ' ' + (p.lastTime || '') : null },
+  full: { label: 'Cały stan', first: -1, value: p => p.confirmed === null ? null : Number(p.confirmed) },
+  count: { label: 'Zasoby', first: -1, value: p => p.count }
+};
+let updatesSort = { key: 'name', dir: 1 };
+
+// Brak danych zawsze na końcu; przy remisie zostaje kolejność alfabetyczna.
+function sortUpdates(list) {
+  const value = SORT_COLUMNS[updatesSort.key].value;
+  return list.slice().sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || y === null) return x === y ? 0 : (x === null ? 1 : -1);
+    if (x === y) return 0;
+    const cmp = typeof x === 'string' ? x.localeCompare(y, 'pl') : x - y;
+    return cmp * updatesSort.dir;
+  });
+}
+
 function renderLastUpdates(list) {
   const body = $('last-updates-body');
   body.textContent = '';
-  list.forEach(p => {
+  sortUpdates(list).forEach(p => {
     const tr = document.createElement('tr');
     const when = p.lastDate
       ? p.lastDate.slice(8, 10) + '.' + p.lastDate.slice(5, 7) + (p.lastTime ? ' ' + p.lastTime : '')
@@ -2002,6 +2024,15 @@ $('pin-form').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', () => lockApp(''));
 $('tab-activity').addEventListener('click', () => setTab('activity'));
+document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
+  const key = btn.getAttribute('data-sort');
+  updatesSort = { key, dir: updatesSort.key === key ? -updatesSort.dir : SORT_COLUMNS[key].first };
+  document.querySelectorAll('[data-sort]').forEach(b => {
+    const k = b.getAttribute('data-sort');
+    b.textContent = SORT_COLUMNS[k].label + (k === key ? (updatesSort.dir === 1 ? ' ▲' : ' ▼') : '');
+  });
+  renderLastUpdates((dashData && dashData.lastUpdates) || []);
+}));
 $('tab-updates').addEventListener('click', () => setTab('updates'));
 $('tab-messages').addEventListener('click', () => setTab('messages'));
 $('tab-summary').addEventListener('click', () => setTab('summary'));
