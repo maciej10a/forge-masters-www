@@ -338,6 +338,15 @@ export async function run() {
     assert.ok(send('TEST', 'off').every(p => !p.includes('<@')));
   }
 
+  // Na PRD brak PIN-u blokuje logowanie, odczyt i wysyłkę.
+  {
+    const x = createLeaderHarness({ env: 'PRD', initialPin: null, relayUrl: 'https://relay.example.test/send', relaySecret: 's' });
+    assert.ok(x.api.leaderWWWLoguj('').error);
+    assert.throws(() => x.api.leaderWWWDashboard(''), /FORGE_LEADER_PIN/);
+    assert.throws(() => x.api.leaderWWWSendDiscord('', 'notToday'), /FORGE_LEADER_PIN/);
+    assert.equal(x.fetchCalls.length, 0);
+  }
+
   // 12. Chunk splitting for long messages
   const chunks = h.api.leaderWWWSplitChunks_(Array.from({ length: 120 }, (_, i) => `Wiersz testowy numer ${i}`).join('\n'), 200);
   assert.ok(chunks.length > 5);

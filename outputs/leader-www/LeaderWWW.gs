@@ -110,7 +110,12 @@ function leaderWWWToken_(pin, salt) {
 
 function leaderWWWAutoryzuj_(token) {
   const cfg = leaderWWWKonfigPin_();
-  if (!cfg) return;
+  if (!cfg) {
+    if (leaderWWWEnv_() !== "PRD") return;
+    const brak = new Error("Na PRD najpierw ustaw FORGE_LEADER_PIN w ScriptProperties.");
+    brak.bladAutoryzacji = true;
+    throw brak;
+  }
   const expected = leaderWWWToken_(cfg.pin, cfg.salt);
   if (typeof token !== "string" || token !== expected) {
     const blad = new Error("Wymagany aktualny PIN lidera.");
@@ -122,7 +127,7 @@ function leaderWWWAutoryzuj_(token) {
 function leaderWWWLoguj(pin) {
   const cfg = leaderWWWKonfigPin_();
   const env = leaderWWWEnv_();
-  if (!cfg) return { ok: true, token: "", env };
+  if (!cfg) return env === "PRD" ? { error: "Na PRD najpierw ustaw FORGE_LEADER_PIN w ScriptProperties." } : { ok: true, token: "", env };
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get(LEADER_PIN_FAILS_KEY) || "0");
   if (fails >= 10) {
