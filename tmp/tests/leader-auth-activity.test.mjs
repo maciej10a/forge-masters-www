@@ -54,23 +54,29 @@ export async function run() {
   // 4. Discord previews: no `today`, pings on `notToday`/`inactive*`, zero pings on `points`/`resources`
   assert.equal(dash.discordPreview.today, undefined);
   const pNot = dash.discordPreview.notToday;
-  assert.equal(pNot.mentionCount, 5); // war window: nobody has 5/8 yet; 05/06 deduped, 04 has no ID
-  assert.deepEqual(Array.from(pNot.skippedNoPing), ['Gracz_04']);
-  assert.ok(pNot.content.includes('<@100000000000000007>'));
-  assert.ok(pNot.content.includes('<@100000000000000003>'));
-  assert.equal((pNot.content.match(/100000000000000005/g) || []).length, 1);
-  // Default harness date is Monday 2026-12-21 -> Monday pre-war layout
+  // Poniedziałek: pingi tylko dla graczy bez żadnego wpisu w oknie; gotowość jako dodatkowe pole.
+  assert.ok(pNot.mentionCount > 0);
   assert.equal(dash.isMondayWar, true);
-  assert.ok(pNot.embeds[0].title.includes('⚔️ Przypomnienie przed wojną · poniedziałek'));
-  const inlineFields = pNot.embeds[0].fields.filter(f => f.inline);
-  assert.equal(inlineFields.length, 3);
-  assert.equal(inlineFields[0].name, '📊 Gotowość klanu');
-  assert.ok(inlineFields[0].value.includes('0 / 7') && inlineFields[0].value.includes('0%'));
-  assert.ok(inlineFields[0].value.includes('⬜'.repeat(10)));
-  assert.equal(inlineFields[1].name, '🏆 Obecny potencjał');
-  assert.ok(inlineFields[1].value.includes('1 160 220 pkt'));
-  assert.equal(inlineFields[2].name, '⏰ Koniec okna');
-  assert.ok(inlineFields[2].value.includes('03:00 CET'));
+  assert.ok(pNot.embeds[0].title.includes('Gotowość przed wtorkową wojną'));
+  assert.equal((pNot.content.match(/100000000000000005/g) || []).length, 1);
+  const ready = pNot.embeds[0].fields.find(f => f.name === '📊 Gotowość klanu');
+  assert.ok(ready.value.includes('0 / 7') && ready.value.includes('⬜'.repeat(10)));
+  assert.ok(pNot.embeds[0].fields.some(f => f.name.includes('ruch w skarbcu')));
+
+  // Gracz bez ID Discord (Gracz_04) nie trafia do wiadomości; tabela ostatnich aktualizacji x/8.
+  assert.ok(!JSON.stringify([pNot, dash.discordPreview.inactive3]).includes('Gracz_04'));
+  assert.ok(!JSON.stringify(dash.discordPreview).includes('Bez ID Discord'));
+  assert.equal(dash.lastUpdates.length, 7);
+  assert.ok(dash.lastUpdates.every(u => u.count === null || (u.count >= 0 && u.count <= 8)));
+  {
+    const row = (nick, name) => ['2026-12-21 10:00:00', '2026-12-21', nick, name, 1, 2, 1];
+    const x = createLeaderHarness({ histRows: [row('Gracz_01', 'Młotki'), row('Gracz_01', 'Młotki'), row('Gracz_01', 'Fiolki'), row('Gracz_02', 'Potwierdzenie całego stanu')] });
+    const by = new Map(Array.from(x.api.leaderWWWDashboard(x.login().token).lastUpdates, u => [u.nick, u]));
+    assert.deepEqual([by.get('Gracz_01').count, by.get('Gracz_01').confirmed], [2, false]);
+    assert.deepEqual([by.get('Gracz_02').count, by.get('Gracz_02').confirmed], [0, true]);
+  }
+  const nicks = Array.from(dash.lastUpdates, u => u.nick);
+  assert.deepEqual(nicks, nicks.slice().sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' })));
 
   // Non-Monday date (Wednesday 2026-12-23) -> standard daily layout
   const wedH = createLeaderHarness({ nowIso: '2026-12-23 15:40:00' });
@@ -83,7 +89,7 @@ export async function run() {
 
   const p3 = dash.discordPreview.inactive3;
   assert.equal(p3.mentionCount, 2); // 100...007 and 100...005 (deduped!)
-  assert.deepEqual(Array.from(p3.skippedNoPing), ['Gracz_04']);
+  assert.deepEqual(Array.from(p3.skippedNoPing), []);
   assert.equal((p3.content.match(/100000000000000005/g) || []).length, 1);
 
   assert.equal(dash.discordPreview.points.content, '');

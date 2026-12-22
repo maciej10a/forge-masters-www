@@ -244,11 +244,11 @@ export async function run() {
     assert.equal(dash.isMondayWar, true, nowIso);
     assert.ok(!msg.content.includes(ping(1)), 'confirmed player must not be pinged');
     assert.ok(!msg.content.includes(ping(2)), 'player with 5/8 must not be pinged');
-    assert.ok(msg.content.includes(ping(3)), 'player with 4/8 must be pinged');
+    assert.ok(!msg.content.includes(ping(3)), 'player with any entry is not pinged');
     assert.ok(msg.content.includes(ping(5)), 'entry before 01:00 does not count');
     assert.equal(dash.notReady.length, 5);
     assert.equal(dash.notReady.find(p => p.nick === 'Gracz_03').warCount, 4);
-    assert.ok(msg.embeds[0].fields[0].value.startsWith('**2 / 7**'));
+    assert.ok(msg.embeds[0].fields.find(f => f.name === '📊 Gotowość klanu').value.startsWith('**2 / 7**'));
   }
   assert.equal(at('2026-12-21 00:59:00').dash.isMondayWar, false);
   assert.equal(at('2026-12-21 01:00:00').dash.isMondayWar, true);
@@ -281,23 +281,36 @@ export async function run() {
       ],
     });
     const tok = mon.login().token;
-    const preview = mon.api.leaderWWWDashboard(tok).discordPreview.notTodayImportant;
+    const preview = mon.api.leaderWWWDashboard(tok).discordPreview.notToday;
     assert.equal(mon.api.leaderWWWSendDiscord(tok, 'notToday', 'important').ok, true);
     const payload = mon.fetchCalls[0].payload;
     assert.equal(payload.channel, 'important');
     assert.equal(payload.username, 'DeathKing · DKG');
     assert.equal(payload.avatar_url, icon);
     assert.equal(payload.content, preview.content);
-    assert.ok(payload.content.startsWith('🔔 **Jeszcze bez wpisu w tym oknie (5 slotów / 4 os.):**'));
+    assert.ok(payload.content.startsWith('🔔 **Jeszcze bez wpisu w tym oknie (4 slotów / 3 os.):**'));
     assert.ok(!payload.content.includes('<@100000000000000001>'), 'player with an entry is not pinged');
     assert.equal(payload.content.split('<@100000000000000005>').length, 2, 'shared Discord ID pinged once');
     const embed = payload.embeds[0];
     assert.ok(embed.title.endsWith('📊 Gotowość przed wtorkową wojną · Poniedziałek (21.12)'));
     assert.equal(embed.footer.text, 'DeathKing · DKG · Gotowość przed wojną');
     assert.equal(embed.footer.icon_url, icon);
-    assert.ok(embed.fields[0].name.startsWith('👥 Dzisiaj uzupełnili (2 / 7 · 29%)'));
-    assert.ok(embed.fields[1].value.includes('🔨 **+500** Młotków'));
-    assert.ok(embed.fields[1].value.includes('💎 **-30** Kryształów'));
+    assert.ok(embed.fields[1].name.startsWith('👥 Dzisiaj uzupełnili (2 / 7 · 29%)'));
+    assert.ok(embed.fields.find(f => f.name.includes('skarbcu')).value.includes('🔨 **+500** Młotków'));
+    assert.ok(embed.fields.find(f => f.name.includes('skarbcu')).value.includes('💎 **-30** Kryształów'));
+
+    const list = embed.fields.find(f => f.name === '📋 Jeszcze bez wpisu (4)');
+    assert.ok(list.value.includes('`Gracz_03`') && !list.value.includes('`Gracz_01`'));
+    assert.ok(!JSON.stringify(embed).includes('<@'), 'mentions only above the embed');
+
+    // Oba kanały dostają tę samą wiadomość; w inne dni bez gotowości i skarbca.
+    assert.equal(mon.api.leaderWWWSendDiscord(tok, 'notToday', 'codziennik').ok, true);
+    const daily = mon.fetchCalls.at(-1).payload;
+    assert.equal(daily.content, payload.content);
+    assert.deepEqual(JSON.parse(JSON.stringify(daily.embeds[0].fields)), JSON.parse(JSON.stringify(embed.fields)));
+    const wed = createLeaderHarness({ nowIso: '2026-12-23 20:00:00' });
+    const wedMsg = wed.api.leaderWWWDashboard(wed.login().token).discordPreview.notToday;
+    assert.ok(!wedMsg.embeds[0].fields.some(f => /Gotowość|skarbcu/.test(f.name)));
 
     // Nazwa i ikonka bota w każdym typie wiadomości.
     for (const kind of ['notToday', 'inactive3', 'inactive5', 'inactive7', 'points', 'resources', 'trends']) {

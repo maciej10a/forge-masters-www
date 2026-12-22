@@ -43,28 +43,34 @@ Repozytorium (`main` po PR #5, `a858f7b`) w pełni odpowiada działającej produ
 
 ---
 
-## 3. Aplikacja Lidera — stan na 22.12.2026 (TEST Wersja 12)
+## 3. Aplikacja Lidera — stan na 22.12.2026 (MVP w TEST, Wersja 19)
 
-Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (bez ingerencji w produkcyjny `ForgeWWW.gs` v33), na razie na prywatnej kopii arkusza **TEST**:
+Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (bez ingerencji w produkcyjny `ForgeWWW.gs`), na razie na prywatnej kopii arkusza **TEST**:
 
 - **Pliki w repo**:
-  - `outputs/leader-www/Leader.html` — UI klienta (zero `innerHTML`, 3 zakładki: `📋 Aktywność`, `💎 Punkty i zasoby`, `📈 Trendy klanu`, ciemny podgląd Discord Embedów w modalu).
-  - `outputs/leader-www/LeaderWWW.gs` — standalone backend Apps Script z osadzonym `Leader.html`.
-  - `outputs/leader-www/discord-relay-worker.js` — lekki darmowy Cloudflare Worker relay (`POST /send`, `X-Relay-Secret`, routing 2 kanałów Discord, `?wait=true`).
-  - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita testowa aplikacji lidera (**3/3 PASSED**).
-### Stan TEST i Workera (22.12.2026)
+  - `outputs/leader-www/Leader.html` — UI klienta (zero `innerHTML`).
+  - `outputs/leader-www/LeaderWWW.gs` — backend Apps Script z osadzonym `Leader.html`.
+  - `outputs/leader-www/discord-relay-worker.js` — Cloudflare Worker relay (`POST /send`, `X-Relay-Secret`, 2 kanały).
+  - `tmp/run-leader-tests.mjs` + `tmp/tests/leader-*.mjs` — suita Panelu (3/3). Pada na kopii roboczej z CRLF (`core.autocrlf=true`); uruchamiaj na plikach z LF.
 
-- TEST **Wersja 12**: dwa pliki w edytorze, `Kod.gs` (`LeaderWWW.gs` bez `leaderWWWHtml_()`, `doGet` czyta `createHtmlOutputFromFile("Leader")`) i `Leader.html`. Cofnięcie: Wersja 11 (odświeżanie listy), 10 (`a4864fe`) lub 9 (`b873d2e`).
-- Worker zaktualizowany ręcznie przez właściciela do wersji z `a4864fe` (wcześniej działał starszy, jednokanałowy kod spoza repo). Wdrożonego kodu nie zweryfikowano przez API (brak uprawnień konektora).
-- Potwierdzone przez właściciela: widok `⚔️ Jeszcze niegotowi przed wojną` oraz dostarczenie wiadomości „Punkty” na testowy `#codziennik`.
-- **Niesprawdzone**: kanał `#najważniejsze-info`, pingi do niegotowych, liczniki `x/8`.
-- Na czas testów `DISCORD_WEBHOOK_IMPORTANT_URL` może mieć ten sam webhook co `DISCORD_WEBHOOK_URL`; docelowe webhooki właściciel poda po udanych testach (ustawia je w Secrets, nigdy w repo).
-- **W TEST od Wersji 11**: przed podglądem wiadomości Discord panel pobiera świeże dane (przycisk wysyłki zablokowany do czasu odczytu). Sama wysyłka już wcześniej liczyła listę od nowa po stronie serwera. Zachowania po zalogowaniu w Wersji 11 jeszcze nie potwierdzono.
-- Wysyłka kodu do TEST: `clasp` 3.4.1 w folderze `forge-clasp` w profilu użytkownika, poza repo (`clasp pull` i porównanie przed `clasp push`).
-- **W TEST od Wersji 12** (działania po zalogowaniu i wysyłki jeszcze nie potwierdzono): osobny poniedziałkowy wzór właściciela dla `#najważniejsze-info` (`Gotowość przed wtorkową wojną`): pingi **tylko dla graczy bez żadnego wpisu** od pon. 01:00, ruch w skarbcu = netto z kolumny G wg daty poniedziałku. `#codziennik` bez zmian (wszyscy niegotowi). Nazwa bota `DeathKing · DKG` jest w kodzie; ikonka z `FORGE_LEADER_BOT_AVATAR_URL` (wariant PNG, URL nie w repo).
-- **Do zrobienia (propozycja, bez decyzji właściciela)**: brać gotowość, listę i potencjał (`L10`) z zakładki `Gotowość przed wojną` (układ PRD i TEST zgodny w sprawdzonych nagłówkach i formułach; okno od pon. 00:00, a panel liczy od 01:00; niepusta `C5` = inny tydzień, wtedy nie wysyłać).
-- Na razie wysyłka tylko przez testowy webhook w Cloudflare; kopia TEST arkusza ma inne dane niż PRD, a pingi są prawdziwe.
-- Testy Panelu padają na kopii roboczej z CRLF (`core.autocrlf=true`); uruchamiaj je na plikach z LF.
+### Co jest w MVP
+
+- **Zakładki**: `Aktywność` (liczniki, „Dzisiaj wpisali się”), `Wpisy` (stała tabela alfabetyczna: ostatni wpis, `Cały stan` ✅/❌, faktycznie wpisane zasoby x/8 z dnia ostatniego wpisu), `Wiadomości`, `Punkty i zasoby`, `Trendy klanu`.
+- **Wiadomości**: przyciski tylko przy przypomnieniach o wpisach (dzisiaj, 3+, 5+, 7+ dni), każde na `#codziennik` i `#najważniejsze-info`. Przyciski punktów, zasobów i trendów usunięte (backend został).
+- **Poniedziałek (okno wojenne pon. 01:00 – wt. 03:00)**, ta sama wiadomość na oba kanały: oznaczenia nad kartą **tylko dla graczy bez żadnego wpisu** w oknie; w karcie gotowość klanu (potwierdzenie lub 5/8) z paskiem, „Dzisiaj uzupełnili”, lista nicków bez wpisu, ruch w skarbcu z daty poniedziałku.
+- **Inne dni**: zwykłe „brak dzisiejszego wpisu”, bez gotowości i skarbca.
+- Gracze bez ID Discord nie trafiają na listy w wiadomościach (w panelu nadal ich widać).
+- Przed podglądem wiadomości panel pobiera świeże dane; serwer i tak liczy listę przy wysyłce.
+- W TEST tytuł dostaje numer `【n】` do zgłaszania poprawek.
+
+### Stan TEST i następne kroki
+
+- TEST **Wersja 19**: `Kod.gs` (`LeaderWWW.gs` bez `leaderWWWHtml_()`, `doGet` czyta `createHtmlOutputFromFile("Leader")`) i `Leader.html`. Wysyłka kodu: `clasp` w folderze poza repo (`clasp pull` i porównanie przed `clasp push`).
+- Worker zaktualizowany ręcznie przez właściciela; wdrożonego kodu nie weryfikowano przez API.
+- Panel potwierdził wysyłki na oba kanały; wyglądu na Discordzie (w tym ikonki bota) agent nie widział.
+- **Plan właściciela**: PR → wdrożenie Panelu na arkusz PRD z **testowym** webhookiem na serwerze Discord klanu → testy → na samym końcu docelowe webhooki (wpisuje właściciel, nigdy w repo).
+- Pingi są prawdziwe także przez testowy webhook; kopia TEST ma inne dane niż PRD.
+- Pomysł bez decyzji: czytać gotowość i potencjał z zakładki `Gotowość przed wojną` (okno od pon. 00:00, panel liczy od 01:00).
 
 - **Klucze konfiguracji (`ScriptProperties` projektu Apps Script lidera)**:
   - `FORGE_LEADER_SHEET_ID` — ID arkusza (`TEST` lub docelowo `PRD`)
@@ -78,11 +84,6 @@ Aplikacja lidera działa jako **osobny projekt Apps Script / osobny `/exec`** (b
   - `DISCORD_WEBHOOK_URL` — kanał `#codziennik`
   - `DISCORD_WEBHOOK_IMPORTANT_URL` — kanał `#najważniejsze-info`
   - `RELAY_SECRET` — zgodny z `FORGE_LEADER_DISCORD_RELAY_SECRET`
-- **Ustalone zachowanie powiadomień Discord**:
-  - `✅ Dzisiaj wpisali się` — bez przycisku wysyłki (nie pingujemy aktywnych).
-  - `⏳ Dzisiaj NIE wpisali się` — realne pingi `<@ID>` nad embedem; w oknie `pon. 01:00 – wt. przed 03:00` czasu polskiego pingi dostają tylko osoby niegotowe (bez pełnego potwierdzenia i z mniej niż 5/8 zasobów od początku okna) i działa automatyczny **layout przedwojenny** z paskiem gotowości i dwa przyciski: **`#codziennik`** oraz **`#najważniejsze-info`**.
-  - `3+ / 5+ / 7+ dni` — pingi `<@ID>` nad embedem (z deduplikacją alt-kont i pomijaniem pustych ID).
-  - `points`, `resources`, `trends` — bogate embedy **bez pingów**.
 - **Przed przejściem na PRD aplikacji lidera**:
   1. W `Secrets` Cloudflare Workera podmienić `DISCORD_WEBHOOK_URL` i `DISCORD_WEBHOOK_IMPORTANT_URL` na docelowe kanały klanowe oraz wygenerować świeży `RELAY_SECRET`.
   2. Utworzyć osobny projekt Apps Script PRD (lub zaktualizować docelowy) z `FORGE_LEADER_SHEET_ID` arkusza PRD, silnym `FORGE_LEADER_PIN`, `FORGE_LEADER_ENV=PRD` i świeżym `FORGE_LEADER_DISCORD_RELAY_SECRET`.

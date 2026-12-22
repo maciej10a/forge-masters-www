@@ -8,6 +8,12 @@ export async function run() {
   const embedded = vm.runInNewContext(leaderGs + '\nleaderWWWHtml_()');
   assert.equal(embedded, leaderHtml, 'leaderWWWHtml_() must match outputs/leader-www/Leader.html exactly');
 
+  // Tylko przypomnienia o wpisach mają przyciski Discord, każde na oba kanały.
+  const buttons = [...leaderHtml.matchAll(/data-discord-kind="(\w+)" data-discord-channel="(\w+)"/g)].map(b => b[1] + ':' + b[2]);
+  assert.deepEqual(buttons, ['notToday', 'inactive3', 'inactive5', 'inactive7']
+    .flatMap(k => [k + ':codziennik', k + ':important']));
+  assert.ok(!/data-discord-kind="(points|resources|trends)"/.test(leaderHtml));
+
   // 2. Client JS syntax valid
   const scriptMatch = leaderHtml.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, 'Missing <script> tag in Leader.html');

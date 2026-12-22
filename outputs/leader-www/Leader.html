@@ -100,11 +100,12 @@ header h1 {
 .logout-btn:hover { background: #32384c; }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin-top: 8px;
 }
 .tabs button {
+  grid-column: span 2;
   min-height: 40px;
   border: 2px solid var(--line);
   border-radius: 10px;
@@ -113,6 +114,9 @@ header h1 {
   background: #535a73;
   color: #fff;
   cursor: pointer;
+}
+.tabs button:nth-child(n+4) {
+  grid-column: span 3;
 }
 .tabs button[aria-pressed="true"] {
   background: var(--blue);
@@ -526,6 +530,9 @@ main {
   text-align: left;
   font-weight: 600;
 }
+.me-hist-wrap.updates-wrap {
+  max-height: none;
+}
 .tr-res-line {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -753,6 +760,8 @@ main {
     </div>
     <nav id="main-tabs" class="tabs" role="tablist" aria-label="Widoki panelu lidera" hidden>
       <button type="button" id="tab-activity" role="tab" aria-pressed="true">📋 Aktywność</button>
+      <button type="button" id="tab-updates" role="tab" aria-pressed="false">🕒 Wpisy</button>
+      <button type="button" id="tab-messages" role="tab" aria-pressed="false">💬 Wiadomości</button>
       <button type="button" id="tab-summary" role="tab" aria-pressed="false">💎 Punkty i zasoby</button>
       <button type="button" id="tab-trends" role="tab" aria-pressed="false">📈 Trendy klanu</button>
     </nav>
@@ -785,6 +794,7 @@ main {
       <button type="button" id="dash-retry" class="btn-sec">Spróbuj ponownie</button>
     </div>
     <div id="activity-content" hidden>
+      <div id="pane-activity">
       <div id="activity-kpis" class="kpis"></div>
 
       <article id="card-today" class="card border-ok">
@@ -797,6 +807,26 @@ main {
         <div id="today-list" class="player-chips"></div>
       </article>
 
+      </div>
+
+      <div id="pane-updates" hidden>
+      <article id="card-last-updates" class="card">
+        <div class="card-head">
+          <div>
+            <h2>🕒 Ostatnie aktualizacje</h2>
+            <p class="card-sub">Wszyscy gracze alfabetycznie. W dniu ostatniego wpisu: czy potwierdzili cały stan i ile z 8 zasobów faktycznie wpisali.</p>
+          </div>
+        </div>
+        <div class="me-hist-wrap updates-wrap">
+          <table class="me-hist">
+            <thead><tr><th>Gracz</th><th>Ostatnio</th><th>Cały stan</th><th>Zasoby</th></tr></thead>
+            <tbody id="last-updates-body"></tbody>
+          </table>
+        </div>
+      </article>
+      </div>
+
+      <div id="pane-messages" hidden>
       <article id="card-not-today" class="card border-warn">
         <div class="card-head">
           <div>
@@ -805,7 +835,7 @@ main {
           </div>
           <div class="btn-group">
             <button type="button" class="btn-discord" data-discord-kind="notToday" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
-            <button type="button" id="btn-not-today-important" class="btn-discord btn-important" data-discord-kind="notToday" data-discord-channel="important" hidden>🚨 Wyślij na #najważniejsze-info</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="notToday" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
           </div>
         </div>
         <div id="not-today-list" class="player-chips"></div>
@@ -817,7 +847,10 @@ main {
             <h2>⏰ Nie wpisali się przez 3+ dni</h2>
             <p class="card-sub" id="inactive3-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive3">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive3" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive3" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive3-list" class="player-chips"></div>
       </article>
@@ -828,7 +861,10 @@ main {
             <h2>⚠️ Nie wpisali się przez 5+ dni</h2>
             <p class="card-sub" id="inactive5-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive5">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive5" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive5" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive5-list" class="player-chips"></div>
       </article>
@@ -839,10 +875,14 @@ main {
             <h2>🚨 Nie wpisali się przez 7+ dni</h2>
             <p class="card-sub" id="inactive7-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="inactive7">💬 Wyślij na Discord</button>
+          <div class="btn-group">
+            <button type="button" class="btn-discord" data-discord-kind="inactive7" data-discord-channel="codziennik">💬 Wyślij na #codziennik</button>
+            <button type="button" class="btn-discord btn-important" data-discord-kind="inactive7" data-discord-channel="important">🚨 Wyślij na #najważniejsze-info</button>
+          </div>
         </div>
         <div id="inactive7-list" class="player-chips"></div>
       </article>
+      </div>
     </div>
   </section>
 
@@ -858,7 +898,6 @@ main {
             <h2>🏆 Potencjał punktowy klanu</h2>
             <p class="card-sub" id="points-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="points">💬 Wyślij na Discord</button>
         </div>
         <div id="points-total" class="big-total"></div>
         <div id="points-grid" class="pgrid"></div>
@@ -870,7 +909,6 @@ main {
             <h2>📦 Liczby zasobów klanu</h2>
             <p class="card-sub" id="resources-sub"></p>
           </div>
-          <button type="button" class="btn-discord" data-discord-kind="resources">💬 Wyślij na Discord</button>
         </div>
         <div id="resources-grid" class="sgrid"></div>
       </article>
@@ -897,7 +935,6 @@ main {
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <select id="trends-cat-select" aria-label="Wybierz kategorię potencjału"></select>
-            <button type="button" class="btn-discord" data-discord-kind="trends">💬 Wyślij na Discord</button>
           </div>
         </div>
         <div class="me-svg-wrap">
@@ -1047,6 +1084,14 @@ function demoDashboard() {
     webhookConfigured: true,
     updatedAt: '2026-12-21 15:40',
     totalPlayers: 6,
+    lastUpdates: [
+      { nick: 'Gracz_01', lastDate: '2026-12-21', lastTime: '14:15', count: 7, confirmed: false },
+      { nick: 'Gracz_02', lastDate: '2026-12-21', lastTime: '11:02', count: 1, confirmed: false },
+      { nick: 'Gracz_03', lastDate: '2026-12-19', lastTime: '20:40', count: 8, confirmed: true },
+      { nick: 'Gracz_04', lastDate: '2026-12-17', lastTime: '09:00', count: 3, confirmed: false },
+      { nick: 'Gracz_05', lastDate: '2026-12-15', lastTime: '18:05', count: 8, confirmed: true },
+      { nick: 'Gracz_06', lastDate: '', lastTime: '', count: null, confirmed: null }
+    ],
     today: [
       { nick: 'Gracz_01', lastTime: '14:15', hasDiscordId: true },
       { nick: 'Gracz_02', lastTime: '11:02', hasDiscordId: true }
@@ -1176,9 +1221,13 @@ function updateEnvBadge(env) {
 function setTab(next) {
   activeTab = next;
   $('tab-activity').setAttribute('aria-pressed', String(next === 'activity'));
+  $('tab-updates').setAttribute('aria-pressed', String(next === 'updates'));
+  $('tab-messages').setAttribute('aria-pressed', String(next === 'messages'));
   $('tab-summary').setAttribute('aria-pressed', String(next === 'summary'));
   $('tab-trends').setAttribute('aria-pressed', String(next === 'trends'));
-  $('activity-view').hidden = next !== 'activity';
+  // Aktywność, Wpisy i Wiadomości dzielą odświeżanie oraz stany ładowania.
+  $('activity-view').hidden = !['activity', 'updates', 'messages'].includes(next);
+  ['activity', 'updates', 'messages'].forEach(name => { $('pane-' + name).hidden = next !== name; });
   $('summary-view').hidden = next !== 'summary';
   $('trends-view').hidden = next !== 'trends';
   if (next === 'trends' && !trendsData && !trendsLoading) loadTrends(false);
@@ -1222,6 +1271,24 @@ function renderPlayerChips(container, list, mode) {
       chip.append(np);
     }
     container.append(chip);
+  });
+}
+
+function renderLastUpdates(list) {
+  const body = $('last-updates-body');
+  body.textContent = '';
+  list.forEach(p => {
+    const tr = document.createElement('tr');
+    const when = p.lastDate
+      ? p.lastDate.slice(8, 10) + '.' + p.lastDate.slice(5, 7) + (p.lastTime ? ' ' + p.lastTime : '')
+      : 'brak';
+    const full = p.confirmed === null ? '—' : p.confirmed ? '✅' : '❌';
+    [p.nick, when, full, p.count === null ? '—' : p.count + '/8'].forEach(text => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.append(td);
+    });
+    body.append(tr);
   });
 }
 
@@ -1280,9 +1347,9 @@ function renderDashboard() {
   $('inactive5-sub').textContent = i5.length + ' graczy nie wpisało się od co najmniej 5 dni (łącznie z 7+).';
   $('inactive7-sub').textContent = i7.length + ' graczy nie wpisało się od co najmniej 7 dni.';
 
+  renderLastUpdates(dashData.lastUpdates || []);
   renderPlayerChips($('today-list'), todayList, 'today');
   renderPlayerChips($('not-today-list'), war ? notReadyList : notTodayList, war ? 'war' : 'inactive3');
-  $('btn-not-today-important').hidden = !dashData.isMondayWar;
   renderPlayerChips($('inactive3-list'), i3, 'inactive3');
   renderPlayerChips($('inactive5-list'), i5, 'inactive5');
   renderPlayerChips($('inactive7-list'), i7, 'inactive7');
@@ -1826,9 +1893,7 @@ async function openDiscordModal(kind, channel) {
 }
 
 function showDiscordPreview(kind, channel) {
-  // „Ważne” ma w oknie przedwojennym osobny wzór wiadomości.
-  const important = kind === 'notToday' && channel === 'important' && dashData && dashData.discordPreview;
-  const preview = (important && dashData.discordPreview.notTodayImportant) || getPreview(kind);
+  const preview = getPreview(kind);
   activeDiscordKind = kind;
   activeDiscordChannel = channel === 'important' ? 'important' : 'codziennik';
   const chLabel = activeDiscordChannel === 'important' ? '#najważniejsze-info' : '#codziennik';
@@ -1920,6 +1985,8 @@ $('pin-form').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', () => lockApp(''));
 $('tab-activity').addEventListener('click', () => setTab('activity'));
+$('tab-updates').addEventListener('click', () => setTab('updates'));
+$('tab-messages').addEventListener('click', () => setTab('messages'));
 $('tab-summary').addEventListener('click', () => setTab('summary'));
 $('tab-trends').addEventListener('click', () => setTab('trends'));
 $('dash-refresh').addEventListener('click', () => loadDashboard(true));
